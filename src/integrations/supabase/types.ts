@@ -100,6 +100,7 @@ export type Database = {
           amount: number
           fee: number
           id: string
+          investment_id: string | null
           net_amount: number
           pix_key: string
           processed_at: string | null
@@ -114,6 +115,7 @@ export type Database = {
           amount: number
           fee: number
           id?: string
+          investment_id?: string | null
           net_amount: number
           pix_key: string
           processed_at?: string | null
@@ -128,6 +130,7 @@ export type Database = {
           amount?: number
           fee?: number
           id?: string
+          investment_id?: string | null
           net_amount?: number
           pix_key?: string
           processed_at?: string | null
@@ -170,13 +173,39 @@ export type Database = {
         }
         Returns: boolean
       }
+      investment_cycle_days: { Args: { _plan_id: string }; Returns: number }
       mark_withdrawals_seen: { Args: never; Returns: undefined }
+      request_investment_redemption: {
+        Args: { _investment_id: string; _pix_key: string }
+        Returns: {
+          amount: number
+          fee: number
+          id: string
+          investment_id: string | null
+          net_amount: number
+          pix_key: string
+          processed_at: string | null
+          rejection_reason: string | null
+          requested_at: string
+          status: string
+          user_email: string | null
+          user_id: string
+          user_seen_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "withdrawals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       request_withdrawal: {
         Args: { _amount: number; _pix_key: string }
         Returns: {
           amount: number
           fee: number
           id: string
+          investment_id: string | null
           net_amount: number
           pix_key: string
           processed_at: string | null
