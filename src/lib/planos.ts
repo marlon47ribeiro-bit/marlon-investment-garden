@@ -33,6 +33,16 @@ export const APLICACAO_MAX = 550;
 
 export const getPlano = (id: string) => PLANOS.find((p) => p.id === id);
 
+/** Dias de trava do ciclo (0 = resgate liberado diariamente). Deve casar com investment_cycle_days no banco. */
+export function cicloDias(planoId: string): number {
+  return ({ "ciclo-7": 7, "ciclo-15": 15, "ciclo-30": 30 } as Record<string, number>)[planoId] ?? 0;
+}
+
+/** Data em que o resgate é liberado, a partir da confirmação do pagamento. */
+export function dataLiberacao(planoId: string, confirmadoEm: string | Date): Date {
+  return new Date(new Date(confirmadoEm).getTime() + cicloDias(planoId) * 86_400_000);
+}
+
 export const formatBRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const formatPct = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% a.a.`;
 
