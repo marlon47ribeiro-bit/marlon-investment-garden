@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { validarAplicacao } from "@/lib/planos";
+import { validarAplicacao, cicloDias, dataLiberacao } from "@/lib/planos";
+
+describe("trava de resgate", () => {
+  it("ciclos travam 7, 15 e 30 dias", () => {
+    expect(cicloDias("ciclo-7")).toBe(7);
+    expect(cicloDias("ciclo-15")).toBe(15);
+    expect(cicloDias("ciclo-30")).toBe(30);
+  });
+  it("planos de rendimento diário não travam", () => {
+    expect(cicloDias("pos-fixado")).toBe(0);
+  });
+  it("libera 7 dias após a confirmação", () => {
+    expect(dataLiberacao("ciclo-7", "2026-01-01T12:00:00Z").toISOString()).toBe("2026-01-08T12:00:00.000Z");
+  });
+});
 
 describe("limites de aplicação por plano", () => {
   it("Pós-fixado aceita R$ 20 e R$ 550", () => {

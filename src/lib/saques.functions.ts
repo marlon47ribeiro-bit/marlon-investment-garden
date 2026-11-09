@@ -18,6 +18,18 @@ export const solicitarSaque = createServerFn({ method: "POST" })
     return saque;
   });
 
+export const resgatarInvestimento = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { investmentId: string; pixKey: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { data: saque, error } = await context.supabase.rpc("request_investment_redemption", {
+      _investment_id: data.investmentId,
+      _pix_key: data.pixKey,
+    });
+    if (error) throw new Error(error.message);
+    return saque;
+  });
+
 export const listarMeusSaques = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
