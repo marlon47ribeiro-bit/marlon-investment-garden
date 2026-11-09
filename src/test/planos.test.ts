@@ -28,6 +28,18 @@ describe("limites de aplicação por plano", () => {
     expect(validarAplicacao("acoes", 24)).not.toBeNull();
     expect(validarAplicacao("acoes", 25)).toBeNull();
   });
+  it("Ciclo 7 dias aceita só R$ 30", () => {
+    expect(validarAplicacao("ciclo-7", 30)).toBeNull();
+    expect(validarAplicacao("ciclo-7", 31)).not.toBeNull();
+  });
+  it("Ciclo 15 dias aceita só R$ 50", () => {
+    expect(validarAplicacao("ciclo-15", 50)).toBeNull();
+    expect(validarAplicacao("ciclo-15", 49)).not.toBeNull();
+  });
+  it("Ciclo 30 dias aceita só R$ 150", () => {
+    expect(validarAplicacao("ciclo-30", 150)).toBeNull();
+    expect(validarAplicacao("ciclo-30", 100)).not.toBeNull();
+  });
   it("recusa plano inexistente", () => {
     expect(validarAplicacao("nao-existe", 100)).not.toBeNull();
   });

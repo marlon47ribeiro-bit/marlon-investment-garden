@@ -1,4 +1,4 @@
-export type Categoria = "Pós-fixado" | "Prazo fixo" | "Imobiliário" | "Multimercado" | "Ações";
+export type Categoria = "Ciclo" | "Pós-fixado" | "Prazo fixo" | "Imobiliário" | "Multimercado" | "Ações";
 export type Risco = "Oscila menos (tem risco)" | "Risco moderado" | "Risco alto";
 
 export type Plano = {
@@ -14,9 +14,12 @@ export type Plano = {
   destaque?: boolean;
 };
 
-export const CATEGORIAS: Categoria[] = ["Pós-fixado", "Prazo fixo", "Imobiliário", "Multimercado", "Ações"];
+export const CATEGORIAS: Categoria[] = ["Ciclo", "Pós-fixado", "Prazo fixo", "Imobiliário", "Multimercado", "Ações"];
 
 export const PLANOS: Plano[] = [
+  { id: "ciclo-7", nome: "Plano Ciclo 7 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 30,00 por um ciclo de 7 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 9, liquidezDias: 7, min: 30, max: 30, destaque: true },
+  { id: "ciclo-15", nome: "Plano Ciclo 15 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 50,00 por um ciclo de 15 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 10, liquidezDias: 15, min: 50, max: 50, destaque: true },
+  { id: "ciclo-30", nome: "Plano Ciclo 30 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 150,00 por um ciclo de 30 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 11, liquidezDias: 30, min: 150, max: 150, destaque: true },
   { id: "pos-fixado", nome: "Plano Pós-fixado", categoria: "Pós-fixado", risco: "Oscila menos (tem risco)", descricao: "Busca acompanhar juros pós-fixados. Prazo de 30 dias. Não é título público e pode haver perdas.", taxaAnual: 9.5, liquidezDias: 30, min: 20, max: 550, destaque: true },
   { id: "prazo-fixo", nome: "Plano Prazo Fixo", categoria: "Prazo fixo", risco: "Oscila menos (tem risco)", descricao: "Valor fica aplicado por 30 dias; o resgate antes do prazo não é possível.", taxaAnual: 10, liquidezDias: 30, min: 50, max: 550 },
   { id: "imobiliario", nome: "Plano Imobiliário", categoria: "Imobiliário", risco: "Oscila menos (tem risco)", descricao: "Ligado ao setor imobiliário, com prazo de 30 dias. Pode haver impostos, e o valor aplicado pode cair.", taxaAnual: 9, liquidezDias: 30, min: 100, max: 500 },
