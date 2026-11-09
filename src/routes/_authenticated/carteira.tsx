@@ -1,0 +1,147 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { toast } from "sonner";
+import { PLANOS, PIX_CHAVE, PIX_CIDADE, PIX_NOME, formatBRL, formatPct, getPlano, simularRendimento, validarAplicacao } from "@/lib/planos";
+import { gerarPixCopiaECola } from "@/lib/pix";
+import { createInvestment, isAdmin, listMyInvestments } from "@/lib/investments.functions";
+import { CheckinCard } from "@/components/CheckinCard";
+
+export const Route = createFileRoute("/_authenticated/carteira")({
+  validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
+  head: () => ({
+    meta: [
+      { title: "Minha carteira — Marlon Invest" },
+      { name: "description", content: "Faça novas aplicações via Pix e acompanhe seus planos." },
+      { property: "og:title", content: "Minha carteira — Marlon Invest" },
+      { property: "og:description", content: "Suas aplicações e simulações." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Carteira,
+});
+
+const statusLabel: Record<string, string> = { pendente: "Aguardando confirmação", ativo: "Ativo", recusado: "Recusado" };
+
+function Carteira() {
+  const search = Route.useSearch();
+  const qc = useQueryClient();
+  const listar = useServerFn(listMyInvestments);
+  const criar = useServerFn(createInvestment);
+  const admin = useServerFn(isAdmin);
+  const { data: lista = [] } = useQuery({ queryKey: ["minhas"], queryFn: () => listar() });
+  const { data: souAdmin } = useQuery({ queryKey: ["isAdmin"], queryFn: () => admin() });
+
+  const [planoId, setPlanoId] = useState<string>(search.plano && getPlano(search.plano) ? search.plano : PLANOS[0]!.id);
+  const [valor, setValor] = useState("100");
+  const [pix, setPix] = useState<{ valor: number } | null>(null);
+  const plano = getPlano(planoId)!;
+  const v = Number(valor.replace(",", "."));
+  const erro = validarAplicacao(planoId, v);
+  const pixCode = pix ? gerarPixCopiaECola({ chave: PIX_CHAVE, valor: pix.valor, nome: PIX_NOME, cidade: PIX_CIDADE }) : "";
+
+  const mut = useMutation({
+    mutationFn: () => criar({ data: { planId: planoId, amount: v } }),
+    onSuccess: () => { setPix({ valor: v }); qc.invalidateQueries({ queryKey: ["minhas"] }); toast.success("Aplicação registrada. Pague o Pix para ativar."); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const ativos = lista.filter((i) => i.status === "ativo");
+  const total = ativos.reduce((s, i) => s + Number(i.amount), 0);
+
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">Carteira</p>
+          <h1 className="mt-2 text-4xl font-semibold">Seus investimentos</h1>
+        </div>
+        {souAdmin && <Link to="/admin" className="rounded-full border px-4 py-2 text-sm hover:bg-muted">Painel do administrador</Link>}
+      </div>
+
+      <div className="mt-8"><CheckinCard /></div>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <Stat label="Total ativo" value={formatBRL(total)} />
+        <Stat label="Aplicações ativas" value={String(ativos.length)} />
+        <Stat label="Aguardando Pix" value={String(lista.filter((i) => i.status === "pendente").length)} />
+      </div>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        <div className="rounded-2xl border bg-card p-6">
+          <h2 className="text-2xl font-semibold">Nova aplicação</h2>
+          {pix ? (
+            <div className="mt-6 text-center">
+              <p className="text-muted-foreground">Pague {formatBRL(pix.valor)} via Pix</p>
+              <div className="mx-auto mt-4 inline-block rounded-xl bg-card p-4 ring-1 ring-border">
+                <QRCodeSVG value={pixCode} size={180} />
+              </div>
+              <p className="mt-4 text-sm">Chave Pix (e-mail): <strong className="break-all">{PIX_CHAVE}</strong></p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                <button onClick={() => navigator.clipboard.writeText(pixCode).then(() => toast.success("Código Pix copiado"))} className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">Copiar Pix Copia e Cola</button>
+                <button onClick={() => navigator.clipboard.writeText(PIX_CHAVE).then(() => toast.success("Chave copiada"))} className="rounded-full border px-4 py-2 text-sm hover:bg-muted">Copiar chave</button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">O pagamento é conferido manualmente. Seu plano fica ativo depois da confirmação.</p>
+              <button onClick={() => setPix(null)} className="mt-6 text-sm text-primary underline">Fazer outra aplicação</button>
+            </div>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-6 space-y-4">
+              <label className="block text-sm">
+                <span className="text-muted-foreground">Plano</span>
+                <select value={planoId} onChange={(e) => setPlanoId(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3">
+                  {PLANOS.map((p) => <option key={p.id} value={p.id}>{p.nome} — {formatPct(p.taxaAnual)}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm">
+                <span className="text-muted-foreground">Valor ({formatBRL(plano.min)} a {formatBRL(plano.max)})</span>
+                <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3" />
+              </label>
+              {erro ? <p className="text-sm text-destructive">{erro}</p> : (
+                <p className="rounded-xl bg-muted p-3 text-sm">Rendimento simulado em {plano.liquidezDias} dias: <strong>{formatBRL(simularRendimento(v, plano.taxaAnual, plano.liquidezDias))}</strong> <span className="text-muted-foreground">(ilustrativo, não garantido)</span></p>
+              )}
+              <button disabled={!!erro || mut.isPending} className="w-full rounded-full bg-primary px-4 py-3 font-medium text-primary-foreground disabled:opacity-60">
+                {mut.isPending ? "Registrando..." : "Gerar Pix"}
+              </button>
+            </form>
+          )}
+        </div>
+
+        <div className="rounded-2xl border bg-card p-6">
+          <h2 className="text-2xl font-semibold">Histórico</h2>
+          {lista.length === 0 ? <p className="mt-6 text-muted-foreground">Você ainda não tem aplicações.</p> : (
+            <ul className="mt-4 divide-y">
+              {lista.map((i) => {
+                const p = getPlano(i.plan_id);
+                return (
+                  <li key={i.id} className="flex items-center justify-between gap-3 py-4">
+                    <div>
+                      <p className="font-medium">{p?.nome ?? i.plan_id}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("pt-BR")}{p && i.status === "ativo" ? ` · simulado +${formatBRL(simularRendimento(Number(i.amount), p.taxaAnual, p.liquidezDias))}` : ""}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">{formatBRL(Number(i.amount))}</p>
+                      <span className={`text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl bg-ink p-5 text-ink-foreground">
+      <p className="text-sm opacity-70">{label}</p>
+      <p className="mt-1 font-display text-3xl text-gold">{value}</p>
+    </div>
+  );
+}

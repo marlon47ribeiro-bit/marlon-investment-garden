@@ -1,0 +1,45 @@
+export const SAQUE_MINIMO = 10;
+export const TAXA_SAQUE = 0.1;
+
+export type CheckinParaSaldo = { amount: number | string; paid: boolean };
+export type SaqueParaSaldo = { amount: number | string; status: string };
+
+export function calcularTaxaSaque(valor: number) {
+  return Math.round((valor * TAXA_SAQUE + Number.EPSILON) * 100) / 100;
+}
+
+export function calcularSaldoDisponivel(checkins: CheckinParaSaldo[], saques: SaqueParaSaldo[]) {
+  const bonus = checkins.filter((c) => !c.paid).reduce((total, c) => total + Number(c.amount), 0);
+  const comprometido = saques
+    .filter((s) => s.status === "pendente" || s.status === "pago")
+    .reduce((total, s) => total + Number(s.amount), 0);
+  return Math.round((bonus - comprometido + Number.EPSILON) * 100) / 100;
+}
+
+function horarioEmSaoPaulo(agora: Date) {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(agora);
+  const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
+  const dias: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return { dia: dias[valor("weekday")] ?? 0, minutos: Number(valor("hour")) * 60 + Number(valor("minute")) };
+}
+
+export function saqueDentroDoHorario(agora: Date) {
+  const { dia, minutos } = horarioEmSaoPaulo(agora);
+  return dia >= 1 && dia <= 5 && minutos >= 10 * 60 && minutos < 17 * 60;
+}
+
+export function validarSaque({ valor, saldo, chavePix, agora }: { valor: number; saldo: number; chavePix: string; agora: Date }) {
+  if (!saqueDentroDoHorario(agora)) return "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de São Paulo).";
+  if (!Number.isFinite(valor) || valor < SAQUE_MINIMO) return "O valor mínimo para saque é R$ 10,00.";
+  if (Math.round(valor * 100) !== valor * 100) return "Use no máximo duas casas decimais.";
+  if (valor > saldo) return "Saldo disponível insuficiente para este saque.";
+  const chave = chavePix.trim();
+  if (chave.length < 3 || chave.length > 140) return "Informe uma chave Pix válida.";
+  return null;
+}

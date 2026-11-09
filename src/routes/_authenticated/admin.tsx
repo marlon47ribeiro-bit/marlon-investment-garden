@@ -1,0 +1,398 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  CircleDollarSign,
+  Clock3,
+  ArrowDownToLine,
+  LayoutDashboard,
+  LockKeyhole,
+  RefreshCw,
+  Search,
+  UsersRound,
+  WalletCards,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
+import { isAdmin, listAllInvestments, setInvestmentStatus } from "@/lib/investments.functions";
+import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({
+    meta: [
+      { title: "Painel do administrador — Marlon Invest" },
+      { name: "description", content: "Acompanhe aplicações, confirme pagamentos Pix e gerencie os saques dos clientes." },
+      { property: "og:title", content: "Painel do administrador — Marlon Invest" },
+      { property: "og:description", content: "Gestão de pagamentos e saques da Marlon Invest." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Admin,
+});
+
+type Aba = "pagamentos" | "saques";
+type FiltroStatus = "pendente" | "ativo" | "recusado" | "todos";
+type FiltroSaque = "pendente" | "pago" | "recusado" | "todos";
+
+const statusLabel: Record<string, string> = {
+  pendente: "Aguardando",
+  ativo: "Ativo",
+  pago: "Pago",
+  recusado: "Recusado",
+};
+
+function Admin() {
+  const qc = useQueryClient();
+  const checar = useServerFn(isAdmin);
+  const listar = useServerFn(listAllInvestments);
+  const listarSaques = useServerFn(listarTodosSaques);
+  const atualizar = useServerFn(setInvestmentStatus);
+  const mudarSaque = useServerFn(atualizarSaque);
+  const [aba, setAba] = useState<Aba>("pagamentos");
+  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState<FiltroStatus>("pendente");
+  const [filtroSaque, setFiltroSaque] = useState<FiltroSaque>("pendente");
+
+  const { data: ok, isLoading } = useQuery({ queryKey: ["isAdmin"], queryFn: () => checar() });
+  const {
+    data: lista = [],
+    isLoading: carregandoAplicacoes,
+    isFetching: atualizandoAplicacoes,
+    error: erroAplicacoes,
+    refetch: recarregarAplicacoes,
+  } = useQuery({ queryKey: ["todas"], queryFn: () => listar(), enabled: !!ok });
+  const {
+    data: saques = [],
+    isLoading: carregandoSaques,
+    isFetching: atualizandoSaques,
+    error: erroSaques,
+    refetch: recarregarSaques,
+  } = useQuery({ queryKey: ["saques-admin"], queryFn: () => listarSaques(), enabled: !!ok });
+
+  const mut = useMutation({
+    mutationFn: (v: { id: string; status: "ativo" | "recusado" }) => atualizar({ data: v }),
+    onSuccess: (_, v) => {
+      qc.invalidateQueries({ queryKey: ["todas"] });
+      toast.success(v.status === "ativo" ? "Pagamento confirmado e plano ativado." : "Pagamento recusado.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const mutSaque = useMutation({
+    mutationFn: (v: { id: string; status: "pago" | "recusado"; motivo?: string }) => mudarSaque({ data: v }),
+    onSuccess: (_, v) => {
+      qc.invalidateQueries({ queryKey: ["saques-admin"] });
+      toast.success(v.status === "pago" ? "Saque marcado como pago." : "Saque recusado e valor liberado na carteira do cliente.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const pendentes = lista.filter((i) => i.status === "pendente");
+  const ativos = lista.filter((i) => i.status === "ativo");
+  const saquesPendentes = saques.filter((s) => s.status === "pendente");
+  const valorPendente = pendentes.reduce((s, i) => s + Number(i.amount), 0);
+  const totalAtivo = ativos.reduce((s, i) => s + Number(i.amount), 0);
+  const totalSaquesPendente = saquesPendentes.reduce((s, item) => s + Number(item.net_amount), 0);
+  const clientes = new Set([...lista.map((i) => i.user_id), ...saques.map((s) => s.user_id)]).size;
+
+  const aplicacoesFiltradas = useMemo(() => {
+    const termo = busca.trim().toLocaleLowerCase("pt-BR");
+    return lista.filter((i) => {
+      if (filtro !== "todos" && i.status !== filtro) return false;
+      if (!termo) return true;
+      const plano = getPlano(i.plan_id)?.nome ?? i.plan_id;
+      return `${i.user_email ?? ""} ${i.user_id} ${plano}`.toLocaleLowerCase("pt-BR").includes(termo);
+    });
+  }, [busca, filtro, lista]);
+
+  const saquesFiltrados = useMemo(() => {
+    const termo = busca.trim().toLocaleLowerCase("pt-BR");
+    return saques.filter((s) => {
+      if (filtroSaque !== "todos" && s.status !== filtroSaque) return false;
+      if (!termo) return true;
+      return `${s.user_email ?? ""} ${s.user_id} ${s.pix_key}`.toLocaleLowerCase("pt-BR").includes(termo);
+    });
+  }, [saques, filtroSaque, busca]);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center px-5">
+        <div className="text-center">
+          <RefreshCw className="mx-auto size-6 animate-spin text-primary" />
+          <p className="mt-3 text-muted-foreground">Abrindo seu painel...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ok) {
+    return (
+      <section className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-5 py-16 text-center">
+        <span className="rounded-full bg-muted p-4"><LockKeyhole className="size-7 text-primary" /></span>
+        <h1 className="mt-6 text-3xl font-semibold">Acesso restrito</h1>
+        <p className="mt-3 text-muted-foreground">Este painel está disponível somente para a conta de administrador.</p>
+        <Link to="/carteira" search={{ plano: undefined }} className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">
+          Voltar para minha carteira
+        </Link>
+      </section>
+    );
+  }
+
+  const carregando = carregandoAplicacoes || carregandoSaques;
+  const atualizando = atualizandoAplicacoes || atualizandoSaques;
+
+  return (
+    <>
+      <section className="bg-ink text-ink-foreground">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:py-12">
+          <div className="flex flex-wrap items-start justify-between gap-5">
+            <div>
+              <Link to="/carteira" search={{ plano: undefined }} className="inline-flex items-center gap-2 text-sm opacity-70 transition-opacity hover:opacity-100">
+                <ArrowLeft className="size-4" /> Minha carteira
+              </Link>
+              <div className="mt-6 flex items-center gap-3">
+                <span className="rounded-xl bg-gold/15 p-2.5 text-gold"><LayoutDashboard className="size-6" /></span>
+                <p className="text-sm font-medium uppercase tracking-[0.2em] text-gold">Área administrativa</p>
+              </div>
+              <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Painel do administrador</h1>
+              <p className="mt-3 max-w-2xl text-sm opacity-75 sm:text-base">
+                Confirme pagamentos Pix, acompanhe as aplicações e organize os saques dos clientes.
+              </p>
+            </div>
+            <button
+              onClick={() => { void recarregarAplicacoes(); void recarregarSaques(); }}
+              disabled={atualizando}
+              className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-2.5 text-sm font-medium transition hover:bg-ink-foreground/10 disabled:opacity-60"
+            >
+              <RefreshCw className={`size-4 ${atualizando ? "animate-spin" : ""}`} /> Atualizar dados
+            </button>
+          </div>
+
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat icon={<Clock3 className="size-5" />} label="Pix aguardando" value={formatBRL(valorPendente)} detail={`${pendentes.length} pagamento(s)`} destaque />
+            <Stat icon={<WalletCards className="size-5" />} label="Total em planos ativos" value={formatBRL(totalAtivo)} detail={`${ativos.length} aplicação(ões)`} />
+            <Stat icon={<ArrowDownToLine className="size-5" />} label="Saques aguardando" value={formatBRL(totalSaquesPendente)} detail={`${saquesPendentes.length} saque(s) · valor líquido`} />
+            <Stat icon={<UsersRound className="size-5" />} label="Clientes com atividade" value={String(clientes)} detail="contas no painel" />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
+        {(erroAplicacoes || erroSaques) && (
+          <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+            Não foi possível carregar todos os dados. Clique em “Atualizar dados” para tentar novamente.
+          </div>
+        )}
+
+        <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex gap-1" role="tablist" aria-label="Seções do painel">
+            <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
+            <TabButton active={aba === "saques"} onClick={() => { setAba("saques"); setBusca(""); }} icon={<ArrowDownToLine className="size-4" />} label="Saques" count={saquesPendentes.length} />
+          </div>
+          <label className="relative mb-3 block sm:w-72">
+            <span className="sr-only">Buscar por cliente ou plano</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar cliente ou plano"
+              className="w-full rounded-full border bg-card py-2.5 pl-10 pr-4 text-sm outline-none transition focus:ring-2 focus:ring-ring"
+            />
+          </label>
+        </div>
+
+        {carregando ? (
+          <p className="py-16 text-center text-muted-foreground">Carregando os dados do painel...</p>
+        ) : aba === "pagamentos" ? (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="overflow-hidden rounded-2xl border bg-card">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
+                <div>
+                  <h2 className="text-2xl font-semibold">Aplicações</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">Confirme somente depois de conferir o Pix recebido.</p>
+                </div>
+                <select value={filtro} onChange={(e) => setFiltro(e.target.value as FiltroStatus)} className="rounded-full border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filtrar por situação">
+                  <option value="pendente">Aguardando</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="recusado">Recusados</option>
+                  <option value="todos">Todos</option>
+                </select>
+              </div>
+              <ul className="divide-y">
+                {aplicacoesFiltradas.map((i) => {
+                  const plano = getPlano(i.plan_id);
+                  const ocupado = mut.isPending && mut.variables?.id === i.id;
+                  return (
+                    <li key={i.id} className="p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{i.user_email ?? "Cliente sem e-mail"}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{plano?.nome ?? i.plan_id}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{new Date(i.created_at).toLocaleString("pt-BR")}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-display text-2xl font-semibold text-primary">{formatBRL(Number(i.amount))}</p>
+                          <StatusBadge status={i.status} />
+                        </div>
+                      </div>
+                      {i.status === "pendente" && (
+                        <div className="mt-4 flex flex-wrap gap-2 sm:justify-end">
+                          <button
+                            onClick={() => mut.mutate({ id: i.id, status: "ativo" })}
+                            disabled={ocupado}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
+                          >
+                            <Check className="size-4" /> {ocupado ? "Salvando..." : "Confirmar pagamento"}
+                          </button>
+                          <button
+                            onClick={() => { if (window.confirm("Recusar este pagamento?")) mut.mutate({ id: i.id, status: "recusado" }); }}
+                            disabled={ocupado}
+                            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-60"
+                          >
+                            <X className="size-4" /> Recusar
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+                {aplicacoesFiltradas.length === 0 && (
+                  <li className="px-5 py-14 text-center">
+                    <CheckCircle2 className="mx-auto size-7 text-success" />
+                    <p className="mt-3 font-medium">Nada por aqui</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Nenhuma aplicação corresponde a esta busca ou filtro.</p>
+                  </li>
+                )}
+              </ul>
+            </div>
+            <ResumoPlanos lista={lista} />
+          </div>
+        ) : (
+          <div className="mt-6 overflow-hidden rounded-2xl border bg-card">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
+              <div>
+                <h2 className="text-2xl font-semibold">Saques</h2>
+                <p className="mt-1 text-xs text-muted-foreground">Envie o valor líquido por Pix e depois marque como pago.</p>
+              </div>
+              <select value={filtroSaque} onChange={(e) => setFiltroSaque(e.target.value as FiltroSaque)} className="rounded-full border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filtrar saques">
+                <option value="pendente">Aguardando</option>
+                <option value="pago">Pagos</option>
+                <option value="recusado">Recusados</option>
+                <option value="todos">Todos</option>
+              </select>
+            </div>
+            <ul className="divide-y">
+              {saquesFiltrados.map((s) => {
+                const ocupado = mutSaque.isPending && mutSaque.variables?.id === s.id;
+                return (
+                  <li key={s.id} className="p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{s.user_email ?? "Cliente sem e-mail"}</p>
+                        <p className="mt-1 break-all text-sm text-muted-foreground">Chave Pix: {s.pix_key}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{new Date(s.requested_at).toLocaleString("pt-BR")} · solicitado {formatBRL(Number(s.amount))} · taxa {formatBRL(Number(s.fee))}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-display text-2xl font-semibold text-primary">{formatBRL(Number(s.net_amount))}</p>
+                        <StatusBadge status={s.status} />
+                      </div>
+                    </div>
+                    {s.status === "recusado" && s.rejection_reason && (
+                      <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Motivo: {s.rejection_reason}</p>
+                    )}
+                    {s.status === "pendente" && (
+                      <div className="mt-4 flex flex-wrap gap-2 sm:justify-end">
+                        <button onClick={() => mutSaque.mutate({ id: s.id, status: "pago" })} disabled={ocupado} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60">
+                          <Check className="size-4" /> {ocupado ? "Salvando..." : "Marcar como pago"}
+                        </button>
+                        <button onClick={() => { const motivo = window.prompt("Motivo da recusa (o cliente verá esta mensagem). Deixe em branco se não quiser informar:"); if (motivo !== null) mutSaque.mutate({ id: s.id, status: "recusado", motivo: motivo.slice(0, 300) }); }} disabled={ocupado} className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-60">
+                          <X className="size-4" /> Recusar
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+              {saquesFiltrados.length === 0 && (
+                <li className="px-5 py-14 text-center">
+                  <CheckCircle2 className="mx-auto size-7 text-success" />
+                  <p className="mt-3 font-medium">Nenhum saque por aqui</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Nenhum saque corresponde a esta busca ou filtro.</p>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Stat({ icon, label, value, detail, destaque = false }: { icon: React.ReactNode; label: string; value: string; detail: string; destaque?: boolean }) {
+  return (
+    <div className={`rounded-2xl border p-5 ${destaque ? "border-gold/40 bg-gold/10" : "border-ink-foreground/15 bg-ink-foreground/5"}`}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm opacity-75">{label}</p>
+        <span className="text-gold">{icon}</span>
+      </div>
+      <p className="mt-4 font-display text-3xl font-semibold text-gold">{value}</p>
+      <p className="mt-1 text-xs opacity-65">{detail}</p>
+    </div>
+  );
+}
+
+function TabButton({ active, onClick, icon, label, count }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count: number }) {
+  return (
+    <button
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={`flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition sm:px-4 ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+    >
+      {icon} {label}
+      <span className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span>
+    </button>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const estilo = status === "ativo" || status === "pago" ? "bg-success/10 text-success" : status === "recusado" ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground";
+  return <span className={`mt-1 inline-block rounded-full px-2.5 py-1 text-xs font-medium ${estilo}`}>{statusLabel[status] ?? status}</span>;
+}
+
+function ResumoPlanos({ lista }: { lista: Array<{ plan_id: string; amount: number; status: string }> }) {
+  const ativos = lista.filter((i) => i.status === "ativo");
+  const maiorTotal = Math.max(...PLANOS.map((p) => ativos.filter((i) => i.plan_id === p.id).reduce((s, i) => s + Number(i.amount), 0)), 1);
+  return (
+    <aside className="h-fit rounded-2xl border bg-card p-5">
+      <h2 className="text-2xl font-semibold">Planos ativos</h2>
+      <p className="mt-1 text-xs text-muted-foreground">Valores confirmados por plano.</p>
+      <div className="mt-6 space-y-5">
+        {PLANOS.map((p) => {
+          const aplicacoes = ativos.filter((i) => i.plan_id === p.id);
+          const total = aplicacoes.reduce((s, i) => s + Number(i.amount), 0);
+          return (
+            <div key={p.id}>
+              <div className="flex items-start justify-between gap-3 text-sm">
+                <div>
+                  <p className="font-medium">{p.nome.replace("Plano ", "")}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{aplicacoes.length} aplicação(ões)</p>
+                </div>
+                <p className="whitespace-nowrap text-xs font-medium">{formatBRL(total)}</p>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${Math.max(total > 0 ? 4 : 0, (total / maiorTotal) * 100)}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,54 @@
+export type Categoria = "Pós-fixado" | "Prazo fixo" | "Imobiliário" | "Multimercado" | "Ações";
+export type Risco = "Oscila menos (tem risco)" | "Risco moderado" | "Risco alto";
+
+export type Plano = {
+  id: string;
+  nome: string;
+  categoria: Categoria;
+  risco: Risco;
+  descricao: string;
+  taxaAnual: number; // % a.a. ilustrativo, não garantido
+  liquidezDias: number;
+  min: number;
+  max: number;
+  destaque?: boolean;
+};
+
+export const CATEGORIAS: Categoria[] = ["Pós-fixado", "Prazo fixo", "Imobiliário", "Multimercado", "Ações"];
+
+export const PLANOS: Plano[] = [
+  { id: "pos-fixado", nome: "Plano Pós-fixado", categoria: "Pós-fixado", risco: "Oscila menos (tem risco)", descricao: "Busca acompanhar juros pós-fixados. Prazo de 30 dias. Não é título público e pode haver perdas.", taxaAnual: 9.5, liquidezDias: 30, min: 20, max: 550, destaque: true },
+  { id: "prazo-fixo", nome: "Plano Prazo Fixo", categoria: "Prazo fixo", risco: "Oscila menos (tem risco)", descricao: "Valor fica aplicado por 30 dias; o resgate antes do prazo não é possível.", taxaAnual: 10, liquidezDias: 30, min: 50, max: 550 },
+  { id: "imobiliario", nome: "Plano Imobiliário", categoria: "Imobiliário", risco: "Oscila menos (tem risco)", descricao: "Ligado ao setor imobiliário, com prazo de 30 dias. Pode haver impostos, e o valor aplicado pode cair.", taxaAnual: 9, liquidezDias: 30, min: 100, max: 500 },
+  { id: "multimercado", nome: "Plano Multimercado", categoria: "Multimercado", risco: "Risco moderado", descricao: "Mistura estratégias de juros, câmbio e bolsa por 30 dias. O valor oscila e pode haver perdas.", taxaAnual: 11, liquidezDias: 30, min: 30, max: 450, destaque: true },
+  { id: "renda-imobiliaria", nome: "Plano Renda Imobiliária", categoria: "Imobiliário", risco: "Risco moderado", descricao: "Busca gerar renda com ativos imobiliários em 30 dias. Os rendimentos podem ser zero e o valor aplicado pode cair.", taxaAnual: 10.5, liquidezDias: 30, min: 20, max: 400 },
+  { id: "acoes", nome: "Plano Ações", categoria: "Ações", risco: "Risco alto", descricao: "Investimento em ações por 30 dias, com alta oscilação. As perdas podem ser grandes.", taxaAnual: 13, liquidezDias: 30, min: 25, max: 550, destaque: true },
+];
+
+export const APLICACAO_MIN = 20;
+export const APLICACAO_MAX = 550;
+
+export const getPlano = (id: string) => PLANOS.find((p) => p.id === id);
+
+export const formatBRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const formatPct = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% a.a.`;
+
+/** Valida plano e valor. Retorna mensagem de erro ou null. */
+export function validarAplicacao(planoId: string, valor: number): string | null {
+  const p = getPlano(planoId);
+  if (!p) return "Plano inválido.";
+  if (!Number.isFinite(valor)) return "Valor inválido.";
+  if (valor < p.min || valor > p.max) return `Para este plano o valor deve ficar entre ${formatBRL(p.min)} e ${formatBRL(p.max)}.`;
+  return null;
+}
+
+/** Rendimento simulado (ilustrativo) com juros compostos pelo número de dias. */
+export function simularRendimento(valor: number, taxaAnual: number, dias: number) {
+  const r = valor * (Math.pow(1 + taxaAnual / 100, dias / 365) - 1);
+  return Math.round(r * 100) / 100;
+}
+
+/** Chave Pix de recebimento (e-mail). */
+export const PIX_CHAVE = "marlon.47ribeiro@gmail.com";
+export const PIX_NOME = "Marlon Invest";
+export const PIX_CIDADE = "Sao Paulo";

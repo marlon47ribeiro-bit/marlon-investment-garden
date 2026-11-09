@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { calcularSaldoDisponivel, calcularTaxaSaque, saqueDentroDoHorario, validarSaque } from "@/lib/saques";
+
+const segundaAs14 = new Date("2026-11-09T17:00:00Z");
+
+describe("carteira de saques", () => {
+  it("cobra exatamente 10% do valor solicitado", () => {
+    expect(calcularTaxaSaque(10)).toBe(1);
+    expect(calcularTaxaSaque(25.55)).toBe(2.56);
+  });
+
+  it("credita somente bônus ainda não pagos manualmente e desconta saques pendentes e pagos", () => {
+    const saldo = calcularSaldoDisponivel(
+      [{ amount: 8, paid: false }, { amount: 4, paid: false }, { amount: 50, paid: true }],
+      [{ amount: 2, status: "pendente" }, { amount: 1, status: "pago" }, { amount: 9, status: "recusado" }],
+    );
+    expect(saldo).toBe(9);
+  });
+
+  it("devolve ao saldo o valor de um saque recusado", () => {
+    expect(calcularSaldoDisponivel([{ amount: 12, paid: false }], [{ amount: 10, status: "recusado" }])).toBe(12);
+  });
+
+  it("aceita segunda a sexta entre 10:00 e antes de 17:00 em São Paulo", () => {
+    expect(saqueDentroDoHorario(new Date("2026-11-09T13:00:00Z"))).toBe(true);
+    expect(saqueDentroDoHorario(new Date("2026-11-13T19:59:00Z"))).toBe(true);
+  });
+
+  it("bloqueia madrugada, fim do horário e fins de semana em São Paulo", () => {
+    expect(saqueDentroDoHorario(new Date("2026-11-09T12:59:00Z"))).toBe(false);
+    expect(saqueDentroDoHorario(new Date("2026-11-09T20:00:00Z"))).toBe(false);
+    expect(saqueDentroDoHorario(new Date("2026-11-08T15:00:00Z"))).toBe(false);
+  });
+
+  it("exige valor mínimo de R$ 10", () => {
+    expect(validarSaque({ valor: 9.99, saldo: 20, chavePix: "cliente@email.com", agora: segundaAs14 })).toBe("O valor mínimo para saque é R$ 10,00.");
+    expect(validarSaque({ valor: 10, saldo: 20, chavePix: "cliente@email.com", agora: segundaAs14 })).toBeNull();
+  });
+
+  it("não permite sacar acima do saldo", () => {
+    expect(validarSaque({ valor: 10.01, saldo: 10, chavePix: "cliente@email.com", agora: segundaAs14 })).toBe("Saldo disponível insuficiente para este saque.");
+  });
+});

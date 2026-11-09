@@ -1,0 +1,160 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowDownToLine, ArrowLeft, CheckCircle2, Clock3, KeyRound, WalletCards } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { listarMeusCheckins } from "@/lib/checkin.functions";
+import { formatBRL } from "@/lib/planos";
+import { calcularSaldoDisponivel, calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
+import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque } from "@/lib/saques.functions";
+
+export const Route = createFileRoute("/_authenticated/saques")({
+  head: () => ({
+    meta: [
+      { title: "Carteira de saques — Marlon Invest" },
+      { name: "description", content: "Solicite o saque dos seus bônus de check-in via Pix." },
+      { property: "og:title", content: "Carteira de saques — Marlon Invest" },
+      { property: "og:description", content: "Saldo de bônus e solicitações de saque via Pix." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Saques,
+});
+
+const statusLabel: Record<string, string> = { pendente: "Aguardando pagamento", pago: "Pago", recusado: "Recusado" };
+
+function Saques() {
+  const qc = useQueryClient();
+  const listarCheckins = useServerFn(listarMeusCheckins);
+  const listarSaques = useServerFn(listarMeusSaques);
+  const solicitar = useServerFn(solicitarSaque);
+  const { data: checkins = [], isLoading: carregandoCheckins } = useQuery({ queryKey: ["checkins"], queryFn: () => listarCheckins() });
+  const { data: saques = [], isLoading: carregandoSaques } = useQuery({ queryKey: ["meus-saques"], queryFn: () => listarSaques() });
+  const marcarVistas = useServerFn(marcarNotificacoesSaqueVistas);
+  const [novidades, setNovidades] = useState<typeof saques>([]);
+  useEffect(() => {
+    const naoVistos = saques.filter((s) => s.status !== "pendente" && !s.user_seen_at);
+    if (naoVistos.length === 0) return;
+    setNovidades((atual) => [...naoVistos, ...atual.filter((a) => !naoVistos.some((n) => n.id === a.id))]);
+    void marcarVistas().then(() => qc.invalidateQueries({ queryKey: ["notificacoes-saque"] }));
+  }, [saques]);
+  const [valor, setValor] = useState("10");
+  const [chavePix, setChavePix] = useState("");
+  const [agora, setAgora] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setAgora(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const saldo = calcularSaldoDisponivel(checkins, saques);
+  const numero = Number(valor.replace(",", "."));
+  const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
+  const erro = validarSaque({ valor: numero, saldo, chavePix, agora });
+  const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
+  const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
+
+  const mut = useMutation({
+    mutationFn: () => solicitar({ data: { amount: numero, pixKey: chavePix.trim() } }),
+    onSuccess: (saque) => {
+      toast.success(`Saque solicitado. Você receberá ${formatBRL(Number(saque.net_amount))} após a confirmação.`);
+      setChavePix("");
+      qc.invalidateQueries({ queryKey: ["meus-saques"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <>
+      {novidades.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 pt-5" aria-live="polite">
+          <div className="space-y-2">
+            {novidades.map((n) => (
+              <div key={n.id} className={`rounded-2xl border p-4 text-sm ${n.status === "pago" ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
+                <p className="font-medium">
+                  {n.status === "pago"
+                    ? `Seu saque de ${formatBRL(Number(n.amount))} foi pago: ${formatBRL(Number(n.net_amount))} enviados via Pix.`
+                    : `Seu saque de ${formatBRL(Number(n.amount))} foi recusado e o valor voltou para seu saldo.`}
+                </p>
+                {n.status === "recusado" && n.rejection_reason && <p className="mt-1">Motivo: {n.rejection_reason}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="bg-ink text-ink-foreground">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:py-12">
+          <Link to="/carteira" search={{ plano: undefined }} className="inline-flex items-center gap-2 text-sm opacity-70 hover:opacity-100">
+            <ArrowLeft className="size-4" /> Minha carteira
+          </Link>
+          <div className="mt-7 flex items-center gap-3">
+            <span className="rounded-xl bg-gold/15 p-2.5 text-gold"><WalletCards className="size-6" /></span>
+            <p className="text-sm font-medium uppercase tracking-[0.2em] text-gold">Bônus de check-in</p>
+          </div>
+          <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Carteira de saques</h1>
+          <p className="mt-3 max-w-2xl text-sm opacity-75 sm:text-base">Seus bônus ficam aqui até você solicitar uma transferência para sua chave Pix.</p>
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <Stat label="Saldo disponível" value={formatBRL(saldo)} destaque />
+            <Stat label="Saques em andamento" value={formatBRL(pendente)} />
+            <Stat label="Já recebido via Pix" value={formatBRL(recebido)} />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-10">
+        <div>
+          <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
+            <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">Segunda a sexta, das 10:00 às 17:00, no horário de São Paulo.</p></div></div>
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+            <h2 className="text-2xl font-semibold">Solicitar saque</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
+            <label className="mt-6 block text-sm">
+              <span className="text-muted-foreground">Valor do saque</span>
+              <div className="mt-1 flex rounded-xl border bg-card focus-within:ring-2 focus-within:ring-ring"><span className="px-4 py-3 text-muted-foreground">R$</span><input aria-label="Valor do saque" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="min-w-0 flex-1 rounded-r-xl bg-transparent py-3 pr-4 outline-none" /></div>
+            </label>
+            <label className="mt-4 block text-sm">
+              <span className="text-muted-foreground">Sua chave Pix para receber</span>
+              <div className="relative mt-1"><KeyRound className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={chavePix} onChange={(e) => setChavePix(e.target.value)} placeholder="E-mail, telefone, CPF ou chave aleatória" className="w-full rounded-xl border bg-card py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-ring" /></div>
+            </label>
+            <div className="mt-5 space-y-2 rounded-xl bg-muted p-4 text-sm">
+              <div className="flex justify-between gap-4"><span className="text-muted-foreground">Valor solicitado</span><span>{formatBRL(Number.isFinite(numero) ? numero : 0)}</span></div>
+              <div className="flex justify-between gap-4"><span className="text-muted-foreground">Taxa (10%)</span><span>− {formatBRL(taxa)}</span></div>
+              <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
+            </div>
+            {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
+            <button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-60">
+              <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
+            </button>
+            <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marlon Invest.</p>
+          </form>
+        </div>
+
+        <div className="h-fit overflow-hidden rounded-2xl border bg-card">
+          <div className="border-b p-5 sm:p-6"><h2 className="text-2xl font-semibold">Histórico de saques</h2><p className="mt-1 text-sm text-muted-foreground">Acompanhe cada solicitação e o valor líquido.</p></div>
+          {carregandoSaques ? <p className="p-8 text-center text-muted-foreground">Carregando seus saques...</p> : saques.length === 0 ? (
+            <div className="px-6 py-14 text-center"><CheckCircle2 className="mx-auto size-7 text-primary" /><p className="mt-3 font-medium">Nenhum saque solicitado</p><p className="mt-1 text-sm text-muted-foreground">Acumule pelo menos {formatBRL(SAQUE_MINIMO)} em bônus para começar.</p></div>
+          ) : (
+            <ul className="divide-y">
+              {saques.map((s) => (
+                <li key={s.id} className="p-5">
+                  <div className="flex items-start justify-between gap-4"><div><p className="font-medium">{formatBRL(Number(s.amount))}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(s.requested_at).toLocaleString("pt-BR")}</p></div><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.status === "pago" ? "bg-success/10 text-success" : s.status === "recusado" ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground"}`}>{statusLabel[s.status]}</span></div>
+                  <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm"><span className="break-all text-muted-foreground">Pix: {s.pix_key}</span><span>Líquido: <strong>{formatBRL(Number(s.net_amount))}</strong></span></div>
+                  {s.status === "recusado" && s.rejection_reason && <p className="mt-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Motivo da recusa: {s.rejection_reason}</p>}
+                  {s.status === "recusado" && <p className="mt-2 text-xs text-muted-foreground">O valor solicitado voltou para seu saldo disponível.</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Stat({ label, value, destaque = false }: { label: string; value: string; destaque?: boolean }) {
+  return <div className={`rounded-2xl border p-5 ${destaque ? "border-gold/40 bg-gold/10" : "border-ink-foreground/15 bg-ink-foreground/5"}`}><p className="text-sm opacity-70">{label}</p><p className="mt-2 font-display text-3xl font-semibold text-gold">{value}</p></div>;
+}
