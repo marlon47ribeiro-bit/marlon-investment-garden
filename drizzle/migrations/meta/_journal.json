@@ -22,6 +22,13 @@
       "when": 1794269295164,
       "tag": "0002_admin_por_email",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794269435980,
+      "tag": "0003_perfis_indicacao",
+      "breakpoints": true
     }
   ]
 }

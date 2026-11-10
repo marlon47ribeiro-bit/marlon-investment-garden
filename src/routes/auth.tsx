@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { modo?: "cadastro" | "entrar" | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { modo?: "cadastro" | "entrar" | undefined; ref?: string | undefined } => ({
+    ref: typeof s["ref"] === "string" ? s["ref"].slice(0, 20) : undefined,
     modo: s["modo"] === "cadastro" ? "cadastro" : s["modo"] === "entrar" ? "entrar" : undefined,
   }),
   head: () => ({
@@ -22,13 +23,15 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { modo } = Route.useSearch();
+  const { modo, ref } = Route.useSearch();
   const [cadastro, setCadastro] = useState(modo === "cadastro");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => { if (ref) localStorage.setItem("ref_indicacao", ref); }, [ref]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/carteira" }); });
@@ -41,7 +44,7 @@ function AuthPage() {
     setCarregando(true);
     setAviso(null);
     if (cadastro) {
-      const { data, error } = await supabase.auth.signUp({ email, password: senha, options: { emailRedirectTo: window.location.origin + "/carteira" } });
+      const { data, error } = await supabase.auth.signUp({ email, password: senha, options: { data: ref ? { ref } : {}, emailRedirectTo: window.location.origin + "/carteira" } });
       if (error) toast.error(error.message);
       else if (!data.session) setAviso("Enviamos um link de confirmação para o seu e-mail. Confirme para entrar.");
     } else {
@@ -70,6 +73,7 @@ function AuthPage() {
           {carregando ? "Aguarde..." : cadastro ? "Criar conta" : "Entrar"}
         </button>
       </form>
+      {ref && <p className="mt-4 text-sm text-muted-foreground">Indicado pelo ID <strong>{ref}</strong></p>}
       {aviso && <p className="mt-4 rounded-xl bg-accent p-4 text-sm">{aviso}</p>}
       <button onClick={() => setCadastro(!cadastro)} className="mt-6 text-sm text-primary underline">
         {cadastro ? "Já tenho conta — entrar" : "Não tem conta? Cadastre-se"}

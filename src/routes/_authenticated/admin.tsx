@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { isAdmin, listAllInvestments, setInvestmentStatus } from "@/lib/investments.functions";
 import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
+import { listarUsuarios } from "@/lib/perfis.functions";
+import { linkIndicacao } from "@/components/IndicacaoCard";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -329,8 +331,46 @@ function Admin() {
             </ul>
           </div>
         )}
+        {ok && <UsuariosAdmin />}
       </section>
     </>
+  );
+}
+
+function UsuariosAdmin() {
+  const listar = useServerFn(listarUsuarios);
+  const { data: usuarios = [] } = useQuery({ queryKey: ["usuarios-admin"], queryFn: () => listar() });
+  const porId = new Map(usuarios.map((u) => [u.user_id, u]));
+  return (
+    <div className="mt-10 rounded-2xl border bg-card">
+      <div className="flex items-center gap-2 border-b px-5 py-4">
+        <UsersRound className="size-5 text-primary" />
+        <h2 className="text-2xl font-semibold">Usuários ({usuarios.length})</h2>
+      </div>
+      <ul className="divide-y">
+        {usuarios.map((u) => {
+          const link = linkIndicacao(u.code);
+          const indicados = usuarios.filter((x) => x.referred_by === u.user_id).length;
+          const indicador = u.referred_by ? porId.get(u.referred_by) : undefined;
+          return (
+            <li key={u.user_id} className="space-y-2 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium break-all">{u.email ?? "—"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    ID <strong className="text-foreground">{u.code}</strong> · {indicados} indicado(s)
+                    {indicador ? ` · indicado por ${indicador.code}` : ""} · desde {new Date(u.created_at).toLocaleDateString("pt-BR")}
+                  </p>
+                </div>
+                <button onClick={() => navigator.clipboard.writeText(link).then(() => toast.success("Link copiado"))} className="rounded-full border px-3 py-1.5 text-xs hover:bg-muted">Copiar link de indicação</button>
+              </div>
+              <code className="block break-all rounded-lg bg-muted px-3 py-2 text-xs">{link}</code>
+            </li>
+          );
+        })}
+        {usuarios.length === 0 && <li className="px-5 py-10 text-center text-sm text-muted-foreground">Nenhum usuário cadastrado ainda.</li>}
+      </ul>
+    </div>
   );
 }
 
