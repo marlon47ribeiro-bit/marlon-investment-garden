@@ -15,6 +15,13 @@
       "when": 1794221068534,
       "tag": "0001_investment_redemption_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794269295164,
+      "tag": "0002_admin_por_email",
+      "breakpoints": true
     }
   ]
 }
