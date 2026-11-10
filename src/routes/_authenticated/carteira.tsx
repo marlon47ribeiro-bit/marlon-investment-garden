@@ -4,10 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
-import { PLANOS, PIX_CHAVE, PIX_CIDADE, PIX_NOME, formatBRL, formatPct, getPlano, simularRendimento, validarAplicacao } from "@/lib/planos";
+import { PLANOS, PIX_CHAVE, PIX_CIDADE, PIX_NOME, cicloDias, dataLiberacao, formatBRL, formatPct, getPlano, simularRendimento, validarAplicacao } from "@/lib/planos";
 import { gerarPixCopiaECola } from "@/lib/pix";
 import { createInvestment, isAdmin, listMyInvestments } from "@/lib/investments.functions";
 import { CheckinCard } from "@/components/CheckinCard";
+import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -36,6 +37,18 @@ function Carteira() {
   const { data: lista = [] } = useQuery({ queryKey: ["minhas"], queryFn: () => listar() });
   const { data: souAdmin } = useQuery({ queryKey: ["isAdmin"], queryFn: () => admin() });
 
+  const listarSaques = useServerFn(listarMeusSaques);
+  const resgatar = useServerFn(resgatarInvestimento);
+  const { data: saques = [] } = useQuery({ queryKey: ["meusSaques"], queryFn: () => listarSaques() });
+  const resgateMut = useMutation({
+    mutationFn: (investmentId: string) => {
+      const chave = window.prompt("Informe sua chave Pix para receber o resgate:")?.trim();
+      if (!chave) throw new Error("Resgate cancelado: informe a chave Pix.");
+      return resgatar({ data: { investmentId, pixKey: chave } });
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["meusSaques"] }); toast.success("Resgate solicitado."); },
+    onError: (e: Error) => toast.error(e.message),
+  });
   const [planoId, setPlanoId] = useState<string>(search.plano && getPlano(search.plano) ? search.plano : PLANOS[0]!.id);
   const [valor, setValor] = useState("100");
   const [pix, setPix] = useState<{ valor: number } | null>(null);
@@ -124,7 +137,16 @@ function Carteira() {
                     </div>
                     <div className="text-right">
                       <p className="font-medium">{formatBRL(Number(i.amount))}</p>
-                      <span className={`text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>
+                      {i.status === "ativo" && i.confirmed_at && (() => {
+                        const resgate = saques.find((w) => w.investment_id === i.id && (w.status === "pendente" || w.status === "pago"));
+                        if (resgate) return <p className="text-xs text-muted-foreground">{resgate.status === "pago" ? "Resgate pago" : "Resgate solicitado"}</p>;
+                        const libera = dataLiberacao(i.plan_id, i.confirmed_at);
+                        const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
+                        return liberado
+                          ? <button onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending} className="mt-1 rounded-full border px-3 py-1 text-xs hover:bg-muted disabled:opacity-60">Resgatar</button>
+                          : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
+                      })()}
+                      <span className={`block text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>
                     </div>
                   </li>
                 );
