@@ -77,6 +77,30 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          code: string
+          created_at: string
+          email: string | null
+          referred_by: string | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email?: string | null
+          referred_by?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string | null
+          referred_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -175,6 +199,7 @@ export type Database = {
       }
       investment_cycle_days: { Args: { _plan_id: string }; Returns: number }
       mark_withdrawals_seen: { Args: never; Returns: undefined }
+      new_profile_code: { Args: never; Returns: string }
       request_investment_redemption: {
         Args: { _investment_id: string; _pix_key: string }
         Returns: {
@@ -223,6 +248,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_referrer: { Args: { _code: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
