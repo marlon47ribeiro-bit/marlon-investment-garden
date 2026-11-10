@@ -8,6 +8,7 @@ import { PLANOS, PIX_CHAVE, PIX_CIDADE, PIX_NOME, cicloDias, dataLiberacao, form
 import { gerarPixCopiaECola } from "@/lib/pix";
 import { createInvestment, isAdmin, listMyInvestments } from "@/lib/investments.functions";
 import { CheckinCard } from "@/components/CheckinCard";
+import { IndicacaoCard } from "@/components/IndicacaoCard";
 import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
@@ -76,6 +77,7 @@ function Carteira() {
         {souAdmin && <Link to="/admin" className="rounded-full border px-4 py-2 text-sm hover:bg-muted">Painel do administrador</Link>}
       </div>
 
+      <div className="mt-8"><IndicacaoCard /></div>
       <div className="mt-8"><CheckinCard /></div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
