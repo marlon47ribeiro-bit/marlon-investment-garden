@@ -44,7 +44,7 @@ function AuthPage() {
     setCarregando(true);
     setAviso(null);
     if (cadastro) {
-      const { data, error } = await supabase.auth.signUp({ email, password: senha, options: { data: ref ? { ref } : undefined, emailRedirectTo: window.location.origin + "/carteira" } });
+      const { data, error } = await supabase.auth.signUp({ email, password: senha, options: { data: ref ? { ref } : {}, emailRedirectTo: window.location.origin + "/carteira" } });
       if (error) toast.error(error.message);
       else if (!data.session) setAviso("Enviamos um link de confirmação para o seu e-mail. Confirme para entrar.");
     } else {
