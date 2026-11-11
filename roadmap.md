@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Deixar o lançamento de rendimentos como primeira aba do Administrador e organizar os clientes por plano.
+
 - [x] Aplicar taxa de 10% aos resgates diários e exigir plano pago para sacar.
 - [x] Adicionar plano grátis de 3 dias, uma ativação por cliente.
 - [x] Permitir lançamentos diários de rendimentos pelo administrador.
