@@ -5,7 +5,7 @@ import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { PLANOS, PIX_CHAVE, PIX_CIDADE, PIX_NOME, cicloDias, dataLiberacao, formatBRL, formatPct, getPlano, simularRendimento, validarAplicacao } from "@/lib/planos";
-import { gerarPixCopiaECola } from "@/lib/pix";
+import { gerarPixCopiaECola, identificadorPix } from "@/lib/pix";
 import { createInvestment, isAdmin, listMyInvestments } from "@/lib/investments.functions";
 import { CheckinCard } from "@/components/CheckinCard";
 import { IndicacaoCard } from "@/components/IndicacaoCard";
@@ -59,15 +59,15 @@ function Carteira() {
   });
   const [planoId, setPlanoId] = useState<string>(search.plano && getPlano(search.plano) ? search.plano : "ciclo-7");
   const [valor, setValor] = useState("100");
-  const [pix, setPix] = useState<{ valor: number } | null>(null);
+  const [pix, setPix] = useState<{ valor: number; txid: string } | null>(null);
   const plano = getPlano(planoId);
   const v = Number(valor.replace(",", "."));
   const erro = validarAplicacao(planoId, v);
-  const pixCode = pix ? gerarPixCopiaECola({ chave: PIX_CHAVE, valor: pix.valor, nome: PIX_NOME, cidade: PIX_CIDADE }) : "";
+  const pixCode = pix ? gerarPixCopiaECola({ chave: PIX_CHAVE, valor: pix.valor, nome: PIX_NOME, cidade: PIX_CIDADE, txid: pix.txid }) : "";
 
   const mut = useMutation({
     mutationFn: () => criar({ data: { planId: planoId, amount: v } }),
-    onSuccess: () => { setPix({ valor: v }); qc.invalidateQueries({ queryKey: ["minhas"] }); toast.success("Aplicação registrada. Pague o Pix para ativar."); },
+    onSuccess: (aplicacao) => { setPix({ valor: v, txid: identificadorPix(aplicacao.id) }); qc.invalidateQueries({ queryKey: ["minhas"] }); toast.success("Aplicação registrada. Pague o Pix para ativar."); },
     onError: (e: Error) => toast.error(e.message),
   });
 

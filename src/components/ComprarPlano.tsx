@@ -9,7 +9,7 @@ import { lovable } from "@/integrations/lovable";
 import { createInvestment } from "@/lib/investments.functions";
 import { ativarPlanoGratis } from "@/lib/rendimentos.functions";
 import { PIX_CHAVE, PIX_CIDADE, PIX_NOME, formatBRL, validarAplicacao, type Plano } from "@/lib/planos";
-import { gerarPixCopiaECola } from "@/lib/pix";
+import { gerarPixCopiaECola, identificadorPix } from "@/lib/pix";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -27,6 +27,7 @@ export function ComprarPlano({ plano, onClose }: { plano: Plano; onClose: () => 
   const [valor, setValor] = useState(String(plano.min));
   const [concluido, setConcluido] = useState(false);
   const [valorPix, setValorPix] = useState(0);
+  const [txid, setTxid] = useState("");
   useEffect(() => {
     let ativo = true;
     supabase.auth.getSession().then(({ data }) => { if (ativo) { setAutenticado(Boolean(data.session)); setVerificando(false); } });
@@ -34,13 +35,13 @@ export function ComprarPlano({ plano, onClose }: { plano: Plano; onClose: () => 
   }, []);
   const numero = Number(valor.replace(",", "."));
   const erro = validarAplicacao(plano.id, numero);
-  const pixCode = gerarPixCopiaECola({ chave: PIX_CHAVE, valor: valorPix, nome: PIX_NOME, cidade: PIX_CIDADE });
+  const pixCode = gerarPixCopiaECola({ chave: PIX_CHAVE, valor: valorPix, nome: PIX_NOME, cidade: PIX_CIDADE, txid });
   const mut = useMutation({
     mutationFn: async () => {
       if (plano.gratis) return ativar();
       return criar({ data: { planId: plano.id, amount: numero } });
     },
-    onSuccess: () => { setValorPix(numero); setConcluido(true); qc.invalidateQueries({ queryKey: ["minhas"] }); toast.success(plano.gratis ? "Plano grátis ativado por 3 dias." : "Aplicação registrada. Pague o Pix para ativar."); },
+    onSuccess: (aplicacao) => { setTxid(identificadorPix(aplicacao.id)); setValorPix(numero); setConcluido(true); qc.invalidateQueries({ queryKey: ["minhas"] }); toast.success(plano.gratis ? "Plano grátis ativado por 3 dias." : "Aplicação registrada. Pague o Pix para ativar."); },
     onError: (e: Error) => toast.error(e.message),
   });
   async function entrar(e: React.FormEvent) {

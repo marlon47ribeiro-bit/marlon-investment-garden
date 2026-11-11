@@ -3,6 +3,11 @@ const campo = (id: string, valor: string) => `${id}${String(valor.length).padSta
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
 
+/** Identificador Pix de até 25 caracteres vinculado ao UUID aleatório da aplicação. */
+export function identificadorPix(investmentId: string) {
+  return investmentId.replace(/[^A-Za-z0-9]/g, "").slice(0, 25);
+}
+
 function crc16(payload: string) {
   let crc = 0xffff;
   for (let i = 0; i < payload.length; i++) {
