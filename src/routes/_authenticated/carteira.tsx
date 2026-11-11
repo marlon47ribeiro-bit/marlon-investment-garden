@@ -120,7 +120,7 @@ function Carteira() {
                 <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3" />
               </label>
               {erro ? <p className="text-sm text-destructive">{erro}</p> : (
-                <p className="rounded-xl bg-muted p-3 text-sm">Rendimento simulado em {plano.liquidezDias} dias: <strong>{formatBRL(simularRendimento(v, plano.taxaAnual, plano.liquidezDias))}</strong> <span className="text-muted-foreground">(ilustrativo, não garantido)</span></p>
+                <p className="rounded-xl bg-muted p-3 text-sm">Rendimento simulado em {plano.liquidezDias} dias: <strong>{formatBRL(simularRendimento(v, plano.taxaAnual, plano.liquidezDias))}</strong></p>
               )}
               <button disabled={!!erro || mut.isPending} className="w-full rounded-full bg-primary px-4 py-3 font-medium text-primary-foreground disabled:opacity-60">
                 {mut.isPending ? "Registrando..." : "Gerar Pix"}

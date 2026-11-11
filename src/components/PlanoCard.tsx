@@ -14,8 +14,12 @@ export function PlanoCard({ plano, onComprar }: { plano: Plano; onComprar?: (pla
       <h3 className="mt-4 text-2xl font-semibold">{plano.nome}</h3>
       <p className="mt-2 flex-1 text-sm text-muted-foreground">{plano.descricao}</p>
       <div className="mt-5 rounded-xl bg-muted p-4">
-        <p className="text-xs text-muted-foreground">{plano.gratis ? "Rendimentos definidos pelo administrador" : "Ilustrativo, não garantido"}</p>
+        <p className="text-xs text-muted-foreground">{plano.gratis ? "Rendimentos definidos pelo administrador" : "Taxa mensal"}</p>
         <p className="font-display text-3xl font-semibold text-primary">{plano.gratis ? "Grátis" : formatPct(plano.taxaAnual)}</p>
+      </div>
+      <div className="mt-4 rounded-xl border p-4 text-sm">
+        <p className="font-medium">Como funciona</p>
+        <p className="mt-1 text-muted-foreground">{plano.comoFunciona}</p>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div><dt className="text-muted-foreground">Liquidez</dt><dd className="font-medium">{plano.liquidezDias} dias</dd></div>
