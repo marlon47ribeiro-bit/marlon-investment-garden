@@ -8,6 +8,10 @@ import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
 import { calcularSaldoDisponivel, calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque } from "@/lib/saques.functions";
+import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
+import { listMyInvestments } from "@/lib/investments.functions";
+import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/saques")({
   head: () => ({
@@ -31,6 +35,10 @@ function Saques() {
   const listarCheckins = useServerFn(listarMeusCheckins);
   const listarSaques = useServerFn(listarMeusSaques);
   const solicitar = useServerFn(solicitarSaque);
+  const rendimentosFn = useServerFn(listarMeusRendimentos);
+  const investimentosFn = useServerFn(listMyInvestments);
+  const { data: rendimentos = [], isLoading: carregandoRendimentos } = useQuery({ queryKey: ["meus-rendimentos"], queryFn: () => rendimentosFn() });
+  const { data: investimentos = [], isLoading: carregandoInvestimentos } = useQuery({ queryKey: ["minhas"], queryFn: () => investimentosFn() });
   const { data: checkins = [], isLoading: carregandoCheckins } = useQuery({ queryKey: ["checkins"], queryFn: () => listarCheckins() });
   const { data: saques = [], isLoading: carregandoSaques } = useQuery({ queryKey: ["meus-saques"], queryFn: () => listarSaques() });
   const marcarVistas = useServerFn(marcarNotificacoesSaqueVistas);
@@ -50,10 +58,11 @@ function Saques() {
     return () => clearInterval(timer);
   }, []);
 
-  const saldo = calcularSaldoDisponivel(checkins, saques);
+  const liberados = rendimentos.filter((r) => rendimentoDisponivel(r, investimentos, agora));
+  const saldo = calcularSaldoDisponivel(checkins, saques, liberados);
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
-  const erro = validarSaque({ valor: numero, saldo, chavePix, agora });
+  const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos) });
   const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
   const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
 
@@ -92,10 +101,10 @@ function Saques() {
           </Link>
           <div className="mt-7 flex items-center gap-3">
             <span className="rounded-xl bg-gold/15 p-2.5 text-gold"><WalletCards className="size-6" /></span>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-gold">Bônus de check-in</p>
+            <p className="text-sm font-medium uppercase tracking-[0.2em] text-gold">Bônus e rendimentos</p>
           </div>
           <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Carteira de saques</h1>
-          <p className="mt-3 max-w-2xl text-sm opacity-75 sm:text-base">Seus bônus ficam aqui até você solicitar uma transferência para sua chave Pix.</p>
+          <p className="mt-3 max-w-2xl text-sm opacity-75 sm:text-base">Bônus e rendimentos liberados para transferência via Pix. Para sacar, é necessário um plano pago e confirmado.</p>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             <Stat label="Saldo disponível" value={formatBRL(saldo)} destaque />
             <Stat label="Saques em andamento" value={formatBRL(pendente)} />
@@ -126,13 +135,15 @@ function Saques() {
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
             {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
-            <button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-60">
+            <Button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
-            </button>
+            </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marlon Invest.</p>
           </form>
         </div>
 
+        <div className="space-y-6">
+        <section><h2 className="text-2xl font-semibold">Rendimentos diários</h2>{rendimentos.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nenhum rendimento lançado ainda.</p> : <ul className="mt-3 divide-y">{rendimentos.map((r) => <li key={r.id} className="flex justify-between gap-3 py-3 text-sm"><span>{new Date(`${r.earning_date}T12:00:00`).toLocaleDateString("pt-BR")}<span className="block text-xs text-muted-foreground">{rendimentoDisponivel(r, investimentos, agora) ? "Liberado" : "Disponível no fim do ciclo"}</span></span><strong>{formatBRL(Number(r.amount))}</strong></li>)}</ul>}</section>
         <div className="h-fit overflow-hidden rounded-2xl border bg-card">
           <div className="border-b p-5 sm:p-6"><h2 className="text-2xl font-semibold">Histórico de saques</h2><p className="mt-1 text-sm text-muted-foreground">Acompanhe cada solicitação e o valor líquido.</p></div>
           {carregandoSaques ? <p className="p-8 text-center text-muted-foreground">Carregando seus saques...</p> : saques.length === 0 ? (
@@ -149,6 +160,7 @@ function Saques() {
               ))}
             </ul>
           )}
+        </div>
         </div>
       </section>
     </>
