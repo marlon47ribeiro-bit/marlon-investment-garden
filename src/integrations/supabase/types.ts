@@ -44,6 +44,44 @@ export type Database = {
         }
         Relationships: []
       }
+      investment_earnings: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          earning_date: string
+          id: string
+          investment_id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by: string
+          earning_date: string
+          id?: string
+          investment_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          earning_date?: string
+          id?: string
+          investment_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investment_earnings_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: false
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       investments: {
         Row: {
           amount: number
@@ -172,6 +210,43 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_free_plan: {
+        Args: never
+        Returns: {
+          amount: number
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          plan_id: string
+          status: string
+          user_email: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "investments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      credit_daily_earning: {
+        Args: { _amount: number; _date: string; _investment_id: string }
+        Returns: {
+          amount: number
+          created_at: string
+          created_by: string
+          earning_date: string
+          id: string
+          investment_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "investment_earnings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       do_checkin: {
         Args: never
         Returns: {
@@ -190,6 +265,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      has_paid_plan: { Args: { _uid: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
