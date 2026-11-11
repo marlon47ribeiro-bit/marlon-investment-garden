@@ -120,7 +120,7 @@ function Saques() {
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma o bônus do check-in diário e os rendimentos diários. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
             <label className="mt-6 block text-sm">
               <span className="text-muted-foreground">Valor do saque</span>
               <div className="mt-1 flex rounded-xl border bg-card focus-within:ring-2 focus-within:ring-ring"><span className="px-4 py-3 text-muted-foreground">R$</span><input aria-label="Valor do saque" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="min-w-0 flex-1 rounded-r-xl bg-transparent py-3 pr-4 outline-none" /></div>
