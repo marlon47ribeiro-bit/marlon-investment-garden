@@ -54,8 +54,8 @@ function Codigo() {
             <p className="text-sm text-muted-foreground">Um código novo todo dia. Ganhe de R$ 0,50 a R$ 1,50.</p>
           </div>
         </div>
-        {restantes !== undefined && (
-          <p className="mt-5 text-sm font-medium">{restantes > 0 ? `Restam ${restantes} de 50 resgates hoje` : "Os 50 resgates de hoje acabaram. Volte amanhã."}</p>
+        {restantes === 0 && (
+          <p className="mt-5 text-sm font-medium text-destructive">Código esgotado. Volte amanhã.</p>
         )}
         <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (codigo.trim()) m.mutate(); }}>
           <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={32} placeholder="Digite o código"
