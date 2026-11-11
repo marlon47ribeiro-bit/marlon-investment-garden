@@ -152,7 +152,7 @@ function Carteira() {
                         const libera = dataLiberacao(i.plan_id, i.confirmed_at);
                         const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
                         return liberado
-                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending}>Resgatar</Button>{cicloDias(i.plan_id) === 0 && <p className="mt-1 text-xs text-muted-foreground">Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
+                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
                       <span className={`block text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>

@@ -36,6 +36,13 @@
       "when": 1794364028272,
       "tag": "0004_daily_earnings_free_plan_withdrawal_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794396274392,
+      "tag": "0005_cycle_redemption_fee_10",
+      "breakpoints": true
     }
   ]
 }
