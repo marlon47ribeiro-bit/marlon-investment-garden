@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Store daily earnings in an immutable, per-investment/per-date ledger; authenticated database functions enforce admin credits, trial limits and withdrawal eligibility to prevent client bypasses.
+- Free-plan activation is a database function with a per-user unique index; paid applications cannot use this path.
+- Compute spendable earnings only after investment cycle release, separately from principal redemptions, so the same funds cannot be deducted twice.

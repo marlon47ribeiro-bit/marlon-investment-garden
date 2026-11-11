@@ -7,9 +7,9 @@ export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
       { title: "Planos de investimento — Marlon Invest" },
-      { name: "description", content: "Seis planos de investimento de R$ 20 a R$ 550, pagos via Pix. Percentuais ilustrativos e não garantidos." },
+      { name: "description", content: "Planos de ciclos de 7, 15 e 30 dias, planos diários e um plano grátis de 3 dias. Pagamentos via Pix." },
       { property: "og:title", content: "Planos de investimento — Marlon Invest" },
-      { property: "og:description", content: "Pós-fixado, Prazo Fixo, Imobiliário, Multimercado, Renda Imobiliária e Ações." },
+      { property: "og:description", content: "Planos de ciclo, rendimento diário e experiência grátis de 3 dias." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -25,7 +25,7 @@ function Planos() {
       <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">Planos</p>
       <h1 className="mt-2 text-5xl font-semibold">Nossos planos de investimento</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-        Todas as aplicações vão de <strong className="text-foreground">R$ 20</strong> a <strong className="text-foreground">R$ 550</strong> e são pagas via Pix.
+         Aplicações pagas de <strong className="text-foreground">R$ 20</strong> a <strong className="text-foreground">R$ 550</strong> via Pix, além do plano grátis de 3 dias.
       </p>
       <p className="mt-3 max-w-2xl rounded-xl border-l-4 border-gold bg-accent/50 p-4 text-sm">
         Os percentuais são <strong>apenas ilustrativos e não garantidos</strong>. Todo plano pode render menos, não render nada ou ter perdas. Nenhum plano tem FGC, seguro ou outra proteção.{" "}

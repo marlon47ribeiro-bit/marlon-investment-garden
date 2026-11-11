@@ -10,6 +10,9 @@ import { createInvestment, isAdmin, listMyInvestments } from "@/lib/investments.
 import { CheckinCard } from "@/components/CheckinCard";
 import { IndicacaoCard } from "@/components/IndicacaoCard";
 import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
+import { Button } from "@/components/ui/button";
+import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.functions";
+import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -37,6 +40,10 @@ function Carteira() {
   const admin = useServerFn(isAdmin);
   const { data: lista = [] } = useQuery({ queryKey: ["minhas"], queryFn: () => listar() });
   const { data: souAdmin } = useQuery({ queryKey: ["isAdmin"], queryFn: () => admin() });
+  const ativar = useServerFn(ativarPlanoGratis);
+  const rendimentosFn = useServerFn(listarMeusRendimentos);
+  const { data: rendimentos = [] } = useQuery({ queryKey: ["meus-rendimentos"], queryFn: () => rendimentosFn() });
+  const gratisMut = useMutation({ mutationFn: () => ativar(), onSuccess: () => { qc.invalidateQueries({ queryKey: ["minhas"] }); toast.success("Plano grátis ativado por 3 dias."); }, onError: (e: Error) => toast.error(e.message) });
 
   const listarSaques = useServerFn(listarMeusSaques);
   const resgatar = useServerFn(resgatarInvestimento);
@@ -50,10 +57,10 @@ function Carteira() {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["meusSaques"] }); toast.success("Resgate solicitado."); },
     onError: (e: Error) => toast.error(e.message),
   });
-  const [planoId, setPlanoId] = useState<string>(search.plano && getPlano(search.plano) ? search.plano : PLANOS[0]!.id);
+  const [planoId, setPlanoId] = useState<string>(search.plano && getPlano(search.plano) ? search.plano : "ciclo-7");
   const [valor, setValor] = useState("100");
   const [pix, setPix] = useState<{ valor: number } | null>(null);
-  const plano = getPlano(planoId)!;
+  const plano = getPlano(planoId);
   const v = Number(valor.replace(",", "."));
   const erro = validarAplicacao(planoId, v);
   const pixCode = pix ? gerarPixCopiaECola({ chave: PIX_CHAVE, valor: pix.valor, nome: PIX_NOME, cidade: PIX_CIDADE }) : "";
@@ -66,6 +73,7 @@ function Carteira() {
 
   const ativos = lista.filter((i) => i.status === "ativo");
   const total = ativos.reduce((s, i) => s + Number(i.amount), 0);
+  if (!plano) return null;
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-12">
@@ -89,6 +97,8 @@ function Carteira() {
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
         <div className="rounded-2xl border bg-card p-6">
           <h2 className="text-2xl font-semibold">Nova aplicação</h2>
+          <label className="mt-4 block text-sm">Plano<select aria-label="Plano" value={planoId} onChange={(e) => { const p = getPlano(e.target.value); setPlanoId(e.target.value); setValor(String(p?.min ?? 0)); setPix(null); }} className="mt-1 w-full rounded-xl border bg-card px-4 py-3">{PLANOS.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
+          {plano.gratis ? <div className="mt-5 space-y-4"><p className="text-sm text-muted-foreground">3 dias grátis. Os rendimentos são lançados diariamente pelo administrador. O saque exige um plano pago e confirmado.</p><Button disabled={gratisMut.isPending || lista.some((i) => i.plan_id === "gratis-3")} onClick={() => gratisMut.mutate()}>{lista.some((i) => i.plan_id === "gratis-3") ? "Plano grátis já utilizado" : gratisMut.isPending ? "Ativando..." : "Ativar plano grátis"}</Button></div> : <>
           {pix ? (
             <div className="mt-6 text-center">
               <p className="text-muted-foreground">Pague {formatBRL(pix.valor)} via Pix</p>
@@ -106,12 +116,6 @@ function Carteira() {
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-6 space-y-4">
               <label className="block text-sm">
-                <span className="text-muted-foreground">Plano</span>
-                <select value={planoId} onChange={(e) => setPlanoId(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3">
-                  {PLANOS.map((p) => <option key={p.id} value={p.id}>{p.nome} — {formatPct(p.taxaAnual)}</option>)}
-                </select>
-              </label>
-              <label className="block text-sm">
                 <span className="text-muted-foreground">Valor ({formatBRL(plano.min)} a {formatBRL(plano.max)})</span>
                 <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3" />
               </label>
@@ -123,6 +127,7 @@ function Carteira() {
               </button>
             </form>
           )}
+          </>}
         </div>
 
         <div className="rounded-2xl border bg-card p-6">
@@ -135,17 +140,19 @@ function Carteira() {
                   <li key={i.id} className="flex items-center justify-between gap-3 py-4">
                     <div>
                       <p className="font-medium">{p?.nome ?? i.plan_id}</p>
+                      <p className="text-xs text-primary">Rendimentos lançados: {formatBRL(rendimentos.filter((r) => r.investment_id === i.id).reduce((s, r) => s + Number(r.amount), 0))}</p>
+                      {p?.gratis && i.confirmed_at && <p className="text-xs text-muted-foreground">{Date.now() >= fimPlanoGratis(i.confirmed_at).getTime() ? "Encerrado em" : "Grátis até"} {fimPlanoGratis(i.confirmed_at).toLocaleDateString("pt-BR")}</p>}
                       <p className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("pt-BR")}{p && i.status === "ativo" ? ` · simulado +${formatBRL(simularRendimento(Number(i.amount), p.taxaAnual, p.liquidezDias))}` : ""}</p>
                     </div>
                     <div className="text-right">
                       <p className="font-medium">{formatBRL(Number(i.amount))}</p>
-                      {i.status === "ativo" && i.confirmed_at && (() => {
+                      {i.status === "ativo" && i.confirmed_at && !p?.gratis && (() => {
                         const resgate = saques.find((w) => w.investment_id === i.id && (w.status === "pendente" || w.status === "pago"));
                         if (resgate) return <p className="text-xs text-muted-foreground">{resgate.status === "pago" ? "Resgate pago" : "Resgate solicitado"}</p>;
                         const libera = dataLiberacao(i.plan_id, i.confirmed_at);
                         const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
                         return liberado
-                          ? <button onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending} className="mt-1 rounded-full border px-3 py-1 text-xs hover:bg-muted disabled:opacity-60">Resgatar</button>
+                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending}>Resgatar</Button>{cicloDias(i.plan_id) === 0 && <p className="mt-1 text-xs text-muted-foreground">Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
                       <span className={`block text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>

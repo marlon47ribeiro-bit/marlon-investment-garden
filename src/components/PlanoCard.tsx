@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { formatBRL, formatPct, type Plano } from "@/lib/planos";
+import { Button } from "@/components/ui/button";
 
 export function PlanoCard({ plano }: { plano: Plano }) {
   const riscoCor =
@@ -13,16 +14,14 @@ export function PlanoCard({ plano }: { plano: Plano }) {
       <h3 className="mt-4 text-2xl font-semibold">{plano.nome}</h3>
       <p className="mt-2 flex-1 text-sm text-muted-foreground">{plano.descricao}</p>
       <div className="mt-5 rounded-xl bg-muted p-4">
-        <p className="text-xs text-muted-foreground">Ilustrativo, não garantido</p>
-        <p className="font-display text-3xl font-semibold text-primary">{formatPct(plano.taxaAnual)}</p>
+        <p className="text-xs text-muted-foreground">{plano.gratis ? "Rendimentos definidos pelo administrador" : "Ilustrativo, não garantido"}</p>
+        <p className="font-display text-3xl font-semibold text-primary">{plano.gratis ? "Grátis" : formatPct(plano.taxaAnual)}</p>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div><dt className="text-muted-foreground">Liquidez</dt><dd className="font-medium">{plano.liquidezDias} dias</dd></div>
-        <div><dt className="text-muted-foreground">Valor por aplicação</dt><dd className="font-medium">{formatBRL(plano.min)} a {formatBRL(plano.max)}</dd></div>
+        <div><dt className="text-muted-foreground">Valor por aplicação</dt><dd className="font-medium">{plano.gratis ? "Sem pagamento" : `${formatBRL(plano.min)} a ${formatBRL(plano.max)}`}</dd></div>
       </dl>
-      <Link to="/carteira" search={{ plano: plano.id }} className="mt-6 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90">
-        Investir neste plano
-      </Link>
+      <Button asChild className="mt-6 rounded-full"><Link to="/carteira" search={{ plano: plano.id }}>{plano.gratis ? "Ativar plano grátis" : "Investir neste plano"}</Link></Button>
     </article>
   );
 }
