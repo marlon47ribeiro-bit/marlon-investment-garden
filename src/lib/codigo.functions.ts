@@ -27,3 +27,11 @@ export const codigoDoDiaAdmin = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return data;
   });
+
+export const restantesCodigo = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("daily_code_remaining");
+    if (error) throw new Error(error.message);
+    return Number(data ?? 0);
+  });

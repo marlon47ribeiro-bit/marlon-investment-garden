@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Gift } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { listarMeusPremiosCodigo, resgatarCodigo } from "@/lib/codigo.functions";
+import { listarMeusPremiosCodigo, resgatarCodigo, restantesCodigo } from "@/lib/codigo.functions";
 import { formatBRL } from "@/lib/planos";
 import { Button } from "@/components/ui/button";
 
@@ -28,6 +28,8 @@ function Codigo() {
   const listar = useServerFn(listarMeusPremiosCodigo);
   const resgatar = useServerFn(resgatarCodigo);
   const { data: premios = [] } = useQuery({ queryKey: ["premios-codigo"], queryFn: () => listar() });
+  const restFn = useServerFn(restantesCodigo);
+  const { data: restantes } = useQuery({ queryKey: ["codigo-restantes"], queryFn: () => restFn(), refetchInterval: 30_000 });
   const [codigo, setCodigo] = useState("");
   const [ganho, setGanho] = useState<number | null>(null);
   const m = useMutation({
@@ -37,6 +39,7 @@ function Codigo() {
       setCodigo("");
       toast.success("Bônus creditado no seu saldo de saque!");
       qc.invalidateQueries({ queryKey: ["premios-codigo"] });
+      qc.invalidateQueries({ queryKey: ["codigo-restantes"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -51,10 +54,13 @@ function Codigo() {
             <p className="text-sm text-muted-foreground">Um código novo todo dia. Ganhe de R$ 0,50 a R$ 1,50.</p>
           </div>
         </div>
-        <form className="mt-6 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (codigo.trim()) m.mutate(); }}>
+        {restantes !== undefined && (
+          <p className="mt-5 text-sm font-medium">{restantes > 0 ? `Restam ${restantes} de 50 resgates hoje` : "Os 50 resgates de hoje acabaram. Volte amanhã."}</p>
+        )}
+        <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (codigo.trim()) m.mutate(); }}>
           <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={32} placeholder="Digite o código"
             className="min-w-0 flex-1 rounded-xl border bg-background px-4 py-3 font-mono tracking-widest uppercase" aria-label="Código do dia" />
-          <Button type="submit" disabled={m.isPending || !codigo.trim()}>{m.isPending ? "Verificando..." : "Resgatar"}</Button>
+          <Button type="submit" disabled={m.isPending || !codigo.trim() || restantes === 0}>{m.isPending ? "Verificando..." : "Resgatar"}</Button>
         </form>
         {ganho !== null && (
           <div className="mt-5 rounded-2xl bg-primary/10 p-4 text-center">
