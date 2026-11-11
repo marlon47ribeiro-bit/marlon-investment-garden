@@ -1,6 +1,6 @@
 # Tarefas
 
-- [ ] Comprar e ativar planos dentro da área de Planos, sem navegar para a carteira.
+- [x] Comprar e ativar planos dentro da área de Planos, sem navegar para a carteira; Pix e registro pendente verificados.
 
 - [x] Deixar o lançamento de rendimentos como primeira aba do Administrador e organizar os clientes por plano.
 
