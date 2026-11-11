@@ -18,11 +18,11 @@ describe("rendimentos e plano grátis", () => {
     expect(temPlanoPago([inv])).toBe(true);
     expect(validarSaque({ valor: 10, saldo: 50, chavePix: "teste@exemplo.com", agora: new Date("2026-11-09T17:00:00Z"), planoPago: false })).not.toBeNull();
   });
-  it("cobra 10% no resgate diário e mantém ciclos sem taxa", () => {
+  it("cobra 10% no resgate de todos os planos, inclusive ciclos", () => {
     expect(taxaResgatePlano("pos-fixado", 30)).toBe(3);
-    expect(taxaResgatePlano("ciclo-7", 30)).toBe(0);
-    expect(taxaResgatePlano("ciclo-15", 50)).toBe(0);
-    expect(taxaResgatePlano("ciclo-30", 150)).toBe(0);
+    expect(taxaResgatePlano("ciclo-7", 30)).toBe(3);
+    expect(taxaResgatePlano("ciclo-15", 50)).toBe(5);
+    expect(taxaResgatePlano("ciclo-30", 150)).toBe(15);
   });
   it.each([["ciclo-7", "2026-11-08T12:00:00Z"], ["ciclo-15", "2026-11-16T12:00:00Z"], ["ciclo-30", "2026-12-01T12:00:00Z"]])("libera rendimentos de %s no fim do ciclo", (plan_id, date) => {
     const r = { investment_id: "a", amount: 5, earning_date: "2026-11-01" };
