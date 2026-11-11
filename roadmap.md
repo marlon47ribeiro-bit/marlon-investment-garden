@@ -10,3 +10,4 @@
 - [x] Exibir rendimentos e regras nas carteiras; verificar ativação e lançamento.
 - [x] Ajustar e verificar o painel do administrador no celular.
 - [ ] Verificar solicitação de saque completa: bloqueada fora das 10h–17h de São Paulo; não alterar horários nem criar saldo fictício.
+- [x] Escrever Marvex Invest nos caminhões das fotos dos planos

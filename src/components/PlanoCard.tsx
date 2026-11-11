@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { formatBRL, formatPct, type Plano } from "@/lib/planos";
 import { Button } from "@/components/ui/button";
+import { fotoDoPlano } from "@/lib/plano-fotos";
 
 export function PlanoCard({ plano, onComprar }: { plano: Plano; onComprar?: (plano: Plano) => void }) {
   const riscoCor =
     plano.risco === "Risco alto" ? "bg-destructive/10 text-destructive" : plano.risco === "Risco moderado" ? "bg-accent text-accent-foreground" : "bg-secondary text-secondary-foreground";
+  const foto = fotoDoPlano(plano.id);
   return (
-    <article className="flex flex-col rounded-2xl border bg-card p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="flex flex-col overflow-hidden rounded-2xl border bg-card p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <img src={foto.url} alt={`${foto.nome} — ${plano.nome}`} loading="lazy" className="-mx-6 -mt-6 mb-5 aspect-[16/9] w-[calc(100%+3rem)] max-w-none object-cover" />
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium uppercase tracking-wider text-muted-foreground">{plano.categoria}</span>
         <span className={`rounded-full px-2.5 py-1 font-medium ${riscoCor}`}>{plano.risco}</span>
