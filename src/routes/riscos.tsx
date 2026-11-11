@@ -3,9 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/riscos")({
   head: () => ({
     meta: [
-      { title: "Riscos do investimento — Marlon Invest" },
+      { title: "Riscos do investimento — Marvex Invest" },
       { name: "description", content: "Leia com atenção os riscos antes de investir: percentuais ilustrativos, possibilidade de perdas, ausência de garantias e mais." },
-      { property: "og:title", content: "Riscos do investimento — Marlon Invest" },
+      { property: "og:title", content: "Riscos do investimento — Marvex Invest" },
       { property: "og:description", content: "Tudo o que você precisa saber antes de investir." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/riscos")({
 const itens = [
   ["Os percentuais são apenas ilustrativos", "Os percentuais mostrados em cada plano servem só como exemplo. Não são promessa, previsão nem garantia. O resultado real pode ser menor, zero ou negativo."],
   ["Você pode perder dinheiro", "Todo investimento tem risco. Dependendo do plano, você pode perder parte ou, em casos extremos, todo o valor aplicado. Invista apenas o que você pode deixar aplicado sem prejudicar suas contas do dia a dia."],
-  ["Sem autorização, garantia ou proteção", "A Marlon Invest não é banco, corretora ou instituição autorizada pelo Banco Central ou pela CVM. Os planos não têm cobertura do Fundo Garantidor de Créditos (FGC), seguro ou qualquer outra garantia ou proteção."],
+  ["Sem autorização, garantia ou proteção", "A Marvex Invest não é banco, corretora ou instituição autorizada pelo Banco Central ou pela CVM. Os planos não têm cobertura do Fundo Garantidor de Créditos (FGC), seguro ou qualquer outra garantia ou proteção."],
   ["Liquidez e prazos", "Alguns planos têm prazo mínimo ou demoram para devolver o dinheiro. Antes do prazo, o resgate pode não ser possível ou pode ser feito por um valor menor."],
   ["Simulações são apenas ilustrativas", "Os valores de 'simulação' e 'rendimento simulado' no site são exemplos calculados com o percentual ilustrativo do plano. Eles não representam saldo disponível nem valor que será pago."],
   ["Impostos e custos", "Pode haver cobrança de impostos sobre os ganhos, conforme a legislação. Nenhum plano é anunciado como isento."],

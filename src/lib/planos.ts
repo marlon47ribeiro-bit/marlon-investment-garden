@@ -68,5 +68,5 @@ export function simularRendimento(valor: number, taxaAnual: number, dias: number
 
 /** Chave Pix de recebimento (e-mail). */
 export const PIX_CHAVE = "marlon.47ribeiro@gmail.com";
-export const PIX_NOME = "Marlon Invest";
+export const PIX_NOME = "Marvex Invest";
 export const PIX_CIDADE = "Sao Paulo";

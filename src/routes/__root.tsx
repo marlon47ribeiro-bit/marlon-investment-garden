@@ -80,9 +80,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Marlon Invest" },
+      { title: "Marvex Invest" },
       { name: "description", content: "Planos de investimento de R$ 20 a R$ 550 via Pix." },
-      { property: "og:title", content: "Marlon Invest" },
+      { property: "og:title", content: "Marvex Invest" },
       { property: "og:description", content: "Planos de investimento de R$ 20 a R$ 550 via Pix." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

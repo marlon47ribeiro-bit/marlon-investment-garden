@@ -71,9 +71,9 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t bg-ink text-ink-foreground">
       <div className="mx-auto max-w-6xl px-5 py-10 text-sm opacity-80">
-        <p className="font-display text-lg text-gold">Marlon Invest</p>
+        <p className="font-display text-lg text-gold">Marvex Invest</p>
         <p className="mt-2 max-w-2xl">
-          A Marlon Invest não é banco, corretora ou instituição autorizada pelo Banco Central ou pela CVM. Percentuais são
+          A Marvex Invest não é banco, corretora ou instituição autorizada pelo Banco Central ou pela CVM. Percentuais são
           ilustrativos e não garantidos. Investir envolve risco de perda.
         </p>
       </div>
