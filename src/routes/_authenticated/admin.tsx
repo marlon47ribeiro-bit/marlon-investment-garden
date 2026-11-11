@@ -23,6 +23,7 @@ import { isAdmin, listAllInvestments, setInvestmentStatus } from "@/lib/investme
 import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
 import { listarUsuarios } from "@/lib/perfis.functions";
 import { linkIndicacao } from "@/components/IndicacaoCard";
+import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-type Aba = "pagamentos" | "saques";
+type Aba = "pagamentos" | "saques" | "rendimentos";
 type FiltroStatus = "pendente" | "ativo" | "recusado" | "todos";
 type FiltroSaque = "pendente" | "pago" | "recusado" | "todos";
 
@@ -196,6 +197,7 @@ function Admin() {
           <div className="flex gap-1" role="tablist" aria-label="Seções do painel">
             <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
             <TabButton active={aba === "saques"} onClick={() => { setAba("saques"); setBusca(""); }} icon={<ArrowDownToLine className="size-4" />} label="Saques" count={saquesPendentes.length} />
+            <TabButton active={aba === "rendimentos"} onClick={() => { setAba("rendimentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Rendimentos" count={ativos.length} />
           </div>
           <label className="relative mb-3 block sm:w-72">
             <span className="sr-only">Buscar por cliente ou plano</span>
@@ -211,7 +213,7 @@ function Admin() {
 
         {carregando ? (
           <p className="py-16 text-center text-muted-foreground">Carregando os dados do painel...</p>
-        ) : aba === "pagamentos" ? (
+        ) : aba === "rendimentos" ? <RendimentosAdmin /> : aba === "pagamentos" ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
             <div className="overflow-hidden rounded-2xl border bg-card">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
