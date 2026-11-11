@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Comprar e ativar planos dentro da área de Planos, sem navegar para a carteira; Pix e registro pendente verificados.
+
 - [x] Deixar o lançamento de rendimentos como primeira aba do Administrador e organizar os clientes por plano.
 
 - [x] Aplicar taxa de 10% aos resgates diários e exigir plano pago para sacar.
