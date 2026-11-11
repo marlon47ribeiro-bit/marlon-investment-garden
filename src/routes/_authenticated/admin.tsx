@@ -195,7 +195,7 @@ function Admin() {
         )}
 
         <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex min-w-0 max-w-full gap-1 overflow-x-auto" role="tablist" aria-label="Seções do painel">
+          <div className="flex min-w-0 max-w-full flex-wrap gap-1" role="tablist" aria-label="Seções do painel">
             <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
             <TabButton active={aba === "saques"} onClick={() => { setAba("saques"); setBusca(""); }} icon={<ArrowDownToLine className="size-4" />} label="Saques" count={saquesPendentes.length} />
             <TabButton active={aba === "rendimentos"} onClick={() => { setAba("rendimentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Rendimentos" count={ativos.length} />
