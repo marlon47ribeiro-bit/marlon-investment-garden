@@ -303,6 +303,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      daily_code_remaining: { Args: never; Returns: number }
       do_checkin: {
         Args: never
         Returns: {
