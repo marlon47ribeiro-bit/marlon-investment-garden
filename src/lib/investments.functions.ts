@@ -9,6 +9,7 @@ export const createInvestment = createServerFn({ method: "POST" })
     const amount = Math.round(Number(data.amount) * 100) / 100;
     const erro = validarAplicacao(data.planId, amount);
     if (erro) throw new Error(erro);
+    if (data.planId === "gratis-3") throw new Error("Use a ativação do plano grátis.");
     const email = (context.claims as { email?: string })?.email ?? null;
     const { data: row, error } = await context.supabase
       .from("investments")

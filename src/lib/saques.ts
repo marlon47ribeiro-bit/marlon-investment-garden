@@ -2,18 +2,19 @@ export const SAQUE_MINIMO = 10;
 export const TAXA_SAQUE = 0.1;
 
 export type CheckinParaSaldo = { amount: number | string; paid: boolean };
-export type SaqueParaSaldo = { amount: number | string; status: string };
+export type SaqueParaSaldo = { amount: number | string; status: string; investment_id?: string | null };
 
 export function calcularTaxaSaque(valor: number) {
   return Math.round((valor * TAXA_SAQUE + Number.EPSILON) * 100) / 100;
 }
 
-export function calcularSaldoDisponivel(checkins: CheckinParaSaldo[], saques: SaqueParaSaldo[]) {
+export function calcularSaldoDisponivel(checkins: CheckinParaSaldo[], saques: SaqueParaSaldo[], rendimentos: Array<{ amount: number | string }> = []) {
   const bonus = checkins.filter((c) => !c.paid).reduce((total, c) => total + Number(c.amount), 0);
   const comprometido = saques
-    .filter((s) => s.status === "pendente" || s.status === "pago")
+    .filter((s) => !s.investment_id && (s.status === "pendente" || s.status === "pago"))
     .reduce((total, s) => total + Number(s.amount), 0);
-  return Math.round((bonus - comprometido + Number.EPSILON) * 100) / 100;
+  const ganhos = rendimentos.reduce((total, r) => total + Number(r.amount), 0);
+  return Math.round((bonus + ganhos - comprometido + Number.EPSILON) * 100) / 100;
 }
 
 function horarioEmSaoPaulo(agora: Date) {
@@ -34,7 +35,8 @@ export function saqueDentroDoHorario(agora: Date) {
   return dia >= 1 && dia <= 5 && minutos >= 10 * 60 && minutos < 17 * 60;
 }
 
-export function validarSaque({ valor, saldo, chavePix, agora }: { valor: number; saldo: number; chavePix: string; agora: Date }) {
+export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean }) {
+  if (!planoPago) return "Para sacar, você precisa ter um plano pago e confirmado. O plano grátis não libera saques.";
   if (!saqueDentroDoHorario(agora)) return "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de São Paulo).";
   if (!Number.isFinite(valor) || valor < SAQUE_MINIMO) return "O valor mínimo para saque é R$ 10,00.";
   if (Math.round(valor * 100) !== valor * 100) return "Use no máximo duas casas decimais.";

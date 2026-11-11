@@ -12,11 +12,13 @@ export type Plano = {
   min: number;
   max: number;
   destaque?: boolean;
+  gratis?: boolean;
 };
 
 export const CATEGORIAS: Categoria[] = ["Ciclo", "Pós-fixado", "Prazo fixo", "Imobiliário", "Multimercado", "Ações"];
 
 export const PLANOS: Plano[] = [
+  { id: "gratis-3", nome: "Plano Grátis 3 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Grátis por 3 dias, com rendimentos diários lançados pelo administrador. Uma ativação por cliente. Para sacar, é necessário um plano pago e confirmado.", taxaAnual: 0, liquidezDias: 3, min: 0, max: 0, gratis: true, destaque: true },
   { id: "ciclo-7", nome: "Plano Ciclo 7 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 30,00 por um ciclo de 7 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 9, liquidezDias: 7, min: 30, max: 30, destaque: true },
   { id: "ciclo-15", nome: "Plano Ciclo 15 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 50,00 por um ciclo de 15 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 10, liquidezDias: 15, min: 50, max: 50, destaque: true },
   { id: "ciclo-30", nome: "Plano Ciclo 30 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 150,00 por um ciclo de 30 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 11, liquidezDias: 30, min: 150, max: 150, destaque: true },
