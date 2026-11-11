@@ -24,6 +24,7 @@ import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
 import { listarUsuarios } from "@/lib/perfis.functions";
 import { linkIndicacao } from "@/components/IndicacaoCard";
 import { RendimentosAdmin } from "@/components/RendimentosAdmin";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -194,12 +195,12 @@ function Admin() {
         )}
 
         <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex gap-1" role="tablist" aria-label="Seções do painel">
+          <div className="flex min-w-0 max-w-full gap-1 overflow-x-auto" role="tablist" aria-label="Seções do painel">
             <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
             <TabButton active={aba === "saques"} onClick={() => { setAba("saques"); setBusca(""); }} icon={<ArrowDownToLine className="size-4" />} label="Saques" count={saquesPendentes.length} />
             <TabButton active={aba === "rendimentos"} onClick={() => { setAba("rendimentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Rendimentos" count={ativos.length} />
           </div>
-          <label className="relative mb-3 block sm:w-72">
+          {aba !== "rendimentos" && <label className="relative mb-3 block shrink-0 sm:w-72">
             <span className="sr-only">Buscar por cliente ou plano</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -208,7 +209,7 @@ function Admin() {
               placeholder="Buscar cliente ou plano"
               className="w-full rounded-full border bg-card py-2.5 pl-10 pr-4 text-sm outline-none transition focus:ring-2 focus:ring-ring"
             />
-          </label>
+          </label>}
         </div>
 
         {carregando ? (
@@ -391,15 +392,16 @@ function Stat({ icon, label, value, detail, destaque = false }: { icon: React.Re
 
 function TabButton({ active, onClick, icon, label, count }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count: number }) {
   return (
-    <button
+    <Button
+      variant="ghost"
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition sm:px-4 ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      className={`h-auto shrink-0 gap-2 rounded-none border-b-2 px-3 py-3 text-sm font-medium transition sm:px-4 ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
     >
       {icon} {label}
       <span className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span>
-    </button>
+    </Button>
   );
 }
 
