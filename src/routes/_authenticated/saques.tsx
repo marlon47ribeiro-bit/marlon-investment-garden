@@ -16,9 +16,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/saques")({
   head: () => ({
     meta: [
-      { title: "Carteira de saques — Marlon Invest" },
+      { title: "Carteira de saques — Marvex Invest" },
       { name: "description", content: "Solicite o saque dos seus bônus de check-in via Pix." },
-      { property: "og:title", content: "Carteira de saques — Marlon Invest" },
+      { property: "og:title", content: "Carteira de saques — Marvex Invest" },
       { property: "og:description", content: "Saldo de bônus e solicitações de saque via Pix." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -138,7 +138,7 @@ function Saques() {
             <Button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
             </Button>
-            <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marlon Invest.</p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marvex Invest.</p>
           </form>
         </div>
 

@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
   head: () => ({
     meta: [
-      { title: "Minha carteira — Marlon Invest" },
+      { title: "Minha carteira — Marvex Invest" },
       { name: "description", content: "Faça novas aplicações via Pix e acompanhe seus planos." },
-      { property: "og:title", content: "Minha carteira — Marlon Invest" },
+      { property: "og:title", content: "Minha carteira — Marvex Invest" },
       { property: "og:description", content: "Suas aplicações e simulações." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

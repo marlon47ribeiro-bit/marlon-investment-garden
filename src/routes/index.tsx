@@ -6,9 +6,9 @@ import { PlanoCard } from "@/components/PlanoCard";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Marlon Invest — Comece a investir a partir de R$ 20" },
+      { title: "Marvex Invest — Comece a investir a partir de R$ 20" },
       { name: "description", content: "Planos de investimento de R$ 20 a R$ 550 com pagamento via Pix. Conheça os riscos antes de investir." },
-      { property: "og:title", content: "Marlon Invest — Comece a investir a partir de R$ 20" },
+      { property: "og:title", content: "Marvex Invest — Comece a investir a partir de R$ 20" },
       { property: "og:description", content: "Planos de investimento de R$ 20 a R$ 550 com pagamento via Pix." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +30,7 @@ function Index() {
         <img src={hero} alt="Moedas de ouro sobre mármore verde" width={1600} height={1008} className="absolute inset-0 h-full w-full object-cover opacity-70" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-transparent" />
         <div className="relative mx-auto max-w-6xl px-5 py-24 sm:py-32">
-          <p className="text-sm uppercase tracking-[0.2em] text-gold">Marlon Invest</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-gold">Marvex Invest</p>
           <h1 className="mt-4 max-w-2xl text-5xl font-semibold leading-tight sm:text-6xl">
             Comece a investir <em className="text-gold">a partir de R$ 20.</em>
           </h1>

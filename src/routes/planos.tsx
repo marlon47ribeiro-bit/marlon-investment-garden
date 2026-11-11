@@ -7,9 +7,9 @@ import { ComprarPlano } from "@/components/ComprarPlano";
 export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
-      { title: "Planos de investimento — Marlon Invest" },
+      { title: "Planos de investimento — Marvex Invest" },
       { name: "description", content: "Planos de ciclos de 7, 15 e 30 dias, planos diários e um plano grátis de 3 dias. Pagamentos via Pix." },
-      { property: "og:title", content: "Planos de investimento — Marlon Invest" },
+      { property: "og:title", content: "Planos de investimento — Marvex Invest" },
       { property: "og:description", content: "Planos de ciclo, rendimento diário e experiência grátis de 3 dias." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

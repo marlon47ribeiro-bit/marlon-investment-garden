@@ -11,9 +11,9 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar ou criar conta — Marlon Invest" },
-      { name: "description", content: "Acesse sua carteira ou crie sua conta gratuita na Marlon Invest." },
-      { property: "og:title", content: "Entrar — Marlon Invest" },
+      { title: "Entrar ou criar conta — Marvex Invest" },
+      { name: "description", content: "Acesse sua carteira ou crie sua conta gratuita na Marvex Invest." },
+      { property: "og:title", content: "Entrar — Marvex Invest" },
       { property: "og:description", content: "Acesse sua carteira ou crie sua conta gratuita." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -29,10 +29,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Painel do administrador — Marlon Invest" },
+      { title: "Painel do administrador — Marvex Invest" },
       { name: "description", content: "Acompanhe aplicações, confirme pagamentos Pix e gerencie os saques dos clientes." },
-      { property: "og:title", content: "Painel do administrador — Marlon Invest" },
-      { property: "og:description", content: "Gestão de pagamentos e saques da Marlon Invest." },
+      { property: "og:title", content: "Painel do administrador — Marvex Invest" },
+      { property: "og:description", content: "Gestão de pagamentos e saques da Marvex Invest." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
