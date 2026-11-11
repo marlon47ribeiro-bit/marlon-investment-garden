@@ -17,5 +17,5 @@ const FOTOS = [
 
 export function fotoDoPlano(planoId: string) {
   const i = Math.max(0, PLANOS.findIndex((p) => p.id === planoId));
-  return FOTOS[i % FOTOS.length];
+  return FOTOS[i % FOTOS.length]!;
 }
