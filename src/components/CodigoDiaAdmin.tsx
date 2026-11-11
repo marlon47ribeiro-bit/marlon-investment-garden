@@ -17,7 +17,7 @@ export function CodigoDiaAdmin() {
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted-foreground">Código do dia ({new Date(data.code_date + "T12:00:00").toLocaleDateString("pt-BR")}) — divulgue para os clientes</p>
         <p className="font-mono text-2xl font-semibold tracking-widest">{data.code}</p>
-        {restantes !== undefined && <p className="text-xs text-muted-foreground">{50 - restantes} de 50 resgates usados hoje</p>}
+        {restantes !== undefined && <p className={`text-sm font-medium ${restantes === 0 ? "text-destructive" : "text-muted-foreground"}`}>{restantes === 0 ? "Código esgotado — 50 clientes já resgataram" : `Faltam ${restantes} de 50 resgates`}</p>}
       </div>
       <Button variant="outline" size="sm" onClick={() => { void navigator.clipboard.writeText(data.code); toast.success("Código copiado"); }}>
         <Copy className="size-4" /> Copiar
