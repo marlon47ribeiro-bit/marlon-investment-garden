@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { CATEGORIAS, PLANOS, type Categoria } from "@/lib/planos";
+import { useEffect, useState } from "react";
+import { CATEGORIAS, PLANOS, getPlano, type Plano, type Categoria } from "@/lib/planos";
 import { PlanoCard } from "@/components/PlanoCard";
+import { ComprarPlano } from "@/components/ComprarPlano";
 
 export const Route = createFileRoute("/planos")({
   head: () => ({
@@ -19,6 +20,11 @@ export const Route = createFileRoute("/planos")({
 
 function Planos() {
   const [filtro, setFiltro] = useState<Categoria | "Todos">("Todos");
+  const [compra, setCompra] = useState<Plano | null>(null);
+  useEffect(() => {
+    const id = sessionStorage.getItem("plano_compra");
+    if (id) { setCompra(getPlano(id) ?? null); sessionStorage.removeItem("plano_compra"); }
+  }, []);
   const lista = filtro === "Todos" ? PLANOS : PLANOS.filter((p) => p.categoria === filtro);
   return (
     <section className="mx-auto max-w-6xl px-5 py-16">
@@ -43,8 +49,9 @@ function Planos() {
         ))}
       </div>
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {lista.map((p) => <PlanoCard key={p.id} plano={p} />)}
+        {lista.map((p) => <PlanoCard key={p.id} plano={p} onComprar={setCompra} />)}
       </div>
+      {compra && <ComprarPlano key={compra.id} plano={compra} onClose={() => setCompra(null)} />}
     </section>
   );
 }

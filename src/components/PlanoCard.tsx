@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { formatBRL, formatPct, type Plano } from "@/lib/planos";
 import { Button } from "@/components/ui/button";
 
-export function PlanoCard({ plano }: { plano: Plano }) {
+export function PlanoCard({ plano, onComprar }: { plano: Plano; onComprar?: (plano: Plano) => void }) {
   const riscoCor =
     plano.risco === "Risco alto" ? "bg-destructive/10 text-destructive" : plano.risco === "Risco moderado" ? "bg-accent text-accent-foreground" : "bg-secondary text-secondary-foreground";
   return (
@@ -21,7 +21,7 @@ export function PlanoCard({ plano }: { plano: Plano }) {
         <div><dt className="text-muted-foreground">Liquidez</dt><dd className="font-medium">{plano.liquidezDias} dias</dd></div>
         <div><dt className="text-muted-foreground">Valor por aplicação</dt><dd className="font-medium">{plano.gratis ? "Sem pagamento" : `${formatBRL(plano.min)} a ${formatBRL(plano.max)}`}</dd></div>
       </dl>
-      <Button asChild className="mt-6 rounded-full"><Link to="/carteira" search={{ plano: plano.id }}>{plano.gratis ? "Ativar plano grátis" : "Investir neste plano"}</Link></Button>
+      {onComprar ? <Button className="mt-6 rounded-full" onClick={() => onComprar(plano)}>{plano.gratis ? "Ativar plano grátis" : "Investir neste plano"}</Button> : <Button asChild className="mt-6 rounded-full"><Link to="/planos">{plano.gratis ? "Ativar plano grátis" : "Investir neste plano"}</Link></Button>}
     </article>
   );
 }

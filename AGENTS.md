@@ -12,3 +12,4 @@
 - Store daily earnings in an immutable, per-investment/per-date ledger; authenticated database functions enforce admin credits, trial limits and withdrawal eligibility to prevent client bypasses.
 - Free-plan activation is a database function with a per-user unique index; paid applications cannot use this path.
 - Compute spendable earnings only after investment cycle release, separately from principal redemptions, so the same funds cannot be deducted twice.
+- Plan purchases use an in-page dialog on the public plans route with inline sign-in and existing authenticated investment functions, so checkout stays on the catalog without bypassing authorization.
