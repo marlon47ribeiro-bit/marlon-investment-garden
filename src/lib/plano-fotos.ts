@@ -1,18 +1,18 @@
-import treminhao from "@/assets/caminhoes/caminhao-treminhao.jpg.asset.json";
-import bitrem from "@/assets/caminhoes/caminhao-bitrem.jpg.asset.json";
-import carreta from "@/assets/caminhoes/caminhao-carreta.jpg.asset.json";
-import toco from "@/assets/caminhoes/caminhao-toco.jpg.asset.json";
-import fiorino from "@/assets/caminhoes/caminhao-fiorino.jpg.asset.json";
-import vuc from "@/assets/caminhoes/caminhao-vuc.jpg.asset.json";
+import treminhao from "@/assets/caminhoes/marvex-treminhao.jpg";
+import bitrem from "@/assets/caminhoes/marvex-bitrem.jpg";
+import carreta from "@/assets/caminhoes/marvex-carreta.jpg";
+import toco from "@/assets/caminhoes/marvex-toco.jpg";
+import fiorino from "@/assets/caminhoes/marvex-fiorino.jpg";
+import vuc from "@/assets/caminhoes/marvex-vuc.jpg";
 import { PLANOS } from "@/lib/planos";
 
 const FOTOS = [
-  { url: fiorino.url, nome: "Fiorino" },
-  { url: vuc.url, nome: "VUC" },
-  { url: toco.url, nome: "Caminhão toco" },
-  { url: carreta.url, nome: "Carreta" },
-  { url: bitrem.url, nome: "Bitrem" },
-  { url: treminhao.url, nome: "Treminhão" },
+  { url: fiorino, nome: "Fiorino" },
+  { url: vuc, nome: "VUC" },
+  { url: toco, nome: "Caminhão toco" },
+  { url: carreta, nome: "Carreta" },
+  { url: bitrem, nome: "Bitrem" },
+  { url: treminhao, nome: "Treminhão" },
 ];
 
 export function fotoDoPlano(planoId: string) {
