@@ -43,6 +43,13 @@
       "when": 1794396274392,
       "tag": "0005_cycle_redemption_fee_10",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794396786709,
+      "tag": "0006_daily_code_rewards",
+      "breakpoints": true
     }
   ]
 }

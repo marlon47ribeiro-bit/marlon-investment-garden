@@ -44,6 +44,48 @@ export type Database = {
         }
         Relationships: []
       }
+      code_rewards: {
+        Row: {
+          amount: number
+          code_date: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          code_date: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          code_date?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      daily_codes: {
+        Row: {
+          code: string
+          code_date: string
+          created_at: string
+        }
+        Insert: {
+          code: string
+          code_date: string
+          created_at?: string
+        }
+        Update: {
+          code?: string
+          code_date?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       investment_earnings: {
         Row: {
           amount: number
@@ -229,6 +271,20 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_daily_code: {
+        Args: never
+        Returns: {
+          code: string
+          code_date: string
+          created_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "daily_codes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       credit_daily_earning: {
         Args: { _amount: number; _date: string; _investment_id: string }
         Returns: {
@@ -265,6 +321,20 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ensure_daily_code: {
+        Args: never
+        Returns: {
+          code: string
+          code_date: string
+          created_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "daily_codes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_paid_plan: { Args: { _uid: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -276,6 +346,22 @@ export type Database = {
       investment_cycle_days: { Args: { _plan_id: string }; Returns: number }
       mark_withdrawals_seen: { Args: never; Returns: undefined }
       new_profile_code: { Args: never; Returns: string }
+      redeem_daily_code: {
+        Args: { _code: string }
+        Returns: {
+          amount: number
+          code_date: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "code_rewards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       request_investment_redemption: {
         Args: { _investment_id: string; _pix_key: string }
         Returns: {

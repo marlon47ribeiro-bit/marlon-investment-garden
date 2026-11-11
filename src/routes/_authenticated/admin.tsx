@@ -24,6 +24,7 @@ import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
 import { listarUsuarios } from "@/lib/perfis.functions";
 import { linkIndicacao } from "@/components/IndicacaoCard";
 import { RendimentosAdmin } from "@/components/RendimentosAdmin";
+import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -193,6 +194,8 @@ function Admin() {
             Não foi possível carregar todos os dados. Clique em “Atualizar dados” para tentar novamente.
           </div>
         )}
+
+        <CodigoDiaAdmin />
 
         <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 max-w-full flex-wrap gap-1" role="tablist" aria-label="Seções do painel">

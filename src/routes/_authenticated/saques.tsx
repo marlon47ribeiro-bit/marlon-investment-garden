@@ -9,6 +9,7 @@ import { formatBRL } from "@/lib/planos";
 import { calcularSaldoDisponivel, calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
+import { listarMeusPremiosCodigo } from "@/lib/codigo.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
 import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,8 @@ function Saques() {
   const { data: investimentos = [], isLoading: carregandoInvestimentos } = useQuery({ queryKey: ["minhas"], queryFn: () => investimentosFn() });
   const { data: checkins = [], isLoading: carregandoCheckins } = useQuery({ queryKey: ["checkins"], queryFn: () => listarCheckins() });
   const { data: saques = [], isLoading: carregandoSaques } = useQuery({ queryKey: ["meus-saques"], queryFn: () => listarSaques() });
+  const premiosFn = useServerFn(listarMeusPremiosCodigo);
+  const { data: premios = [] } = useQuery({ queryKey: ["premios-codigo"], queryFn: () => premiosFn() });
   const marcarVistas = useServerFn(marcarNotificacoesSaqueVistas);
   const [novidades, setNovidades] = useState<typeof saques>([]);
   useEffect(() => {
@@ -59,7 +62,7 @@ function Saques() {
   }, []);
 
   const liberados = rendimentos.filter((r) => rendimentoDisponivel(r, investimentos, agora));
-  const saldo = calcularSaldoDisponivel(checkins, saques, liberados);
+  const saldo = calcularSaldoDisponivel(checkins, saques, [...liberados, ...premios]);
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
   const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos) });
