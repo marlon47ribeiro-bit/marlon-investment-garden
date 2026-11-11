@@ -16,6 +16,7 @@ import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as RiscosRouteImport } from './routes/riscos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCarteiraRouteImport } from './routes/_authenticated/carteira'
+import { Route as AuthenticatedCodigoRouteImport } from './routes/_authenticated/codigo'
 import { Route as AuthenticatedSaquesRouteImport } from './routes/_authenticated/saques'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,6 +53,11 @@ const AuthenticatedCarteiraRoute = AuthenticatedCarteiraRouteImport.update({
   path: '/carteira',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCodigoRoute = AuthenticatedCodigoRouteImport.update({
+  id: '/codigo',
+  path: '/codigo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSaquesRoute = AuthenticatedSaquesRouteImport.update({
   id: '/saques',
   path: '/saques',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/riscos': typeof RiscosRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/carteira': typeof AuthenticatedCarteiraRoute
+  '/codigo': typeof AuthenticatedCodigoRoute
   '/saques': typeof AuthenticatedSaquesRoute
 }
 export interface FileRoutesByTo {
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/riscos': typeof RiscosRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/carteira': typeof AuthenticatedCarteiraRoute
+  '/codigo': typeof AuthenticatedCodigoRoute
   '/saques': typeof AuthenticatedSaquesRoute
 }
 export interface FileRoutesById {
@@ -85,14 +93,30 @@ export interface FileRoutesById {
   '/riscos': typeof RiscosRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/carteira': typeof AuthenticatedCarteiraRoute
+  '/_authenticated/codigo': typeof AuthenticatedCodigoRoute
   '/_authenticated/saques': typeof AuthenticatedSaquesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/planos' | '/riscos' | '/admin' | '/carteira' | '/saques'
+    | '/'
+    | '/auth'
+    | '/planos'
+    | '/riscos'
+    | '/admin'
+    | '/carteira'
+    | '/codigo'
+    | '/saques'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/planos' | '/riscos' | '/admin' | '/carteira' | '/saques'
+  to:
+    | '/'
+    | '/auth'
+    | '/planos'
+    | '/riscos'
+    | '/admin'
+    | '/carteira'
+    | '/codigo'
+    | '/saques'
   id:
     | '__root__'
     | '/'
@@ -102,6 +126,7 @@ export interface FileRouteTypes {
     | '/riscos'
     | '/_authenticated/admin'
     | '/_authenticated/carteira'
+    | '/_authenticated/codigo'
     | '/_authenticated/saques'
   fileRoutesById: FileRoutesById
 }
@@ -164,6 +189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarteiraRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/codigo': {
+      id: '/_authenticated/codigo'
+      path: '/codigo'
+      fullPath: '/codigo'
+      preLoaderRoute: typeof AuthenticatedCodigoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/saques': {
       id: '/_authenticated/saques'
       path: '/saques'
@@ -177,12 +209,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCarteiraRoute: typeof AuthenticatedCarteiraRoute
+  AuthenticatedCodigoRoute: typeof AuthenticatedCodigoRoute
   AuthenticatedSaquesRoute: typeof AuthenticatedSaquesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCarteiraRoute: AuthenticatedCarteiraRoute,
+  AuthenticatedCodigoRoute: AuthenticatedCodigoRoute,
   AuthenticatedSaquesRoute: AuthenticatedSaquesRoute,
 }
 
