@@ -34,7 +34,7 @@ function Planos() {
          Aplicações pagas de <strong className="text-foreground">R$ 20</strong> a <strong className="text-foreground">R$ 550</strong> via Pix, além do plano grátis de 3 dias.
       </p>
       <p className="mt-3 max-w-2xl rounded-xl border-l-4 border-gold bg-accent/50 p-4 text-sm">
-        Os percentuais são <strong>apenas ilustrativos e não garantidos</strong>. Todo plano pode render menos, não render nada ou ter perdas. Nenhum plano tem FGC, seguro ou outra proteção.{" "}
+        Os percentuais são mostrados <strong>ao mês</strong>. Todo plano pode render menos, não render nada ou ter perdas. Nenhum plano tem FGC, seguro ou outra proteção.{" "}
         <Link to="/riscos" className="text-primary underline">Leia os riscos</Link>.
       </p>
       <div className="mt-8 flex flex-wrap gap-2">

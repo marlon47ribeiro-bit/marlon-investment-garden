@@ -7,7 +7,8 @@ export type Plano = {
   categoria: Categoria;
   risco: Risco;
   descricao: string;
-  taxaAnual: number; // % a.a. ilustrativo, não garantido
+  taxaAnual: number; // base anual usada para calcular a taxa mensal exibida
+  comoFunciona: string;
   liquidezDias: number;
   min: number;
   max: number;
@@ -18,16 +19,16 @@ export type Plano = {
 export const CATEGORIAS: Categoria[] = ["Ciclo", "Pós-fixado", "Prazo fixo", "Imobiliário", "Multimercado", "Ações"];
 
 export const PLANOS: Plano[] = [
-  { id: "gratis-3", nome: "Plano Grátis 3 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Grátis por 3 dias, com rendimentos diários lançados pelo administrador. Uma ativação por cliente. Para sacar, é necessário um plano pago e confirmado.", taxaAnual: 0, liquidezDias: 3, min: 0, max: 0, gratis: true, destaque: true },
-  { id: "ciclo-7", nome: "Plano Ciclo 7 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 30,00 por um ciclo de 7 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 9, liquidezDias: 7, min: 30, max: 30, destaque: true },
-  { id: "ciclo-15", nome: "Plano Ciclo 15 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 50,00 por um ciclo de 15 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 10, liquidezDias: 15, min: 50, max: 50, destaque: true },
-  { id: "ciclo-30", nome: "Plano Ciclo 30 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 150,00 por um ciclo de 30 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 11, liquidezDias: 30, min: 150, max: 150, destaque: true },
-  { id: "pos-fixado", nome: "Plano Pós-fixado", categoria: "Pós-fixado", risco: "Oscila menos (tem risco)", descricao: "Busca acompanhar juros pós-fixados. Prazo de 30 dias. Não é título público e pode haver perdas.", taxaAnual: 9.5, liquidezDias: 30, min: 20, max: 550, destaque: true },
-  { id: "prazo-fixo", nome: "Plano Prazo Fixo", categoria: "Prazo fixo", risco: "Oscila menos (tem risco)", descricao: "Valor fica aplicado por 30 dias; o resgate antes do prazo não é possível.", taxaAnual: 10, liquidezDias: 30, min: 50, max: 550 },
-  { id: "imobiliario", nome: "Plano Imobiliário", categoria: "Imobiliário", risco: "Oscila menos (tem risco)", descricao: "Ligado ao setor imobiliário, com prazo de 30 dias. Pode haver impostos, e o valor aplicado pode cair.", taxaAnual: 9, liquidezDias: 30, min: 100, max: 500 },
-  { id: "multimercado", nome: "Plano Multimercado", categoria: "Multimercado", risco: "Risco moderado", descricao: "Mistura estratégias de juros, câmbio e bolsa por 30 dias. O valor oscila e pode haver perdas.", taxaAnual: 11, liquidezDias: 30, min: 30, max: 450, destaque: true },
-  { id: "renda-imobiliaria", nome: "Plano Renda Imobiliária", categoria: "Imobiliário", risco: "Risco moderado", descricao: "Busca gerar renda com ativos imobiliários em 30 dias. Os rendimentos podem ser zero e o valor aplicado pode cair.", taxaAnual: 10.5, liquidezDias: 30, min: 20, max: 400 },
-  { id: "acoes", nome: "Plano Ações", categoria: "Ações", risco: "Risco alto", descricao: "Investimento em ações por 30 dias, com alta oscilação. As perdas podem ser grandes.", taxaAnual: 13, liquidezDias: 30, min: 25, max: 550, destaque: true },
+  { id: "gratis-3", comoFunciona: "Você ativa sem pagar. Durante 3 dias o administrador lança os rendimentos diários na sua carteira. Ao fim dos 3 dias o plano encerra. Para sacar, é preciso ter um plano pago confirmado.", nome: "Plano Grátis 3 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Grátis por 3 dias, com rendimentos diários lançados pelo administrador. Uma ativação por cliente. Para sacar, é necessário um plano pago e confirmado.", taxaAnual: 0, liquidezDias: 3, min: 0, max: 0, gratis: true, destaque: true },
+  { id: "ciclo-7", comoFunciona: "Você paga R$ 30,00 via Pix. Após a confirmação, o ciclo de 7 dias começa. O valor fica travado até o fim do ciclo; na data de liberação o botão Resgatar aparece na carteira, sem taxa.", nome: "Plano Ciclo 7 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 30,00 por um ciclo de 7 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 9, liquidezDias: 7, min: 30, max: 30, destaque: true },
+  { id: "ciclo-15", comoFunciona: "Você paga R$ 50,00 via Pix. Após a confirmação, o ciclo de 15 dias começa. O valor fica travado até o fim do ciclo; na data de liberação o botão Resgatar aparece na carteira, sem taxa.", nome: "Plano Ciclo 15 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 50,00 por um ciclo de 15 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 10, liquidezDias: 15, min: 50, max: 50, destaque: true },
+  { id: "ciclo-30", comoFunciona: "Você paga R$ 150,00 via Pix. Após a confirmação, o ciclo de 30 dias começa. O valor fica travado até o fim do ciclo; na data de liberação o botão Resgatar aparece na carteira, sem taxa.", nome: "Plano Ciclo 30 dias", categoria: "Ciclo", risco: "Oscila menos (tem risco)", descricao: "Aplicação de R$ 150,00 por um ciclo de 30 dias. O resgate fica disponível no final do ciclo.", taxaAnual: 11, liquidezDias: 30, min: 150, max: 150, destaque: true },
+  { id: "pos-fixado", comoFunciona: "Você escolhe o valor dentro do limite e paga via Pix. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Pós-fixado", categoria: "Pós-fixado", risco: "Oscila menos (tem risco)", descricao: "Busca acompanhar juros pós-fixados. Prazo de 30 dias. Não é título público e pode haver perdas.", taxaAnual: 9.5, liquidezDias: 30, min: 20, max: 550, destaque: true },
+  { id: "prazo-fixo", comoFunciona: "Você escolhe o valor dentro do limite e paga via Pix. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Prazo Fixo", categoria: "Prazo fixo", risco: "Oscila menos (tem risco)", descricao: "Valor fica aplicado por 30 dias; o resgate antes do prazo não é possível.", taxaAnual: 10, liquidezDias: 30, min: 50, max: 550 },
+  { id: "imobiliario", comoFunciona: "Você escolhe o valor dentro do limite e paga via Pix. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Imobiliário", categoria: "Imobiliário", risco: "Oscila menos (tem risco)", descricao: "Ligado ao setor imobiliário, com prazo de 30 dias. Pode haver impostos, e o valor aplicado pode cair.", taxaAnual: 9, liquidezDias: 30, min: 100, max: 500 },
+  { id: "multimercado", comoFunciona: "Você escolhe o valor dentro do limite e paga via Pix. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Multimercado", categoria: "Multimercado", risco: "Risco moderado", descricao: "Mistura estratégias de juros, câmbio e bolsa por 30 dias. O valor oscila e pode haver perdas.", taxaAnual: 11, liquidezDias: 30, min: 30, max: 450, destaque: true },
+  { id: "renda-imobiliaria", comoFunciona: "Você escolhe o valor dentro do limite e paga via Pix. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Renda Imobiliária", categoria: "Imobiliário", risco: "Risco moderado", descricao: "Busca gerar renda com ativos imobiliários em 30 dias. Os rendimentos podem ser zero e o valor aplicado pode cair.", taxaAnual: 10.5, liquidezDias: 30, min: 20, max: 400 },
+  { id: "acoes", comoFunciona: "Você escolhe o valor dentro do limite e paga via Pix. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Ações", categoria: "Ações", risco: "Risco alto", descricao: "Investimento em ações por 30 dias, com alta oscilação. As perdas podem ser grandes.", taxaAnual: 13, liquidezDias: 30, min: 25, max: 550, destaque: true },
 ];
 
 export const APLICACAO_MIN = 20;
@@ -46,7 +47,9 @@ export function dataLiberacao(planoId: string, confirmadoEm: string | Date): Dat
 }
 
 export const formatBRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-export const formatPct = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% a.a.`;
+/** Converte a taxa anual em taxa mensal equivalente (%). */
+export const taxaMensal = (taxaAnual: number) => (Math.pow(1 + taxaAnual / 100, 1 / 12) - 1) * 100;
+export const formatPct = (taxaAnual: number) => `${taxaMensal(taxaAnual).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% ao mês`;
 
 /** Valida plano e valor. Retorna mensagem de erro ou null. */
 export function validarAplicacao(planoId: string, valor: number): string | null {
