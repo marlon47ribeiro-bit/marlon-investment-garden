@@ -26,3 +26,12 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return data;
   });
+
+export const minhasIndicacoes = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("my_referral_stats");
+    if (error) throw new Error(error.message);
+    const r = Array.isArray(data) ? data[0] : data;
+    return { cadastrados: Number(r?.cadastrados ?? 0), ativados: Number(r?.ativados ?? 0) };
+  });

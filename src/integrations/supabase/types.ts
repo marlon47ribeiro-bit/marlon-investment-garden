@@ -346,6 +346,13 @@ export type Database = {
       }
       investment_cycle_days: { Args: { _plan_id: string }; Returns: number }
       mark_withdrawals_seen: { Args: never; Returns: undefined }
+      my_referral_stats: {
+        Args: never
+        Returns: {
+          ativados: number
+          cadastrados: number
+        }[]
+      }
       new_profile_code: { Args: never; Returns: string }
       redeem_daily_code: {
         Args: { _code: string }
