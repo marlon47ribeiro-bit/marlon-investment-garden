@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import hero from "@/assets/hero-invest.jpg";
 import { PLANOS } from "@/lib/planos";
 import { PlanoCard } from "@/components/PlanoCard";
+import { AnuncioWhatsappGrande } from "@/components/AnuncioWhatsapp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -49,6 +50,7 @@ function Index() {
         </div>
       </section>
 
+      <AnuncioWhatsappGrande />
       <section className="mx-auto max-w-6xl px-5 py-20">
         <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">Como funciona</p>
         <h2 className="mt-2 text-4xl font-semibold">Três passos para começar</h2>
