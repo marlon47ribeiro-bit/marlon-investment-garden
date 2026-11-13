@@ -75,3 +75,8 @@
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
 }
+
+.roulette-shell { position: relative; width: min(100%, 420px); aspect-ratio: 1; margin-inline: auto; }
+.roulette-wheel { width: 100%; height: 100%; transition: transform 4.2s cubic-bezier(.12,.65,.12,1); }
+.roulette-pointer { position: absolute; z-index: 1; top: 0; left: calc(50% - 13px); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 28px solid var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .roulette-wheel { transition: none; } }

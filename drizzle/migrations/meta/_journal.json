@@ -64,6 +64,13 @@
       "when": 1794442951443,
       "tag": "0008_referral_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794576526528,
+      "tag": "0009_referral_roulette",
+      "breakpoints": true
     }
   ]
 }

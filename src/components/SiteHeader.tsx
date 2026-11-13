@@ -39,17 +39,18 @@ export function SiteHeader() {
   const link = "text-xs text-muted-foreground transition-colors hover:text-foreground sm:text-sm";
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <Link to="/" className="font-display text-lg font-semibold text-primary sm:text-xl">
           Marvex <span className="text-gold">Invest</span>
         </Link>
-        <nav className="flex items-center gap-3 sm:gap-6">
+        <nav className="flex flex-wrap items-center gap-3 sm:gap-6">
           <Link to="/planos" className={link} activeProps={{ className: "text-foreground" }}>Planos</Link>
           <Link to="/riscos" className={`${link} hidden sm:inline`} activeProps={{ className: "text-foreground" }}>Riscos</Link>
           {session ? (
             <>
               <Link to="/carteira" className={link} activeProps={{ className: "text-foreground" }}>Carteira</Link>
               <Link to="/codigo" className={link} activeProps={{ className: "text-foreground" }}>Código</Link>
+              <Link to="/roleta" className={link} activeProps={{ className: "text-foreground" }}>Roleta</Link>
               <Link to="/saques" className={`${link} relative`} activeProps={{ className: "text-foreground" }} aria-label={avisos > 0 ? `Saques, ${avisos} novidade(s)` : undefined}>
                 Saques
                 {avisos > 0 && <span className="absolute -right-3 -top-2 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-semibold text-destructive-foreground">{avisos}</span>}

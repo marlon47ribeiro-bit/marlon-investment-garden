@@ -10,6 +10,8 @@ import { calcularSaldoDisponivel, calcularTaxaSaque, SAQUE_MINIMO, validarSaque 
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listarMeusPremiosCodigo } from "@/lib/codigo.functions";
+import { listarMeusGiros } from "@/lib/roleta.functions";
+import { premiosRoleta } from "@/lib/roleta";
 import { listMyInvestments } from "@/lib/investments.functions";
 import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,8 @@ function Saques() {
   const { data: saques = [], isLoading: carregandoSaques } = useQuery({ queryKey: ["meus-saques"], queryFn: () => listarSaques() });
   const premiosFn = useServerFn(listarMeusPremiosCodigo);
   const { data: premios = [] } = useQuery({ queryKey: ["premios-codigo"], queryFn: () => premiosFn() });
+  const girosFn = useServerFn(listarMeusGiros);
+  const { data: giros = [], isLoading: carregandoGiros } = useQuery({ queryKey: ["meus-giros"], queryFn: () => girosFn() });
   const marcarVistas = useServerFn(marcarNotificacoesSaqueVistas);
   const [novidades, setNovidades] = useState<typeof saques>([]);
   useEffect(() => {
@@ -62,7 +66,7 @@ function Saques() {
   }, []);
 
   const liberados = rendimentos.filter((r) => rendimentoDisponivel(r, investimentos, agora));
-  const saldo = calcularSaldoDisponivel(checkins, saques, [...liberados, ...premios]);
+  const saldo = calcularSaldoDisponivel(checkins, saques, [...liberados, ...premios, ...premiosRoleta(giros)]);
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
   const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos) });
@@ -123,7 +127,7 @@ function Saques() {
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma o bônus do check-in diário e os rendimentos diários. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma check-in, códigos, prêmios da roleta e rendimentos liberados. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
             <label className="mt-6 block text-sm">
               <span className="text-muted-foreground">Valor do saque</span>
               <div className="mt-1 flex rounded-xl border bg-card focus-within:ring-2 focus-within:ring-ring"><span className="px-4 py-3 text-muted-foreground">R$</span><input aria-label="Valor do saque" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="min-w-0 flex-1 rounded-r-xl bg-transparent py-3 pr-4 outline-none" /></div>
@@ -138,7 +142,7 @@ function Saques() {
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
             {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
-            <Button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
+            <Button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos || carregandoGiros} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
             </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marvex Invest.</p>

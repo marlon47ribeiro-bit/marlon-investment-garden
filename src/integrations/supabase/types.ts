@@ -181,6 +181,44 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_spins: {
+        Row: {
+          amount: number | null
+          created_at: string
+          id: string
+          investment_id: string
+          referred_user_id: string
+          spun_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          investment_id: string
+          referred_user_id: string
+          spun_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          investment_id?: string
+          referred_user_id?: string
+          spun_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_spins_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: false
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -285,6 +323,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      award_referral_spin: { Args: { _referred: string }; Returns: undefined }
       credit_daily_earning: {
         Args: { _amount: number; _date: string; _investment_id: string }
         Returns: {
@@ -419,6 +458,24 @@ export type Database = {
         }
       }
       set_referrer: { Args: { _code: string }; Returns: boolean }
+      spin_referral_roulette: {
+        Args: { _spin_id: string }
+        Returns: {
+          amount: number | null
+          created_at: string
+          id: string
+          investment_id: string
+          referred_user_id: string
+          spun_at: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "referral_spins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Implementar a roleta de indicações: um giro por indicado com plano pago, prêmio de R$ 0,50 a R$ 6,00 e saldo seguro; página e saldo verificados no celular e computador, 42 testes aprovados.
+- [ ] Verificar um giro real com crédito e leitura do prêmio no saldo: a conta do solicitante não tem giros; há 6 giros elegíveis de outros clientes, mas falta identificar e autorizar uma conta para este teste, sem criar crédito fictício.
+
 - [x] Comprar e ativar planos dentro da área de Planos, sem navegar para a carteira; Pix e registro pendente verificados.
 
 - [x] Deixar o lançamento de rendimentos como primeira aba do Administrador e organizar os clientes por plano.
