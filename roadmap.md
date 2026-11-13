@@ -1,7 +1,7 @@
 # Tarefas
 
 - [x] Implementar a roleta de indicações: um giro por indicado com plano pago, prêmio de R$ 0,50 a R$ 6,00 e saldo seguro; página e saldo verificados no celular e computador, 42 testes aprovados.
-- [ ] Verificar um giro real com crédito e leitura do prêmio no saldo: a conta do solicitante não tem giros; há 6 giros elegíveis de outros clientes, mas falta identificar e autorizar uma conta para este teste, sem criar crédito fictício.
+- [ ] Verificar um giro real com prêmio de R$ 0,50–6,00 e crédito único no saldo: a conta autorizada marlon.47ribeiro@gmail.com tem zero giros disponíveis; aguarda uma indicação paga elegível ou autorização de outra conta com giro, sem criar crédito fictício.
 
 - [x] Comprar e ativar planos dentro da área de Planos, sem navegar para a carteira; Pix e registro pendente verificados.
 
