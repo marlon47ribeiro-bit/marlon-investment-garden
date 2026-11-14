@@ -401,6 +401,14 @@ export type Database = {
           client_code: string
         }[]
       }
+      paid_withdrawal_banner_with_time: {
+        Args: never
+        Returns: {
+          amount: number
+          client_code: string
+          paid_at: string
+        }[]
+      }
       redeem_daily_code: {
         Args: { _code: string }
         Returns: {
