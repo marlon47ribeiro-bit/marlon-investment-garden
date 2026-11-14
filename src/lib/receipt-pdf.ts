@@ -1,7 +1,8 @@
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { formatBRL } from "@/lib/planos";
 
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+const RECEIPT_BRAND_BLUE = rgb(0.05, 0.28, 0.68);
 export function validateReceipt(file: { size: number; type: string }) {
   if (file.size <= 0 || file.size > RECEIPT_MAX_BYTES) return "Envie um arquivo de até 10 MB.";
   if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) return "Envie PDF, JPG ou PNG.";
@@ -15,7 +16,7 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const cover = pdf.addPage([595, 842]);
-  cover.drawText("Marvex Invest", { x: 40, y: 775, size: 28, font: bold });
+  cover.drawText("Marvex Invest", { x: 40, y: 775, size: 36, font: bold, color: RECEIPT_BRAND_BLUE });
   cover.drawText("Comprovante de pagamento de saque", { x: 40, y: 730, size: 18, font });
   cover.drawText(`Saque: ${withdrawal.id}`, { x: 40, y: 685, size: 11, font });
   cover.drawText(`Valor enviado: ${formatBRL(withdrawal.net_amount)}`, { x: 40, y: 655, size: 16, font: bold });
@@ -27,9 +28,9 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
   await pdf.attach(bytes, `comprovante-bancario-original.${extension}`, { mimeType: file.type, description: "Documento bancário original, sem alterações" });
   function addHeader(page: ReturnType<typeof pdf.addPage>) {
     const { width, height } = page.getSize();
-    page.drawText("Marvex Invest", { x: 20, y: height - 28, size: 16, font: bold });
-    page.drawText("Comprovante de saque", { x: 20, y: height - 45, size: 10, font });
-    page.drawLine({ start: { x: 20, y: height - 56 }, end: { x: width - 20, y: height - 56 }, thickness: 0.5 });
+    page.drawText("Marvex Invest", { x: 20, y: height - 32, size: 28, font: bold, color: RECEIPT_BRAND_BLUE });
+    page.drawText("Comprovante de saque", { x: 20, y: height - 50, size: 10, font });
+    page.drawLine({ start: { x: 20, y: height - 60 }, end: { x: width - 20, y: height - 60 }, thickness: 1, color: RECEIPT_BRAND_BLUE });
   }
   if (file.type === "application/pdf") {
     const original = await PDFDocument.load(bytes);
