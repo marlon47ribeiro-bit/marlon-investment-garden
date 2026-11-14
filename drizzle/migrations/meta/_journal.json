@@ -134,6 +134,13 @@
       "when": 1794647633683,
       "tag": "0018_fixed_daily_plan_prices_and_duration",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794648087463,
+      "tag": "0019_restore_flexible_daily_plan_variants",
+      "breakpoints": true
     }
   ]
 }

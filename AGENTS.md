@@ -22,3 +22,4 @@
 - Administrator lifecycle grouping uses confirmed_at plus the catalog duration for presentation only; expired plans remain accessible for historical earnings without changing database status or withdrawal eligibility.
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
 - Enforce the withdrawal time window with a database BEFORE INSERT trigger using clock_timestamp for all withdrawal paths; UI guards are supplementary and times display in America/Sao_Paulo.
+- Keep flexible-amount catalog variants on separate plan identifiers from fixed-price plans, with matching database purchase and earnings limits, to preserve existing investment history and authorization.

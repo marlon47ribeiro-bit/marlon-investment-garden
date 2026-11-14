@@ -31,7 +31,7 @@ function Planos() {
       <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">Planos</p>
       <h1 className="mt-2 text-5xl font-semibold">Nossos planos de investimento</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-         Planos diários de 20 dias com valores fixos de <strong className="text-foreground">R$ 100</strong> a <strong className="text-foreground">R$ 1.000</strong> via Pix, além dos ciclos e do grátis de 3 dias.
+         Planos diários de 20 dias com valor à sua escolha ou preços fixos de <strong className="text-foreground">R$ 100</strong> a <strong className="text-foreground">R$ 1.000</strong> via Pix, além dos ciclos e do grátis de 3 dias.
       </p>
       <p className="mt-3 max-w-2xl rounded-xl border-l-4 border-gold bg-accent/50 p-4 text-sm">
         Os percentuais são mostrados <strong>ao mês</strong>. Todo plano pode render menos, não render nada ou ter perdas. Nenhum plano tem FGC, seguro ou outra proteção.{" "}

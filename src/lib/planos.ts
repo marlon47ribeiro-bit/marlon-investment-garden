@@ -31,7 +31,35 @@ export const PLANOS: Plano[] = [
   { id: "acoes", comoFunciona: "Você paga R$ 1000,00 via Pix para ativar o plano de 20 dias. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os rendimentos diários e o bônus do check-in diário entram juntos no seu saldo de saque. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.", nome: "Plano Ações", categoria: "Ações", risco: "Risco alto", descricao: "Investimento em ações por 20 dias, com alta oscilação. As perdas podem ser grandes.", taxaAnual: 13, liquidezDias: 20, min: 1000, max: 1000, destaque: true },
 ];
 
-export const APLICACAO_MIN = 30;
+// Separate identifiers preserve the purchase rules and history of fixed-price plans.
+const LIMITES_FLEXIVEIS = [
+  ["pos-fixado", 20, 550],
+  ["prazo-fixo", 50, 550],
+  ["imobiliario", 100, 500],
+  ["multimercado", 30, 450],
+  ["renda-imobiliaria", 20, 400],
+  ["acoes", 25, 550],
+] as const;
+
+for (const [id, min, max] of LIMITES_FLEXIVEIS) {
+  const original = PLANOS.find((plano) => plano.id === id);
+  if (!original) continue;
+  PLANOS.push({
+    ...original,
+    id: `${id}-flexivel`,
+    nome: `${original.nome} — Valor à escolha`,
+    min,
+    max,
+    destaque: false,
+    comoFunciona: `Você escolhe entre ${formatarLimite(min)} e ${formatarLimite(max)} e paga via Pix para ativar o plano de 20 dias. Após a confirmação, o administrador lança os rendimentos diários na sua carteira. Os rendimentos e o bônus do check-in entram juntos no saldo de saque. Os saques são diários, com taxa de 10%, e exigem um plano pago confirmado.`,
+  });
+}
+
+function formatarLimite(valor: number) {
+  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+export const APLICACAO_MIN = 20;
 export const APLICACAO_MAX = 1000;
 
 export const getPlano = (id: string) => PLANOS.find((p) => p.id === id);

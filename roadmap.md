@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Restaurar os seis planos de valor à escolha com 20 dias, preservando preços fixos e ciclos; Pix de R$ 21,37 e leitura na carteira conferidos, 83 testes aprovados.
+- [x] Exibir explicações em todos os novos planos; 16 grupos no administrador e página com formulário de rendimentos por plano conferidos. Compra de teste permanece pendente, sem confirmar pagamento nem criar rendimentos fictícios.
+
 - [x] Corrigir solicitações fora do horário em todos os caminhos de saque e exibir Brasília; alterar planos diários para 20 dias; limites e rejeição real verificados.
 - [x] Substituir valores livres por valores fixos entre R$ 100 e R$ 1.000, sem alterar investimentos existentes; preços testados e compra conferida.
 
