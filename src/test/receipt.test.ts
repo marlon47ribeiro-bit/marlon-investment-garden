@@ -25,8 +25,8 @@ describe("withdrawal receipts", () => {
       reader.readAsArrayBuffer(result);
     });
     const pdf = await PDFDocument.load(buffer);
-    expect(pdf.getPageCount()).toBe(2);
-    expect(pdf.getPage(1).getSize()).toEqual({ width: 300, height: 572 });
+    expect(pdf.getPageCount()).toBe(1);
+    expect(pdf.getPage(0).getSize()).toEqual({ width: 300, height: 572 });
     expect(pdf.getAuthor()).toBe("Marvex Invest");
     const names = pdf.catalog.lookup(PDFName.of("Names"), PDFDict);
     const embeddedFiles = names.lookup(PDFName.of("EmbeddedFiles"), PDFDict);

@@ -1,5 +1,4 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { formatBRL } from "@/lib/planos";
 
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 const RECEIPT_BRAND_BLUE = rgb(0.05, 0.28, 0.68);
@@ -9,20 +8,12 @@ export function validateReceipt(file: { size: number; type: string }) {
   return null;
 }
 
-export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBuffer">, withdrawal: { id: string; net_amount: number; processed_at: string | null }) {
+export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBuffer">, _withdrawal: { id: string; net_amount: number; processed_at: string | null }) {
   const error = validateReceipt(file);
   if (error) throw new Error(error);
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const cover = pdf.addPage([595, 842]);
-  cover.drawText("Marvex Invest", { x: (cover.getWidth() - bold.widthOfTextAtSize("Marvex Invest", 36)) / 2, y: 775, size: 36, font: bold, color: RECEIPT_BRAND_BLUE });
-  cover.drawText("Comprovante de pagamento de saque", { x: 40, y: 730, size: 18, font });
-  cover.drawText(`Saque: ${withdrawal.id}`, { x: 40, y: 685, size: 11, font });
-  cover.drawText(`Valor enviado: ${formatBRL(withdrawal.net_amount)}`, { x: 40, y: 655, size: 16, font: bold });
-  if (withdrawal.processed_at) cover.drawText(`Pagamento: ${new Date(withdrawal.processed_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} (Brasília)`, { x: 40, y: 625, size: 12, font });
-  cover.drawText("Cópia identificada nas páginas seguintes, sem cobrir os dados bancários.", { x: 40, y: 570, size: 11, font });
-  cover.drawText("Arquivo original preservado como anexo deste PDF.", { x: 40, y: 548, size: 12, font });
   const bytes = new Uint8Array(await file.arrayBuffer());
   const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
   await pdf.attach(bytes, `comprovante-bancario-original.${extension}`, { mimeType: file.type, description: "Documento bancário original, sem alterações" });
