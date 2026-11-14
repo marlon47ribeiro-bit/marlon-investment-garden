@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Passar os saques automaticamente no banner e destacar cada um como pago; passagem, pausa, retomada, ID, valor, horário e navegação verificados no celular.
+
 - [x] Atualizar banner quando um saque se torna pago, via avisos privados; conexão real e quatro testes verificados, sem alterar pagamentos para teste.
 
 - [x] Exibir banner de saques pagos aos clientes, somente ID e valor líquido; privacidade e saques reais verificados no celular e computador, dois testes aprovados.

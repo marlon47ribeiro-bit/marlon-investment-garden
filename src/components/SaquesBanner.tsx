@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { listarSaquesBanner } from "@/lib/withdrawal-banner.functions";
 import { formatBRL } from "@/lib/planos";
@@ -10,6 +11,11 @@ import { horarioPagamento } from "@/lib/withdrawal-banner";
 export function SaquesBanner() {
   const qc = useQueryClient();
   const [userId, setUserId] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const interactionRef = useRef(false);
+  const resumeAtRef = useRef(0);
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const listar = useServerFn(listarSaquesBanner);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
@@ -36,18 +42,46 @@ export function SaquesBanner() {
     enabled: Boolean(userId),
     refetchInterval: 30_000,
   });
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (paused || reducedMotion || saques.length < 2) return;
+    const timer = window.setInterval(() => {
+      const list = listRef.current;
+      if (!list || document.hidden || interactionRef.current || Date.now() < resumeAtRef.current || list.contains(document.activeElement)) return;
+      const items = Array.from(list.children);
+      const start = items[0];
+      if (!(start instanceof HTMLElement)) return;
+      const maxScroll = list.scrollWidth - list.clientWidth;
+      const next = items.find(item => item instanceof HTMLElement && item.offsetLeft - start.offsetLeft > list.scrollLeft + 2);
+      const target = list.scrollLeft >= maxScroll - 2 || !(next instanceof HTMLElement) ? 0 : next.offsetLeft - start.offsetLeft;
+      list.scrollTo({ left: target, behavior: "smooth" });
+    }, 4_000);
+    return () => window.clearInterval(timer);
+  }, [paused, reducedMotion, saques.length, userId]);
   if (!userId) return null;
   return <section aria-label="Saques pagos" className="min-w-0 border-b border-success/25 bg-success/10">
     <div className="mx-auto min-w-0 max-w-6xl px-4 py-3 sm:px-5 sm:py-4">
-      <div className="flex min-w-0 items-center gap-2 text-success"><BadgeCheck className="size-5 shrink-0" /><h2 className="min-w-0 text-sm font-semibold">Saques pagos</h2></div>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-success">
+        <div className="flex min-w-0 items-center gap-2"><BadgeCheck className="size-5 shrink-0" /><h2 className="min-w-0 text-sm font-semibold">Saques pagos</h2></div>
+        {saques.length > 1 && !reducedMotion && <Button variant="ghost" size="icon" className="shrink-0" aria-label={paused ? "Retomar passagem dos saques" : "Pausar passagem dos saques"} title={paused ? "Retomar passagem dos saques" : "Pausar passagem dos saques"} onClick={() => setPaused(value => !value)}>{paused ? <Play /> : <Pause />}</Button>}
+      </div>
       {isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando...</p> : error ? <p className="mt-2 text-sm text-muted-foreground">Saques indisponíveis no momento.</p> : saques.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum saque pago ainda.</p> :
-        <ul className="mt-2 flex min-w-0 max-w-full snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:mt-3" tabIndex={0} aria-label="Últimos saques pagos">
+        <ul ref={listRef} className="relative mt-2 flex min-w-0 max-w-full snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:mt-3" tabIndex={0} aria-label="Últimos saques pagos" onPointerEnter={event => { if (event.pointerType === "mouse") interactionRef.current = true; }} onPointerLeave={() => { interactionRef.current = false; }} onPointerDown={() => { interactionRef.current = true; }} onPointerUp={() => { interactionRef.current = false; resumeAtRef.current = Date.now() + 4_000; }} onPointerCancel={() => { interactionRef.current = false; resumeAtRef.current = Date.now() + 4_000; }} onWheel={() => { resumeAtRef.current = Date.now() + 4_000; }}>
           {saques.map((s, index) => {
             const horario = horarioPagamento(s.paid_at);
             return <li key={`${s.client_code}-${index}`} className="grid w-full min-w-0 shrink-0 snap-start grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-lg border border-success/25 bg-background px-3 py-2 text-sm sm:w-64 sm:px-4 sm:py-3">
               <span className="min-w-0 text-muted-foreground">ID <strong className="break-all text-foreground">{s.client_code}</strong></span>
               <strong className="shrink-0 whitespace-nowrap text-success tabular-nums">{formatBRL(Number(s.amount))}</strong>
-              <div className="col-span-2 min-w-0 text-xs text-muted-foreground">{horario && s.paid_at ? <>Pago às <time dateTime={s.paid_at} className="tabular-nums">{horario}</time> (Brasília)</> : "Horário não registrado"}</div>
+              <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-success"><BadgeCheck className="size-3.5 shrink-0" />Pago</span>
+                <span>{horario && s.paid_at ? <>às <time dateTime={s.paid_at} className="tabular-nums">{horario}</time> (Brasília)</> : "Horário não registrado"}</span>
+              </div>
             </li>;
           })}
         </ul>}
