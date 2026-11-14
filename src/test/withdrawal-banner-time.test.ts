@@ -1,10 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { horarioPagamento } from "@/lib/withdrawal-banner";
+import { dataPagamento, horarioPagamento } from "@/lib/withdrawal-banner";
 
 const sql = readFileSync("drizzle/migrations/0015_paid_withdrawal_banner_payment_time.sql", "utf8");
 
 describe("withdrawal payment time", () => {
+  it("uses the payment date in São Paulo, including UTC date boundaries", () => {
+    expect(dataPagamento("2026-11-14T08:54:00Z")).toBe("14/11/2026");
+    expect(dataPagamento("2026-11-14T02:59:00Z")).toBe("13/11/2026");
+    expect(dataPagamento(null)).toBeNull();
+    expect(dataPagamento("invalid")).toBeNull();
+  });
   it("uses São Paulo time regardless of the viewer timezone", () => {
     expect(horarioPagamento("2026-11-14T08:54:00Z")).toBe("05:54");
     expect(horarioPagamento("2026-11-14T03:00:00Z")).toBe("00:00");
