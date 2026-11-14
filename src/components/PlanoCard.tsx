@@ -26,7 +26,7 @@ export function PlanoCard({ plano, onComprar }: { plano: Plano; onComprar?: (pla
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div><dt className="text-muted-foreground">Liquidez</dt><dd className="font-medium">{plano.liquidezDias} dias</dd></div>
-        <div><dt className="text-muted-foreground">Valor por aplicação</dt><dd className="font-medium">{plano.gratis ? "Sem pagamento" : `${formatBRL(plano.min)} a ${formatBRL(plano.max)}`}</dd></div>
+        <div><dt className="text-muted-foreground">Valor por aplicação</dt><dd className="font-medium">{plano.gratis ? "Sem pagamento" : plano.min === plano.max ? formatBRL(plano.min) : `${formatBRL(plano.min)} a ${formatBRL(plano.max)}`}</dd></div>
       </dl>
       {onComprar ? <Button className="mt-6 rounded-full" onClick={() => onComprar(plano)}>{plano.gratis ? "Ativar plano grátis" : "Investir neste plano"}</Button> : <Button asChild className="mt-6 rounded-full"><Link to="/planos">{plano.gratis ? "Ativar plano grátis" : "Investir neste plano"}</Link></Button>}
     </article>

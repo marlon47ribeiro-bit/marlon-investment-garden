@@ -492,6 +492,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      withdrawal_window_open: { Args: { _at: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

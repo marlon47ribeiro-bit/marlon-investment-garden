@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { calcularSaldoDisponivel, calcularTaxaSaque, saqueDentroDoHorario, validarSaque } from "@/lib/saques";
+import { getPlano } from "@/lib/planos";
+import { readFileSync } from "node:fs";
 
 const segundaAs14 = new Date("2026-11-09T17:00:00Z");
 
 describe("carteira de saques", () => {
+  for (const id of ["pos-fixado", "prazo-fixo", "imobiliario", "multimercado", "renda-imobiliaria", "acoes"]) {
+    it(`${id} lasts 20 days`, () => expect(getPlano(id)?.liquidezDias).toBe(20));
+  }
+  it("enforces the window on every inserted withdrawal, including principal redemptions", () => {
+    const sql = readFileSync("drizzle/migrations/0016_enforce_withdrawal_hours_brasilia.sql", "utf8");
+    expect(sql).toContain("BEFORE INSERT ON public.withdrawals");
+    expect(sql).toContain("withdrawal_window_open(clock_timestamp())");
+    expect(sql).toContain("AT TIME ZONE 'America/Sao_Paulo'");
+    expect(sql).toContain("< time '17:00'");
+  });
   it("cobra exatamente 10% do valor solicitado", () => {
     expect(calcularTaxaSaque(10)).toBe(1);
     expect(calcularTaxaSaque(25.55)).toBe(2.56);

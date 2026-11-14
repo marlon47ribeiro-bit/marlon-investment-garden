@@ -21,3 +21,4 @@
 - Paid withdrawal transitions send data-free private per-user realtime doorbells; clients re-fetch the narrow banner RPC and keep periodic refresh as a reconnect fallback.
 - Administrator lifecycle grouping uses confirmed_at plus the catalog duration for presentation only; expired plans remain accessible for historical earnings without changing database status or withdrawal eligibility.
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
+- Enforce the withdrawal time window with a database BEFORE INSERT trigger using clock_timestamp for all withdrawal paths; UI guards are supplementary and times display in America/Sao_Paulo.

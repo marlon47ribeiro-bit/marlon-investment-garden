@@ -37,7 +37,7 @@ export function saqueDentroDoHorario(agora: Date) {
 
 export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean }) {
   if (!planoPago) return "Para sacar, você precisa ter um plano pago e confirmado. O plano grátis não libera saques.";
-  if (!saqueDentroDoHorario(agora)) return "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de São Paulo).";
+  if (!saqueDentroDoHorario(agora)) return "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).";
   if (!Number.isFinite(valor) || valor < SAQUE_MINIMO) return "O valor mínimo para saque é R$ 10,00.";
   if (Math.round(valor * 100) !== valor * 100) return "Use no máximo duas casas decimais.";
   if (valor > saldo) return "Saldo disponível insuficiente para este saque.";

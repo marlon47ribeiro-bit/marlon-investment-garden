@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { planoExpirado } from "@/lib/admin-investments";
 
 describe("admin plan grouping", () => {
-  for (const [plan_id, days] of [["gratis-3", 3], ["ciclo-7", 7], ["ciclo-15", 15], ["ciclo-30", 30], ["pos-fixado", 30]] as const) {
+  for (const [plan_id, days] of [["gratis-3", 3], ["ciclo-7", 7], ["ciclo-15", 15], ["ciclo-30", 30], ["pos-fixado", 20]] as const) {
     it(`separates ${plan_id} at its ${days}-day end without changing its status`, () => {
       const investment = { plan_id, status: "ativo", confirmed_at: "2026-11-01T12:00:00Z" };
       const end = Date.parse(investment.confirmed_at) + days * 86_400_000;

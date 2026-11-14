@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { PLANOS, PIX_CHAVE, PIX_CIDADE, PIX_NOME, cicloDias, dataLiberacao, formatBRL, formatPct, getPlano, simularRendimento, validarAplicacao } from "@/lib/planos";
@@ -13,6 +13,7 @@ import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
 import { Button } from "@/components/ui/button";
 import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
+import { saqueDentroDoHorario } from "@/lib/saques";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -34,6 +35,8 @@ const statusLabel: Record<string, string> = { pendente: "Aguardando confirmaçã
 
 function Carteira() {
   const search = Route.useSearch();
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => { const timer = window.setInterval(() => setAgora(new Date()), 30_000); return () => window.clearInterval(timer); }, []);
   const qc = useQueryClient();
   const listar = useServerFn(listMyInvestments);
   const criar = useServerFn(createInvestment);
@@ -50,6 +53,7 @@ function Carteira() {
   const { data: saques = [] } = useQuery({ queryKey: ["meusSaques"], queryFn: () => listarSaques() });
   const resgateMut = useMutation({
     mutationFn: (investmentId: string) => {
+      if (!saqueDentroDoHorario(new Date())) throw new Error("Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).");
       const chave = window.prompt("Informe sua chave Pix para receber o resgate:")?.trim();
       if (!chave) throw new Error("Resgate cancelado: informe a chave Pix.");
       return resgatar({ data: { investmentId, pixKey: chave } });
@@ -61,7 +65,7 @@ function Carteira() {
   const [valor, setValor] = useState("100");
   const [pix, setPix] = useState<{ valor: number; txid: string } | null>(null);
   const plano = getPlano(planoId);
-  const v = Number(valor.replace(",", "."));
+  const v = plano?.min === plano?.max ? plano?.min ?? 0 : Number(valor.replace(",", "."));
   const erro = validarAplicacao(planoId, v);
   const pixCode = pix ? gerarPixCopiaECola({ chave: PIX_CHAVE, valor: pix.valor, nome: PIX_NOME, cidade: PIX_CIDADE, txid: pix.txid }) : "";
 
@@ -116,8 +120,8 @@ function Carteira() {
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-6 space-y-4">
               <label className="block text-sm">
-                <span className="text-muted-foreground">Valor ({formatBRL(plano.min)} a {formatBRL(plano.max)})</span>
-                <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3" />
+                <span className="text-muted-foreground">Valor da aplicação</span>
+                <input inputMode="decimal" readOnly={plano.min === plano.max} value={plano.min === plano.max ? String(plano.min) : valor} onChange={(e) => setValor(e.target.value)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3" />
               </label>
               {erro ? <p className="text-sm text-destructive">{erro}</p> : (
                 <p className="rounded-xl bg-muted p-3 text-sm">Rendimento simulado em {plano.liquidezDias} dias: <strong>{formatBRL(simularRendimento(v, plano.taxaAnual, plano.liquidezDias))}</strong></p>
@@ -152,7 +156,7 @@ function Carteira() {
                         const libera = dataLiberacao(i.plan_id, i.confirmed_at);
                         const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
                         return liberado
-                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
+                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">Seg–sex, 10h–17h (Brasília) · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
                       <span className={`block text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>

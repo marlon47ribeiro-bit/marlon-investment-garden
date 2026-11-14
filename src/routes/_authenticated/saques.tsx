@@ -117,7 +117,7 @@ function Saques() {
       <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-10">
         <div>
           <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
-            <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">Segunda a sexta, das 10:00 às 17:00, no horário de São Paulo.</p></div></div>
+            <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">Segunda a sexta, das 10:00 às 17:00, no horário de Brasília.</p></div></div>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
@@ -153,7 +153,7 @@ function Saques() {
             <ul className="divide-y">
               {saques.map((s) => (
                 <li key={s.id} className="p-5">
-                  <div className="flex items-start justify-between gap-4"><div><p className="font-medium">{formatBRL(Number(s.amount))}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(s.requested_at).toLocaleString("pt-BR")}</p></div><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.status === "pago" ? "bg-success/10 text-success" : s.status === "recusado" ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground"}`}>{statusLabel[s.status]}</span></div>
+                  <div className="flex items-start justify-between gap-4"><div><p className="font-medium">{formatBRL(Number(s.amount))}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(s.requested_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p></div><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.status === "pago" ? "bg-success/10 text-success" : s.status === "recusado" ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground"}`}>{statusLabel[s.status]}</span></div>
                   <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm"><span className="break-all text-muted-foreground">Pix: {s.pix_key}</span><span>Líquido: <strong>{formatBRL(Number(s.net_amount))}</strong></span></div>
                   {s.status === "recusado" && s.rejection_reason && <p className="mt-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Motivo da recusa: {s.rejection_reason}</p>}
                   {s.status === "recusado" && <p className="mt-2 text-xs text-muted-foreground">O valor solicitado voltou para seu saldo disponível.</p>}

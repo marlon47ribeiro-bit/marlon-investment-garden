@@ -113,6 +113,27 @@
       "when": 1794646516109,
       "tag": "0015_paid_withdrawal_banner_payment_time",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794647490346,
+      "tag": "0016_enforce_withdrawal_hours_brasilia",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794647580840,
+      "tag": "0017_check_redemption_hours_before_processing",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794647633683,
+      "tag": "0018_fixed_daily_plan_prices_and_duration",
+      "breakpoints": true
     }
   ]
 }

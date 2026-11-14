@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Corrigir solicitações fora do horário em todos os caminhos de saque e exibir Brasília; alterar planos diários para 20 dias; limites e rejeição real verificados.
+- [x] Substituir valores livres por valores fixos entre R$ 100 e R$ 1.000, sem alterar investimentos existentes; preços testados e compra conferida.
+
 - [x] Separar planos expirados no administrador e no seletor de rendimentos, preservando lançamentos e saldos; regras de prazo testadas.
 - [x] Criar uma página administrativa por plano, com seus clientes, expirados e lançamentos; navegação autenticada e celular verificados.
 
