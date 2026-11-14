@@ -9,7 +9,7 @@ export function PlatformAge() {
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [platformAge]);
 
   return (
     <section aria-label="Tempo desde a abertura da plataforma" className="border-b bg-muted/40 text-foreground">
@@ -22,7 +22,7 @@ export function PlatformAge() {
           </div>
         </div>
         <p className="min-w-0 whitespace-nowrap text-sm font-semibold tabular-nums text-primary sm:min-h-6 sm:text-base" aria-label="Tempo decorrido">
-          {age ? `${age.days} ${age.days === 1 ? "dia" : "dias"} · ${age.hours}h · ${age.minutes}min · ${String(age.seconds).padStart(2, "0")}s` : "— dias · —h · —min · —s"}
+          {age ? `${age.days} ${age.days === 1 ? "dia" : "dias"} · ${age.hours}h · ${age.minutes}min · ${String(age.seconds ?? 0).padStart(2, "0")}s` : "— dias · —h · —min · —s"}
         </p>
         <p className="col-span-2 min-w-0 text-xs text-muted-foreground sm:hidden">Desde <time dateTime={PLATFORM_STARTED_AT}>10/11/2026 às 17h</time> · Brasília</p>
       </div>
