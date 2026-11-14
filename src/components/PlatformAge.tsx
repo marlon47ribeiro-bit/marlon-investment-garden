@@ -22,7 +22,7 @@ export function PlatformAge() {
           </div>
         </div>
         <p className="min-h-6 whitespace-nowrap text-base font-semibold tabular-nums text-primary" aria-label="Tempo decorrido">
-          {age ? `${age.days} ${age.days === 1 ? "dia" : "dias"} · ${age.hours}h · ${age.minutes}min` : "— dias · —h · —min"}
+          {age ? `${age.days} ${age.days === 1 ? "dia" : "dias"} · ${age.hours}h · ${age.minutes}min · ${String(age.seconds).padStart(2, "0")}s` : "— dias · —h · —min · —s"}
         </p>
       </div>
     </section>
