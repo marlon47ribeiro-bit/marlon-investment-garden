@@ -350,6 +350,13 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_customer_balances: {
+        Args: never
+        Returns: {
+          balance: number
+          user_id: string
+        }[]
+      }
       admin_daily_code: {
         Args: never
         Returns: {

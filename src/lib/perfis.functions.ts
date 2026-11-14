@@ -27,6 +27,14 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     return data;
   });
 
+export const listarSaldosAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("admin_customer_balances");
+    if (error) throw new Error("Não foi possível carregar os saldos.");
+    return data;
+  });
+
 export const listarIndicacoesAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

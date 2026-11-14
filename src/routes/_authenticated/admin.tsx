@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -21,7 +21,8 @@ import { toast } from "sonner";
 import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { isAdmin, listAllInvestments, setInvestmentStatus } from "@/lib/investments.functions";
 import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
-import { listarUsuarios, listarIndicacoesAdmin } from "@/lib/perfis.functions";
+import { listarUsuarios, listarIndicacoesAdmin, listarSaldosAdmin } from "@/lib/perfis.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { linkIndicacao } from "@/components/IndicacaoCard";
 import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
@@ -357,8 +358,29 @@ function Admin() {
 }
 
 function UsuariosAdmin() {
+  const qc = useQueryClient();
   const listar = useServerFn(listarUsuarios);
   const listarGiros = useServerFn(listarIndicacoesAdmin);
+  const listarSaldos = useServerFn(listarSaldosAdmin);
+  const { data: saldos = [], error: erroSaldos, isLoading: carregandoSaldos, isFetching: atualizandoSaldos, dataUpdatedAt, refetch: atualizarSaldos } = useQuery({ queryKey: ["saldos-admin"], queryFn: () => listarSaldos(), refetchInterval: 30_000 });
+  const saldoPorId = new Map(saldos.map(s => [s.user_id, Number(s.balance)]));
+  useEffect(() => {
+    let disposed = false;
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (disposed || !data.session) return;
+      channel = supabase.channel(`admin-balances:${data.session.user.id}`, { config: { private: true } });
+      channel.on("broadcast", { event: "balance-changed" }, () => {
+        void qc.invalidateQueries({ queryKey: ["saldos-admin"] });
+        void qc.invalidateQueries({ queryKey: ["usuarios-admin"] });
+      });
+      await supabase.realtime.setAuth();
+      if (!disposed) channel.subscribe(status => {
+        if (status === "SUBSCRIBED") void qc.invalidateQueries({ queryKey: ["saldos-admin"] });
+      });
+    }).catch(() => { /* Periodic refresh covers reconnects and time-based releases. */ });
+    return () => { disposed = true; if (channel) void supabase.removeChannel(channel); };
+  }, [qc]);
   const [buscaCliente, setBuscaCliente] = useState("");
   const { data: usuarios = [], isLoading, error } = useQuery({ queryKey: ["usuarios-admin"], queryFn: () => listar() });
   const { data: giros = [], error: erroGiros } = useQuery({ queryKey: ["giros-admin"], queryFn: () => listarGiros(), refetchInterval: 30_000 });
@@ -369,6 +391,11 @@ function UsuariosAdmin() {
         <UsersRound className="size-5 text-primary" />
         <h2 className="text-2xl font-semibold">Usuários ({usuarios.length})</h2>
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
+        <p className="text-xs text-muted-foreground">{dataUpdatedAt ? `Saldos atualizados às ${new Date(dataUpdatedAt).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })} · Brasília` : "Carregando saldos..."}</p>
+        <Button variant="ghost" size="icon" aria-label="Atualizar saldos" title="Atualizar saldos" disabled={atualizandoSaldos} onClick={() => void atualizarSaldos()}><RefreshCw className={`size-4 ${atualizandoSaldos ? "animate-spin" : ""}`} /></Button>
+      </div>
+      {erroSaldos && <p role="alert" className="px-5 pt-3 text-sm text-destructive">Não foi possível atualizar os saldos. Tente novamente.</p>}
       <div className="px-5 py-4"><input aria-label="Buscar usuário" placeholder="Buscar e-mail ou ID" value={buscaCliente} onChange={(e) => setBuscaCliente(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" /></div>
       {(error || erroGiros) && <p role="alert" className="px-5 pb-4 text-sm text-destructive">Não foi possível carregar todos os clientes e giros.</p>}
       {isLoading && <p className="px-5 pb-4 text-sm text-muted-foreground">Carregando clientes...</p>}
@@ -392,6 +419,7 @@ function UsuariosAdmin() {
                 <Button variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(link).then(() => toast.success("Link copiado"))}>Copiar link de indicação</Button>
               </div>
               <p className="text-sm text-primary">{girosCliente.length} giros concedidos · {girosCliente.filter((g) => !g.spun_at).length} disponíveis · {girosCliente.filter((g) => g.spun_at).length} usados · prêmios {formatBRL(girosCliente.reduce((s, g) => s + Number(g.amount ?? 0), 0))}</p>
+              <p className="text-sm font-semibold text-primary" aria-label={`Saldo do cliente ${u.code}`}>Saldo disponível para saque: <span className="whitespace-nowrap tabular-nums">{carregandoSaldos ? "Carregando..." : saldoPorId.has(u.user_id) ? formatBRL(saldoPorId.get(u.user_id) ?? 0) : "Indisponível"}</span></p>
               <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Indicados ({indicados})</summary><ul className="mt-2 divide-y">{convidados.map((c) => <li key={c.user_id} className="flex flex-wrap justify-between gap-2 py-2"><span className="break-all">{c.email ?? c.code} · ID {c.code}</span><span className="text-muted-foreground">{girosCliente.some((g) => g.referred_user_id === c.user_id) ? "Ativou plano pago · giro concedido" : "Sem giro concedido"}</span></li>)}{indicados === 0 && <li className="py-2 text-muted-foreground">Nenhum indicado.</li>}</ul></details>
               <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Histórico de giros</summary><ul className="mt-2 divide-y">{girosCliente.map((g) => <li key={g.id} className="flex flex-wrap justify-between gap-2 py-2"><span className="break-all">Indicado: {porId.get(g.referred_user_id)?.email ?? g.referred_user_id}</span><span>{g.spun_at ? `${formatBRL(Number(g.amount))} · ${new Date(g.spun_at).toLocaleDateString("pt-BR")}` : "Disponível"}</span></li>)}</ul></details>
               <code className="block break-all rounded-lg bg-muted px-3 py-2 text-xs">{link}</code>
