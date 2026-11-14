@@ -128,6 +128,9 @@ export type Database = {
         Row: {
           amount: number
           confirmed_at: string | null
+          contracted_annual_rate: number | null
+          contracted_duration_days: number | null
+          contracted_plan_name: string | null
           created_at: string
           id: string
           plan_id: string
@@ -138,6 +141,9 @@ export type Database = {
         Insert: {
           amount: number
           confirmed_at?: string | null
+          contracted_annual_rate?: number | null
+          contracted_duration_days?: number | null
+          contracted_plan_name?: string | null
           created_at?: string
           id?: string
           plan_id: string
@@ -148,6 +154,9 @@ export type Database = {
         Update: {
           amount?: number
           confirmed_at?: string | null
+          contracted_annual_rate?: number | null
+          contracted_duration_days?: number | null
+          contracted_plan_name?: string | null
           created_at?: string
           id?: string
           plan_id?: string
@@ -295,6 +304,9 @@ export type Database = {
         Returns: {
           amount: number
           confirmed_at: string | null
+          contracted_annual_rate: number | null
+          contracted_duration_days: number | null
+          contracted_plan_name: string | null
           created_at: string
           id: string
           plan_id: string

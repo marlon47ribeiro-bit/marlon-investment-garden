@@ -23,3 +23,4 @@
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
 - Enforce the withdrawal time window with a database BEFORE INSERT trigger using clock_timestamp for all withdrawal paths; UI guards are supplementary and times display in America/Sao_Paulo.
 - Keep flexible-amount catalog variants on separate plan identifiers from fixed-price plans, with matching database purchase and earnings limits, to preserve existing investment history and authorization.
+- Snapshot contract duration, displayed annual-rate basis and plan name at database insertion; reject later principal/term changes and use snapshots for earnings eligibility, wallet history and lifecycle grouping so catalog edits are not retroactive.

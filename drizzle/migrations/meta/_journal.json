@@ -141,6 +141,13 @@
       "when": 1794648087463,
       "tag": "0019_restore_flexible_daily_plan_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794648392373,
+      "tag": "0020_freeze_investment_contract_terms",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Preservar valores, prazos e condições: contratos registrados e imutáveis; 22 planos diários antigos mantêm 30 dias, novos mantêm 20 dias; 118 rendimentos somando R$ 360,46 intactos; bloqueios reais de alteração por ADM e carteira verificados, 86 testes aprovados.
+
 - [x] Restaurar os seis planos de valor à escolha com 20 dias, preservando preços fixos e ciclos; Pix de R$ 21,37 e leitura na carteira conferidos, 83 testes aprovados.
 - [x] Exibir explicações em todos os novos planos; 16 grupos no administrador e página com formulário de rendimentos por plano conferidos. Compra de teste permanece pendente, sem confirmar pagamento nem criar rendimentos fictícios.
 

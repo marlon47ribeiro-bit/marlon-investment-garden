@@ -1,10 +1,10 @@
-import { getPlano } from "@/lib/planos";
+import { investmentTerms, type ContractTerms } from "@/lib/investment-contract";
 
-type InvestmentPeriod = { plan_id: string; status: string; confirmed_at: string | null };
+type InvestmentPeriod = ContractTerms & { status: string; confirmed_at: string | null };
 
 /** Presentation-only lifecycle grouping; never changes financial eligibility. */
 export function terminoPlano(investment: InvestmentPeriod): Date | null {
-  const plan = getPlano(investment.plan_id);
+  const plan = investmentTerms(investment);
   if (!plan || investment.status !== "ativo" || !investment.confirmed_at) return null;
   const confirmed = new Date(investment.confirmed_at);
   if (Number.isNaN(confirmed.getTime())) return null;

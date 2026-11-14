@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
 import { saqueDentroDoHorario } from "@/lib/saques";
+import { investmentTerms } from "@/lib/investment-contract";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -139,11 +140,12 @@ function Carteira() {
           {lista.length === 0 ? <p className="mt-6 text-muted-foreground">Você ainda não tem aplicações.</p> : (
             <ul className="mt-4 divide-y">
               {lista.map((i) => {
-                const p = getPlano(i.plan_id);
+                const p = investmentTerms(i);
                 return (
                   <li key={i.id} className="flex items-center justify-between gap-3 py-4">
                     <div>
                       <p className="font-medium">{p?.nome ?? i.plan_id}</p>
+                      {p && <p className="text-xs text-muted-foreground">Prazo contratado: {p.liquidezDias} dias · {formatPct(p.taxaAnual)}{i.confirmed_at ? ` · término em ${new Date(new Date(i.confirmed_at).getTime() + p.liquidezDias * 86_400_000).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}</p>}
                       <p className="text-xs text-primary">Rendimentos lançados: {formatBRL(rendimentos.filter((r) => r.investment_id === i.id).reduce((s, r) => s + Number(r.amount), 0))}</p>
                       {p?.gratis && i.confirmed_at && <p className="text-xs text-muted-foreground">{Date.now() >= fimPlanoGratis(i.confirmed_at).getTime() ? "Encerrado em" : "Grátis até"} {fimPlanoGratis(i.confirmed_at).toLocaleDateString("pt-BR")}</p>}
                       <p className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("pt-BR")}{p && i.status === "ativo" ? ` · simulado +${formatBRL(simularRendimento(Number(i.amount), p.taxaAnual, p.liquidezDias))}` : ""}</p>
