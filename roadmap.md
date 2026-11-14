@@ -1,5 +1,6 @@
 # Tarefas
 
+- [x] Colocar a marca acima de cada página bancária sem cobrir dados; original preservado byte a byte em anexo PDF, três testes aprovados e imagem conferida.
 - [x] Comprovantes privados de saques pagos: botão no administrador, capa Marvex Invest preservando documento bancário, acesso do dono por link temporário; geração de PDF e bloqueios testados.
 - [ ] Conferir envio e abertura de um comprovante bancário real pelo cliente: aguarda arquivo real do administrador; nenhum documento fictício foi anexado a pagamentos reais.
 
