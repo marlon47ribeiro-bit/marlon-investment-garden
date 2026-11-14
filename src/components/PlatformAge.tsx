@@ -13,17 +13,18 @@ export function PlatformAge() {
 
   return (
     <section aria-label="Tempo desde a abertura da plataforma" className="border-b bg-muted/40 text-foreground">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
-        <div className="flex min-w-0 items-start gap-2">
-          <Clock3 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-          <div>
-            <p className="text-sm font-semibold">Marvex Invest no ar</p>
-            <p className="text-xs text-muted-foreground">Desde <time dateTime={PLATFORM_STARTED_AT}>10/11/2026 às 17h</time> · Brasília</p>
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 px-4 py-2 sm:flex sm:justify-between sm:gap-6 sm:px-5 sm:py-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:items-start sm:gap-2">
+          <Clock3 aria-hidden="true" className="size-3.5 shrink-0 text-primary sm:mt-0.5 sm:size-4" />
+          <div className="min-w-0">
+            <p className="whitespace-nowrap text-xs font-semibold sm:text-sm"><span className="sm:hidden">No ar</span><span className="hidden sm:inline">Marvex Invest no ar</span></p>
+            <p className="hidden text-xs text-muted-foreground sm:block">Desde <time dateTime={PLATFORM_STARTED_AT}>10/11/2026 às 17h</time> · Brasília</p>
           </div>
         </div>
-        <p className="min-h-6 whitespace-nowrap text-base font-semibold tabular-nums text-primary" aria-label="Tempo decorrido">
+        <p className="min-w-0 whitespace-nowrap text-sm font-semibold tabular-nums text-primary sm:min-h-6 sm:text-base" aria-label="Tempo decorrido">
           {age ? `${age.days} ${age.days === 1 ? "dia" : "dias"} · ${age.hours}h · ${age.minutes}min · ${String(age.seconds).padStart(2, "0")}s` : "— dias · —h · —min · —s"}
         </p>
+        <p className="col-span-2 min-w-0 text-xs text-muted-foreground sm:hidden">Desde <time dateTime={PLATFORM_STARTED_AT}>10/11/2026 às 17h</time> · Brasília</p>
       </div>
     </section>
   );
