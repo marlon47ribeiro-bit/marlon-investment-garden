@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Atualizar banner quando um saque se torna pago, via avisos privados; conexão real e quatro testes verificados, sem alterar pagamentos para teste.
+
 - [x] Exibir banner de saques pagos aos clientes, somente ID e valor líquido; privacidade e saques reais verificados no celular e computador, dois testes aprovados.
 
 - [x] Restringir consultas de planos pagos e impedir rendimentos próprios: verificações reais com administrador e cliente, 50 testes aprovados.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BadgeCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,12 +7,28 @@ import { listarSaquesBanner } from "@/lib/withdrawal-banner.functions";
 import { formatBRL } from "@/lib/planos";
 
 export function SaquesBanner() {
+  const qc = useQueryClient();
   const [userId, setUserId] = useState<string | null>(null);
   const listar = useServerFn(listarSaquesBanner);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!userId) return;
+    let disposed = false;
+    const channel = supabase.channel(`paid-withdrawals:${userId}`, { config: { private: true } });
+    channel.on("broadcast", { event: "paid-withdrawal" }, () => {
+      void qc.invalidateQueries({ queryKey: ["saques-banner", userId] });
+    });
+    void supabase.realtime.setAuth().then(() => {
+      if (disposed) return;
+      channel.subscribe((status) => {
+        if (status === "SUBSCRIBED") void qc.invalidateQueries({ queryKey: ["saques-banner", userId] });
+      });
+    }).catch(() => { /* Periodic refresh remains available if realtime cannot connect. */ });
+    return () => { disposed = true; void supabase.removeChannel(channel); };
+  }, [userId, qc]);
   const { data: saques = [], isLoading, error } = useQuery({
     queryKey: ["saques-banner", userId],
     queryFn: () => listar(),
