@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getReceipt, attachReceipt } from "@/lib/receipts.functions";
-import { brandedReceipt } from "@/lib/receipt-pdf";
 import { LINK_GRUPO_WHATSAPP, LINK_GRUPO_TELEGRAM } from "@/components/AnuncioWhatsapp";
 
 export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: { id: string; status: string; net_amount: number; processed_at: string | null }; admin?: boolean }) {
@@ -16,7 +15,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   const get = useServerFn(getReceipt);
   const attach = useServerFn(attachReceipt);
   const qc = useQueryClient();
-  const { data: receipt, isLoading, error } = useQuery({ queryKey: ["withdrawal-receipt", withdrawal.id], queryFn: () => get({ data: { withdrawalId: withdrawal.id } }), enabled: withdrawal.status === "pago", staleTime: 0, refetchInterval: 120_000 });
+  const { data: receipt, isLoading, error } = useQuery({ queryKey: ["withdrawal-receipt", withdrawal.id], queryFn: () => get({ data: { withdrawalId: withdrawal.id } }), enabled: withdrawal.status === "pago", staleTime: 120_000, refetchInterval: 120_000 });
   if (withdrawal.status !== "pago") return null;
   async function saveReceipt() {
     setSaving(true);
@@ -40,6 +39,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   async function upload(file: File) {
     setBusy(true);
     try {
+      const { brandedReceipt } = await import("@/lib/receipt-pdf");
       const pdf = await brandedReceipt(file, withdrawal);
       const path = `${withdrawal.id}/${crypto.randomUUID()}.pdf`;
       const { error } = await supabase.storage.from("withdrawal-receipts").upload(path, pdf, { contentType: "application/pdf", upsert: false });

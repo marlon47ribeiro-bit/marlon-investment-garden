@@ -41,6 +41,7 @@ export function SaquesBanner() {
     queryFn: () => listar(),
     enabled: Boolean(userId),
     refetchInterval: 30_000,
+    staleTime: 30_000,
   });
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");

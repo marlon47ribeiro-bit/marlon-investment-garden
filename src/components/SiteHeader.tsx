@@ -14,6 +14,7 @@ export function SiteHeader() {
     queryKey: ["isAdmin"],
     queryFn: () => isAdmin(),
     enabled: !!session,
+    staleTime: 300_000,
   });
 
   const { data: avisos = 0 } = useQuery({
@@ -21,6 +22,7 @@ export function SiteHeader() {
     queryFn: () => contarNotificacoesSaque(),
     enabled: !!session,
     refetchInterval: 60_000,
+    staleTime: 60_000,
   });
 
   useEffect(() => {

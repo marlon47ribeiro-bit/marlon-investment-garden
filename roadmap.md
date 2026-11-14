@@ -1,5 +1,6 @@
 # Tarefas
 
+- [x] Reduzir recarregamentos repetidos na navegação/foco e carregar geração PDF apenas no envio; banco sem saturação, navegação autenticada no celular conferida sem erros e cinco testes aprovados. Travada intermitente exata não reproduzida.
 - [x] Colocar a marca acima de cada página bancária sem cobrir dados; original preservado byte a byte em anexo PDF, três testes aprovados e imagem conferida.
 - [x] Comprovantes privados de saques pagos: botão no administrador, marca acima do documento sem capa separada, original intacto em anexo, mesmo PDF para visualizar e baixar; três testes aprovados e página final conferida.
 - [ ] Conferir envio e abertura de um comprovante bancário real pelo cliente: aguarda arquivo real do administrador; nenhum documento fictício foi anexado a pagamentos reais.
