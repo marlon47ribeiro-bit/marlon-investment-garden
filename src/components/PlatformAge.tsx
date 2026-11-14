@@ -3,13 +3,22 @@ import { Clock3 } from "lucide-react";
 import { PLATFORM_STARTED_AT, platformAge } from "@/lib/platform-age";
 
 export function PlatformAge() {
-  const [age, setAge] = useState<ReturnType<typeof platformAge> | null>(null);
+  const [now, setNow] = useState<number | null>(null);
+  const age = now === null ? null : platformAge(new Date(now));
   useEffect(() => {
-    const update = () => setAge(platformAge(new Date()));
+    const update = () => setNow(Date.now());
     update();
     const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, [platformAge]);
+    window.addEventListener("focus", update);
+    window.addEventListener("pageshow", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+      window.removeEventListener("pageshow", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
 
   return (
     <section aria-label="Tempo desde a abertura da plataforma" className="border-b bg-muted/40 text-foreground">
