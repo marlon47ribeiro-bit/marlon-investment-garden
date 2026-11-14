@@ -148,6 +148,13 @@
       "when": 1794648392373,
       "tag": "0020_freeze_investment_contract_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794649121352,
+      "tag": "0021_private_withdrawal_receipts",
+      "breakpoints": true
     }
   ]
 }

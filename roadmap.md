@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Comprovantes privados de saques pagos: botão no administrador, capa Marvex Invest preservando documento bancário, acesso do dono por link temporário; geração de PDF e bloqueios testados.
+- [ ] Conferir envio e abertura de um comprovante bancário real pelo cliente: aguarda arquivo real do administrador; nenhum documento fictício foi anexado a pagamentos reais.
+
 - [x] Preservar valores, prazos e condições: contratos registrados e imutáveis; 22 planos diários antigos mantêm 30 dias, novos mantêm 20 dias; 118 rendimentos somando R$ 360,46 intactos; bloqueios reais de alteração por ADM e carteira verificados, 86 testes aprovados.
 
 - [x] Restaurar os seis planos de valor à escolha com 20 dias, preservando preços fixos e ciclos; Pix de R$ 21,37 e leitura na carteira conferidos, 83 testes aprovados.

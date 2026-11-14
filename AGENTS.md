@@ -25,3 +25,4 @@
 - Keep flexible-amount catalog variants on separate plan identifiers from fixed-price plans, with matching database purchase and earnings limits, to preserve existing investment history and authorization.
 - Snapshot contract duration, displayed annual-rate basis and plan name at database insertion; reject later principal/term changes and use snapshots for earnings eligibility, wallet history and lifecycle grouping so catalog edits are not retroactive.
 - Calculate the shared launch-age counter after hydration from a fixed timezone-qualified launch timestamp; describe elapsed age rather than claiming monitored uptime.
+- Store withdrawal receipts in private storage with admin-only paid-withdrawal uploads and owner-scoped reads; prepend a branded PDF cover without altering the bank document and serve short-lived signed links.

@@ -246,6 +246,35 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_receipts: {
+        Row: {
+          created_at: string
+          file_path: string
+          uploaded_by: string
+          withdrawal_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          uploaded_by: string
+          withdrawal_id: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          uploaded_by?: string
+          withdrawal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_receipts_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: true
+            referencedRelation: "withdrawals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       withdrawals: {
         Row: {
           amount: number
@@ -334,6 +363,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      attach_withdrawal_receipt: {
+        Args: { _file_path: string; _withdrawal_id: string }
+        Returns: undefined
       }
       award_referral_spin: { Args: { _referred: string }; Returns: undefined }
       credit_daily_earning: {

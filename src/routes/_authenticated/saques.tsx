@@ -12,6 +12,7 @@ import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
 import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
 import { Button } from "@/components/ui/button";
+import { WithdrawalReceipt } from "@/components/WithdrawalReceipt";
 
 export const Route = createFileRoute("/_authenticated/saques")({
   head: () => ({
@@ -157,6 +158,7 @@ function Saques() {
                   <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm"><span className="break-all text-muted-foreground">Pix: {s.pix_key}</span><span>Líquido: <strong>{formatBRL(Number(s.net_amount))}</strong></span></div>
                   {s.status === "recusado" && s.rejection_reason && <p className="mt-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Motivo da recusa: {s.rejection_reason}</p>}
                   {s.status === "recusado" && <p className="mt-2 text-xs text-muted-foreground">O valor solicitado voltou para seu saldo disponível.</p>}
+                  <WithdrawalReceipt withdrawal={s} />
                 </li>
               ))}
             </ul>

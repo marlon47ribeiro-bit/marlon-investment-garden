@@ -27,6 +27,7 @@ import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
 import { Button } from "@/components/ui/button";
 import { planoExpirado, terminoPlano } from "@/lib/admin-investments";
+import { WithdrawalReceipt } from "@/components/WithdrawalReceipt";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -325,6 +326,7 @@ function Admin() {
                     {s.status === "recusado" && s.rejection_reason && (
                       <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Motivo: {s.rejection_reason}</p>
                     )}
+                    <WithdrawalReceipt withdrawal={s} admin />
                     {s.status === "pendente" && (
                       <div className="mt-4 flex flex-wrap gap-2 sm:justify-end">
                         <button onClick={() => mutSaque.mutate({ id: s.id, status: "pago" })} disabled={ocupado} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60">
