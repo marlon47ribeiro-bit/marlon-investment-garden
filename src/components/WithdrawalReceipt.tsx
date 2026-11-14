@@ -1,21 +1,42 @@
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Upload, FileDown } from "lucide-react";
+import { Upload, FileDown, MessageCircle, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getReceipt, attachReceipt } from "@/lib/receipts.functions";
 import { brandedReceipt } from "@/lib/receipt-pdf";
+import { LINK_GRUPO_WHATSAPP, LINK_GRUPO_TELEGRAM } from "@/components/AnuncioWhatsapp";
 
 export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: { id: string; status: string; net_amount: number; processed_at: string | null }; admin?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const get = useServerFn(getReceipt);
   const attach = useServerFn(attachReceipt);
   const qc = useQueryClient();
   const { data: receipt, isLoading, error } = useQuery({ queryKey: ["withdrawal-receipt", withdrawal.id], queryFn: () => get({ data: { withdrawalId: withdrawal.id } }), enabled: withdrawal.status === "pago", staleTime: 0, refetchInterval: 120_000 });
   if (withdrawal.status !== "pago") return null;
+  async function saveReceipt() {
+    setSaving(true);
+    try {
+      const current = await get({ data: { withdrawalId: withdrawal.id } });
+      if (!current) throw new Error("Comprovante ainda não disponível.");
+      const response = await fetch(current.url);
+      if (!response.ok) throw new Error("Não foi possível salvar o comprovante. Tente novamente.");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `comprovante-marvex-${withdrawal.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar o comprovante."); }
+    finally { setSaving(false); }
+  }
   async function upload(file: File) {
     setBusy(true);
     try {
@@ -31,6 +52,17 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   }
   return <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2">
     {receipt && <Button asChild variant="outline" size="sm"><a href={receipt.url} target="_blank" rel="noopener noreferrer"><FileDown className="size-4" />Abrir comprovante</a></Button>}
+    {receipt && !admin && <>
+      <Button variant="outline" size="sm" disabled={saving} onClick={() => void saveReceipt()}><FileDown className="size-4" />{saving ? "Salvando..." : "Salvar comprovante"}</Button>
+      <div className="w-full min-w-0 space-y-2">
+        <p className="text-sm font-medium">Compartilhe nos nossos grupos oficiais</p>
+        <p className="text-xs text-muted-foreground">Antes de compartilhar, confira se deseja divulgar os dados pessoais presentes no comprovante.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm"><a href={LINK_GRUPO_WHATSAPP} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" />WhatsApp</a></Button>
+          <Button asChild variant="outline" size="sm"><a href={LINK_GRUPO_TELEGRAM} target="_blank" rel="noopener noreferrer"><Send className="size-4" />Telegram</a></Button>
+        </div>
+      </div>
+    </>}
     {admin && !receipt && <><input ref={input} aria-label="Arquivo do comprovante" type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file); }} /><Button variant="outline" size="sm" disabled={busy || isLoading || Boolean(error)} onClick={() => input.current?.click()}><Upload className="size-4" />{busy ? "Enviando..." : "Anexar comprovante"}</Button></>}
     {error && <p role="alert" className="text-xs text-destructive">Não foi possível carregar o comprovante.</p>}
     {!admin && !receipt && !isLoading && !error && <p className="text-xs text-muted-foreground">Comprovante ainda não anexado.</p>}
