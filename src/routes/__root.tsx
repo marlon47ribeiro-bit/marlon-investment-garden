@@ -18,6 +18,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { createIdentityCacheGuard } from "@/lib/auth-cache";
 import { SaquesBanner } from "@/components/SaquesBanner";
+import { PlatformAge } from "@/components/PlatformAge";
 
 function NotFoundComponent() {
   return (
@@ -140,6 +141,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SiteHeader />
+      <PlatformAge />
       <AnuncioWhatsapp />
       <SaquesBanner />
       <main>
