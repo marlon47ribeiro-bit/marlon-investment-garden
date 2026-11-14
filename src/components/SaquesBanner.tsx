@@ -36,12 +36,12 @@ export function SaquesBanner() {
     refetchInterval: 30_000,
   });
   if (!userId) return null;
-  return <section aria-label="Saques pagos" className="border-b border-success/25 bg-success/10">
-    <div className="mx-auto max-w-6xl px-5 py-4">
-      <div className="flex items-center gap-2 text-success"><BadgeCheck className="size-5" /><h2 className="text-sm font-semibold">Saques pagos</h2></div>
+  return <section aria-label="Saques pagos" className="min-w-0 border-b border-success/25 bg-success/10">
+    <div className="mx-auto min-w-0 max-w-6xl px-4 py-3 sm:px-5 sm:py-4">
+      <div className="flex min-w-0 items-center gap-2 text-success"><BadgeCheck className="size-5 shrink-0" /><h2 className="min-w-0 text-sm font-semibold">Saques pagos</h2></div>
       {isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando...</p> : error ? <p className="mt-2 text-sm text-muted-foreground">Saques indisponíveis no momento.</p> : saques.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum saque pago ainda.</p> :
-        <ul className="mt-3 flex gap-3 overflow-x-auto pb-2" aria-label="Últimos saques pagos">
-          {saques.map((s, index) => <li key={`${s.client_code}-${index}`} className="flex shrink-0 items-center gap-4 rounded-lg border border-success/25 bg-background px-4 py-3 text-sm"><span className="text-muted-foreground">ID <strong className="text-foreground">{s.client_code}</strong></span><strong className="text-success">{formatBRL(Number(s.amount))}</strong></li>)}
+        <ul className="mt-2 flex min-w-0 max-w-full snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:mt-3" tabIndex={0} aria-label="Últimos saques pagos">
+          {saques.map((s, index) => <li key={`${s.client_code}-${index}`} className="grid w-full min-w-0 shrink-0 snap-start grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-success/25 bg-background px-3 py-2 text-sm sm:flex sm:w-auto sm:gap-4 sm:px-4 sm:py-3"><span className="min-w-0 text-muted-foreground">ID <strong className="break-all text-foreground">{s.client_code}</strong></span><strong className="shrink-0 whitespace-nowrap text-success tabular-nums">{formatBRL(Number(s.amount))}</strong></li>)}
         </ul>}
     </div>
   </section>;
