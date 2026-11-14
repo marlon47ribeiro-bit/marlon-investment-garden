@@ -55,7 +55,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     {receipt && !admin && <>
       <Button variant="outline" size="sm" disabled={saving} onClick={() => void saveReceipt()}><FileDown className="size-4" />{saving ? "Salvando..." : "Salvar comprovante"}</Button>
       <div className="w-full min-w-0 space-y-2">
-        <p className="text-sm font-medium">Compartilhe nos nossos grupos oficiais</p>
+        <p className="text-sm font-medium">Compartilhe seu comprovante de saque nos grupos da plataforma Marvex Invest.</p>
         <p className="text-xs text-muted-foreground">Antes de compartilhar, confira se deseja divulgar os dados pessoais presentes no comprovante.</p>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><a href={LINK_GRUPO_WHATSAPP} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" />WhatsApp</a></Button>
