@@ -1,9 +1,9 @@
 # Tarefas
 
-- [ ] Restringir consultas de planos pagos e impedir rendimentos próprios, com testes de permissões.
-- [ ] Ampliar administrador com indicados, ativações e giros por cliente, mantendo lançamentos legítimos.
-- [ ] Investigar R$ 180 indevidos na carteira e saques; corrigir a causa comprovada sem apagar valores legítimos.
-- [ ] Integrar verificação antirobô no cadastro e entrada; depende das chaves e configuração do serviço.
+- [x] Restringir consultas de planos pagos e impedir rendimentos próprios: verificações reais com administrador e cliente, 50 testes aprovados.
+- [x] Ampliar administrador com indicados, ativações e giros por cliente; formulário de rendimentos preservado e celular verificado.
+- [ ] Investigar R$ 180 indevidos: mistura de dados na troca de sessão e saldo com histórico parcial corrigidos; saldo real conferido (cliente R$ 3,93, ADM R$ 12,66). Episódio exato aguarda conta afetada/reprodução, sem apagar valores legítimos.
+- [ ] Integrar verificação antirobô no cadastro e entrada: não ativada; depende das chaves do serviço e de configuração de CAPTCHA validada no serviço de autenticação.
 
 - [x] Remover promoção automática a administrador por e-mail: gatilho removido e função desativada no banco, administrador autorizado preservado, três testes aprovados.
 

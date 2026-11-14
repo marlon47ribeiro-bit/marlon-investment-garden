@@ -6,12 +6,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
-import { calcularSaldoDisponivel, calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
+import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
-import { listarMeusPremiosCodigo } from "@/lib/codigo.functions";
-import { listarMeusGiros } from "@/lib/roleta.functions";
-import { premiosRoleta } from "@/lib/roleta";
 import { listMyInvestments } from "@/lib/investments.functions";
 import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
 import { Button } from "@/components/ui/button";
@@ -44,12 +41,8 @@ function Saques() {
   const investimentosFn = useServerFn(listMyInvestments);
   const { data: rendimentos = [], isLoading: carregandoRendimentos } = useQuery({ queryKey: ["meus-rendimentos"], queryFn: () => rendimentosFn() });
   const { data: investimentos = [], isLoading: carregandoInvestimentos } = useQuery({ queryKey: ["minhas"], queryFn: () => investimentosFn() });
-  const { data: checkins = [], isLoading: carregandoCheckins } = useQuery({ queryKey: ["checkins"], queryFn: () => listarCheckins() });
+  const { isLoading: carregandoCheckins } = useQuery({ queryKey: ["checkins"], queryFn: () => listarCheckins() });
   const { data: saques = [], isLoading: carregandoSaques } = useQuery({ queryKey: ["meus-saques"], queryFn: () => listarSaques() });
-  const premiosFn = useServerFn(listarMeusPremiosCodigo);
-  const { data: premios = [] } = useQuery({ queryKey: ["premios-codigo"], queryFn: () => premiosFn() });
-  const girosFn = useServerFn(listarMeusGiros);
-  const { data: giros = [], isLoading: carregandoGiros } = useQuery({ queryKey: ["meus-giros"], queryFn: () => girosFn() });
   const marcarVistas = useServerFn(marcarNotificacoesSaqueVistas);
   const [novidades, setNovidades] = useState<typeof saques>([]);
   useEffect(() => {
@@ -67,7 +60,6 @@ function Saques() {
     return () => clearInterval(timer);
   }, []);
 
-  const liberados = rendimentos.filter((r) => rendimentoDisponivel(r, investimentos, agora));
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
   const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos) });
@@ -144,7 +136,7 @@ function Saques() {
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
             {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
-            <Button disabled={!!erro || mut.isPending || carregandoSaldo || !!erroSaldo || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos || carregandoGiros} className="mt-5 w-full rounded-full">
+            <Button disabled={!!erro || mut.isPending || carregandoSaldo || !!erroSaldo || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
             </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marvex Invest.</p>
