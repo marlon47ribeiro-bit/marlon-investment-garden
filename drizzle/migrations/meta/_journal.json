@@ -71,6 +71,13 @@
       "when": 1794576526528,
       "tag": "0009_referral_roulette",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794615497533,
+      "tag": "0010_disable_email_admin_self_promotion",
+      "breakpoints": true
     }
   ]
 }

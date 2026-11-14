@@ -14,3 +14,4 @@
 - Compute spendable earnings only after investment cycle release, separately from principal redemptions, so the same funds cannot be deducted twice.
 - Plan purchases use an in-page dialog on the public plans route with inline sign-in and existing authenticated investment functions, so checkout stays on the catalog without bypassing authorization.
 - Referral spins are awarded by database triggers once per referred user, consumed idempotently under an owner lock, and included in withdrawal accounting only after their server-generated prize is persisted, preventing client-created credit and double spending.
+- Provision administrator roles explicitly through trusted operations in public.user_roles, never from signup email or editable identity fields; this prevents mailbox claims and auto-confirm settings from granting privileges.
