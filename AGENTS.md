@@ -17,3 +17,4 @@
 - Provision administrator roles explicitly through trusted operations in public.user_roles, never from signup email or editable identity fields; this prevents mailbox claims and auto-confirm settings from granting privileges.
 - Direct paid-plan checks run as invoker under investment RLS; earnings credits reject the caller's own investments, while trusted referral aggregates retain their definer context.
 - Clear query data on session identity transitions and calculate withdrawal balances atomically through the owner-bound database function used by withdrawals; this avoids cross-account data and incomplete-history balances.
+- The customer withdrawal banner uses a session-required narrow RPC returning only profile codes and paid net amounts; base withdrawal/profile permissions remain private.

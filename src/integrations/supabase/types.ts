@@ -394,6 +394,13 @@ export type Database = {
       }
       my_withdrawal_balance: { Args: never; Returns: number }
       new_profile_code: { Args: never; Returns: string }
+      paid_withdrawal_banner: {
+        Args: never
+        Returns: {
+          amount: number
+          client_code: string
+        }[]
+      }
       redeem_daily_code: {
         Args: { _code: string }
         Returns: {

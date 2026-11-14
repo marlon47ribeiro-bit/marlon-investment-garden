@@ -92,6 +92,13 @@
       "when": 1794616060644,
       "tag": "0012_atomic_withdrawal_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794646180886,
+      "tag": "0013_paid_withdrawal_banner",
+      "breakpoints": true
     }
   ]
 }

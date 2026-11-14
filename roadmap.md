@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Exibir banner de saques pagos aos clientes, somente ID e valor líquido; privacidade e saques reais verificados no celular e computador, dois testes aprovados.
+
 - [x] Restringir consultas de planos pagos e impedir rendimentos próprios: verificações reais com administrador e cliente, 50 testes aprovados.
 - [x] Ampliar administrador com indicados, ativações e giros por cliente; formulário de rendimentos preservado e celular verificado.
 - [ ] Investigar R$ 180 indevidos: mistura de dados na troca de sessão e saldo com histórico parcial corrigidos; saldo real conferido (cliente R$ 3,93, ADM R$ 12,66). Episódio exato aguarda conta afetada/reprodução, sem apagar valores legítimos.

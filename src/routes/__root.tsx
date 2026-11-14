@@ -17,6 +17,7 @@ import { AnuncioWhatsapp } from "@/components/AnuncioWhatsapp";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { createIdentityCacheGuard } from "@/lib/auth-cache";
+import { SaquesBanner } from "@/components/SaquesBanner";
 
 function NotFoundComponent() {
   return (
@@ -140,6 +141,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SiteHeader />
       <AnuncioWhatsapp />
+      <SaquesBanner />
       <main>
         <Outlet />
       </main>
