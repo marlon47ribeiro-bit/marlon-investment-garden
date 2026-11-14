@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
 import { calcularSaldoDisponivel, calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
-import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque } from "@/lib/saques.functions";
+import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listarMeusPremiosCodigo } from "@/lib/codigo.functions";
 import { listarMeusGiros } from "@/lib/roleta.functions";
@@ -38,6 +38,8 @@ function Saques() {
   const listarCheckins = useServerFn(listarMeusCheckins);
   const listarSaques = useServerFn(listarMeusSaques);
   const solicitar = useServerFn(solicitarSaque);
+  const saldoFn = useServerFn(meuSaldoSaque);
+  const { data: saldo = 0, isLoading: carregandoSaldo, error: erroSaldo } = useQuery({ queryKey: ["saldo-saque"], queryFn: () => saldoFn(), refetchInterval: 30_000 });
   const rendimentosFn = useServerFn(listarMeusRendimentos);
   const investimentosFn = useServerFn(listMyInvestments);
   const { data: rendimentos = [], isLoading: carregandoRendimentos } = useQuery({ queryKey: ["meus-rendimentos"], queryFn: () => rendimentosFn() });
@@ -66,7 +68,6 @@ function Saques() {
   }, []);
 
   const liberados = rendimentos.filter((r) => rendimentoDisponivel(r, investimentos, agora));
-  const saldo = calcularSaldoDisponivel(checkins, saques, [...liberados, ...premios, ...premiosRoleta(giros)]);
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
   const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos) });
@@ -79,6 +80,7 @@ function Saques() {
       toast.success(`Saque solicitado. Você receberá ${formatBRL(Number(saque.net_amount))} após a confirmação.`);
       setChavePix("");
       qc.invalidateQueries({ queryKey: ["meus-saques"] });
+      qc.invalidateQueries({ queryKey: ["saldo-saque"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -113,7 +115,7 @@ function Saques() {
           <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Carteira de saques</h1>
           <p className="mt-3 max-w-2xl text-sm opacity-75 sm:text-base">Bônus e rendimentos liberados para transferência via Pix. Para sacar, é necessário um plano pago e confirmado.</p>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
-            <Stat label="Saldo disponível" value={formatBRL(saldo)} destaque />
+            <Stat label="Saldo disponível" value={carregandoSaldo ? "Aguarde..." : erroSaldo ? "Indisponível" : formatBRL(saldo)} destaque />
             <Stat label="Saques em andamento" value={formatBRL(pendente)} />
             <Stat label="Já recebido via Pix" value={formatBRL(recebido)} />
           </div>
@@ -142,7 +144,7 @@ function Saques() {
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
             {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
-            <Button disabled={!!erro || mut.isPending || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos || carregandoGiros} className="mt-5 w-full rounded-full">
+            <Button disabled={!!erro || mut.isPending || carregandoSaldo || !!erroSaldo || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos || carregandoGiros} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
             </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marvex Invest.</p>

@@ -27,6 +27,16 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     return data;
   });
 
+export const listarIndicacoesAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || !admin) throw new Error("Acesso negado.");
+    const { data, error } = await context.supabase.from("referral_spins").select("*").order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
 export const minhasIndicacoes = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

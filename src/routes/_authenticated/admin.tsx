@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { isAdmin, listAllInvestments, setInvestmentStatus } from "@/lib/investments.functions";
 import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
-import { listarUsuarios } from "@/lib/perfis.functions";
+import { listarUsuarios, listarIndicacoesAdmin } from "@/lib/perfis.functions";
 import { linkIndicacao } from "@/components/IndicacaoCard";
 import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
@@ -345,7 +345,10 @@ function Admin() {
 
 function UsuariosAdmin() {
   const listar = useServerFn(listarUsuarios);
-  const { data: usuarios = [] } = useQuery({ queryKey: ["usuarios-admin"], queryFn: () => listar() });
+  const listarGiros = useServerFn(listarIndicacoesAdmin);
+  const [buscaCliente, setBuscaCliente] = useState("");
+  const { data: usuarios = [], isLoading, error } = useQuery({ queryKey: ["usuarios-admin"], queryFn: () => listar() });
+  const { data: giros = [], error: erroGiros } = useQuery({ queryKey: ["giros-admin"], queryFn: () => listarGiros(), refetchInterval: 30_000 });
   const porId = new Map(usuarios.map((u) => [u.user_id, u]));
   return (
     <div className="mt-10 rounded-2xl border bg-card">
@@ -353,10 +356,15 @@ function UsuariosAdmin() {
         <UsersRound className="size-5 text-primary" />
         <h2 className="text-2xl font-semibold">Usuários ({usuarios.length})</h2>
       </div>
+      <div className="px-5 py-4"><input aria-label="Buscar usuário" placeholder="Buscar e-mail ou ID" value={buscaCliente} onChange={(e) => setBuscaCliente(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" /></div>
+      {(error || erroGiros) && <p role="alert" className="px-5 pb-4 text-sm text-destructive">Não foi possível carregar todos os clientes e giros.</p>}
+      {isLoading && <p className="px-5 pb-4 text-sm text-muted-foreground">Carregando clientes...</p>}
       <ul className="divide-y">
-        {usuarios.map((u) => {
+        {usuarios.filter((u) => `${u.email ?? ""} ${u.code}`.toLowerCase().includes(buscaCliente.toLowerCase())).map((u) => {
           const link = linkIndicacao(u.code);
-          const indicados = usuarios.filter((x) => x.referred_by === u.user_id).length;
+          const convidados = usuarios.filter((x) => x.referred_by === u.user_id);
+          const indicados = convidados.length;
+          const girosCliente = giros.filter((g) => g.user_id === u.user_id);
           const indicador = u.referred_by ? porId.get(u.referred_by) : undefined;
           return (
             <li key={u.user_id} className="space-y-2 px-5 py-4">
@@ -368,8 +376,11 @@ function UsuariosAdmin() {
                     {indicador ? ` · indicado por ${indicador.code}` : ""} · desde {new Date(u.created_at).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
-                <button onClick={() => navigator.clipboard.writeText(link).then(() => toast.success("Link copiado"))} className="rounded-full border px-3 py-1.5 text-xs hover:bg-muted">Copiar link de indicação</button>
+                <Button variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(link).then(() => toast.success("Link copiado"))}>Copiar link de indicação</Button>
               </div>
+              <p className="text-sm text-primary">{girosCliente.length} giros concedidos · {girosCliente.filter((g) => !g.spun_at).length} disponíveis · {girosCliente.filter((g) => g.spun_at).length} usados · prêmios {formatBRL(girosCliente.reduce((s, g) => s + Number(g.amount ?? 0), 0))}</p>
+              <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Indicados ({indicados})</summary><ul className="mt-2 divide-y">{convidados.map((c) => <li key={c.user_id} className="flex flex-wrap justify-between gap-2 py-2"><span className="break-all">{c.email ?? c.code} · ID {c.code}</span><span className="text-muted-foreground">{girosCliente.some((g) => g.referred_user_id === c.user_id) ? "Ativou plano pago · giro concedido" : "Sem giro concedido"}</span></li>)}{indicados === 0 && <li className="py-2 text-muted-foreground">Nenhum indicado.</li>}</ul></details>
+              <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Histórico de giros</summary><ul className="mt-2 divide-y">{girosCliente.map((g) => <li key={g.id} className="flex flex-wrap justify-between gap-2 py-2"><span className="break-all">Indicado: {porId.get(g.referred_user_id)?.email ?? g.referred_user_id}</span><span>{g.spun_at ? `${formatBRL(Number(g.amount))} · ${new Date(g.spun_at).toLocaleDateString("pt-BR")}` : "Disponível"}</span></li>)}</ul></details>
               <code className="block break-all rounded-lg bg-muted px-3 py-2 text-xs">{link}</code>
             </li>
           );

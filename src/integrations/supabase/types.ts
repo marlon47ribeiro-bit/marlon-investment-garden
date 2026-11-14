@@ -392,6 +392,7 @@ export type Database = {
           cadastrados: number
         }[]
       }
+      my_withdrawal_balance: { Args: never; Returns: number }
       new_profile_code: { Args: never; Returns: string }
       redeem_daily_code: {
         Args: { _code: string }

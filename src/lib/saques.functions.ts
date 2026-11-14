@@ -1,6 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+export const meuSaldoSaque = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("my_withdrawal_balance");
+    if (error) throw new Error(error.message);
+    return Number(data);
+  });
+
 async function exigirAdmin(context: { supabase: { rpc: Function }; userId: string }) {
   const { data: ok } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!ok) throw new Error("Acesso negado");

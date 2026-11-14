@@ -78,6 +78,20 @@
       "when": 1794615497533,
       "tag": "0010_disable_email_admin_self_promotion",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794616004577,
+      "tag": "0011_restrict_financial_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794616060644,
+      "tag": "0012_atomic_withdrawal_balance",
+      "breakpoints": true
     }
   ]
 }

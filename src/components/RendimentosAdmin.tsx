@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { listAllInvestments } from "@/lib/investments.functions";
 import { lancarRendimento, listarRendimentosAdmin } from "@/lib/rendimentos.functions";
 import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { validarRendimento } from "@/lib/rendimentos";
+import { supabase } from "@/integrations/supabase/client";
 
 export function RendimentosAdmin() {
   const qc = useQueryClient();
@@ -17,9 +18,13 @@ export function RendimentosAdmin() {
   const { data: investimentos = [], error: erroInvestimentos } = useQuery({ queryKey: ["todas"], queryFn: () => listar() });
   const { data: rendimentos = [], error: erroRendimentos } = useQuery({ queryKey: ["rendimentos-admin"], queryFn: () => listarGanhos() });
   const [id, setId] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+  }, []);
   const [valor, setValor] = useState("");
   const [data, setData] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
-  const ativos = investimentos.filter((i) => i.status === "ativo" && i.confirmed_at);
+  const ativos = investimentos.filter((i) => userId && i.user_id !== userId && i.status === "ativo" && i.confirmed_at);
   const numero = Number(valor.replace(",", "."));
   const mut = useMutation({
     mutationFn: () => lancar({ data: { investmentId: id, amount: numero, date: data } }),

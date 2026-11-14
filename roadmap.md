@@ -1,5 +1,10 @@
 # Tarefas
 
+- [ ] Restringir consultas de planos pagos e impedir rendimentos próprios, com testes de permissões.
+- [ ] Ampliar administrador com indicados, ativações e giros por cliente, mantendo lançamentos legítimos.
+- [ ] Investigar R$ 180 indevidos na carteira e saques; corrigir a causa comprovada sem apagar valores legítimos.
+- [ ] Integrar verificação antirobô no cadastro e entrada; depende das chaves e configuração do serviço.
+
 - [x] Remover promoção automática a administrador por e-mail: gatilho removido e função desativada no banco, administrador autorizado preservado, três testes aprovados.
 
 - [x] Implementar a roleta de indicações: um giro por indicado com plano pago, prêmio de R$ 0,50 a R$ 6,00 e saldo seguro; página e saldo verificados no celular e computador, 42 testes aprovados.
