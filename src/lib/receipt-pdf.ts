@@ -16,7 +16,7 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const cover = pdf.addPage([595, 842]);
-  cover.drawText("Marvex Invest", { x: 40, y: 775, size: 36, font: bold, color: RECEIPT_BRAND_BLUE });
+  cover.drawText("Marvex Invest", { x: (cover.getWidth() - bold.widthOfTextAtSize("Marvex Invest", 36)) / 2, y: 775, size: 36, font: bold, color: RECEIPT_BRAND_BLUE });
   cover.drawText("Comprovante de pagamento de saque", { x: 40, y: 730, size: 18, font });
   cover.drawText(`Saque: ${withdrawal.id}`, { x: 40, y: 685, size: 11, font });
   cover.drawText(`Valor enviado: ${formatBRL(withdrawal.net_amount)}`, { x: 40, y: 655, size: 16, font: bold });
@@ -28,7 +28,7 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
   await pdf.attach(bytes, `comprovante-bancario-original.${extension}`, { mimeType: file.type, description: "Documento bancário original, sem alterações" });
   function addHeader(page: ReturnType<typeof pdf.addPage>) {
     const { width, height } = page.getSize();
-    page.drawText("Marvex Invest", { x: 20, y: height - 32, size: 28, font: bold, color: RECEIPT_BRAND_BLUE });
+    page.drawText("Marvex Invest", { x: (width - bold.widthOfTextAtSize("Marvex Invest", 28)) / 2, y: height - 32, size: 28, font: bold, color: RECEIPT_BRAND_BLUE });
     page.drawText("Comprovante de saque", { x: 20, y: height - 50, size: 10, font });
     page.drawLine({ start: { x: 20, y: height - 60 }, end: { x: width - 20, y: height - 60 }, thickness: 1, color: RECEIPT_BRAND_BLUE });
   }
