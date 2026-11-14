@@ -26,6 +26,7 @@ import { linkIndicacao } from "@/components/IndicacaoCard";
 import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
 import { Button } from "@/components/ui/button";
+import { planoExpirado, terminoPlano } from "@/lib/admin-investments";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-type Aba = "pagamentos" | "saques" | "rendimentos";
+type Aba = "pagamentos" | "saques" | "rendimentos" | "expirados";
 type FiltroStatus = "pendente" | "ativo" | "recusado" | "todos";
 type FiltroSaque = "pendente" | "pago" | "recusado" | "todos";
 
@@ -99,7 +100,9 @@ function Admin() {
   });
 
   const pendentes = lista.filter((i) => i.status === "pendente");
-  const ativos = lista.filter((i) => i.status === "ativo");
+  const agora = new Date();
+  const expirados = lista.filter((i) => planoExpirado(i, agora));
+  const ativos = lista.filter((i) => i.status === "ativo" && !planoExpirado(i, agora));
   const saquesPendentes = saques.filter((s) => s.status === "pendente");
   const valorPendente = pendentes.reduce((s, i) => s + Number(i.amount), 0);
   const totalAtivo = ativos.reduce((s, i) => s + Number(i.amount), 0);
@@ -109,12 +112,13 @@ function Admin() {
   const aplicacoesFiltradas = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
     return lista.filter((i) => {
-      if (filtro !== "todos" && i.status !== filtro) return false;
+      if (aba === "expirados" ? !planoExpirado(i, agora) : planoExpirado(i, agora)) return false;
+      if (aba !== "expirados" && filtro !== "todos" && i.status !== filtro) return false;
       if (!termo) return true;
       const plano = getPlano(i.plan_id)?.nome ?? i.plan_id;
       return `${i.user_email ?? ""} ${i.user_id} ${plano}`.toLocaleLowerCase("pt-BR").includes(termo);
     });
-  }, [busca, filtro, lista]);
+  }, [busca, filtro, lista, aba]);
 
   const saquesFiltrados = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
@@ -197,11 +201,17 @@ function Admin() {
 
         <CodigoDiaAdmin />
 
+        <div className="mb-8">
+          <h2 className="mb-3 text-2xl font-semibold">Planos dos clientes</h2>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{PLANOS.map(p => <Button key={p.id} asChild variant="outline" className="h-auto min-h-12 justify-start whitespace-normal py-3 text-left"><Link to="/admin-planos/$planId" params={{ planId: p.id }}><WalletCards className="shrink-0" />{p.nome}</Link></Button>)}</div>
+        </div>
+
         <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 max-w-full flex-wrap gap-1" role="tablist" aria-label="Seções do painel">
             <TabButton active={aba === "rendimentos"} onClick={() => { setAba("rendimentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Rendimentos" count={ativos.length} />
             <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
             <TabButton active={aba === "saques"} onClick={() => { setAba("saques"); setBusca(""); }} icon={<ArrowDownToLine className="size-4" />} label="Saques" count={saquesPendentes.length} />
+            <TabButton active={aba === "expirados"} onClick={() => { setAba("expirados"); setBusca(""); }} icon={<Clock3 className="size-4" />} label="Expirados" count={expirados.length} />
           </div>
           {aba !== "rendimentos" && <label className="relative mb-3 block shrink-0 sm:w-72">
             <span className="sr-only">Buscar por cliente ou plano</span>
@@ -217,20 +227,20 @@ function Admin() {
 
         {carregando ? (
           <p className="py-16 text-center text-muted-foreground">Carregando os dados do painel...</p>
-        ) : aba === "rendimentos" ? <RendimentosAdmin /> : aba === "pagamentos" ? (
+        ) : aba === "rendimentos" ? <RendimentosAdmin /> : aba === "pagamentos" || aba === "expirados" ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
             <div className="overflow-hidden rounded-2xl border bg-card">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
                 <div>
-                  <h2 className="text-2xl font-semibold">Aplicações</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">Confirme somente depois de conferir o Pix recebido.</p>
+                  <h2 className="text-2xl font-semibold">{aba === "expirados" ? "Planos expirados" : "Aplicações"}</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">{aba === "expirados" ? "Planos com o prazo concluído." : "Confirme somente depois de conferir o Pix recebido."}</p>
                 </div>
-                <select value={filtro} onChange={(e) => setFiltro(e.target.value as FiltroStatus)} className="rounded-full border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filtrar por situação">
+                {aba !== "expirados" && <select value={filtro} onChange={(e) => setFiltro(e.target.value as FiltroStatus)} className="rounded-full border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filtrar por situação">
                   <option value="pendente">Aguardando</option>
                   <option value="ativo">Ativos</option>
                   <option value="recusado">Recusados</option>
                   <option value="todos">Todos</option>
-                </select>
+                </select>}
               </div>
               <ul className="divide-y">
                 {aplicacoesFiltradas.map((i) => {
@@ -243,10 +253,11 @@ function Admin() {
                           <p className="truncate font-medium">{i.user_email ?? "Cliente sem e-mail"}</p>
                           <p className="mt-1 text-sm text-muted-foreground">{plano?.nome ?? i.plan_id}</p>
                           <p className="mt-1 text-xs text-muted-foreground">{new Date(i.created_at).toLocaleString("pt-BR")}</p>
+                          {aba === "expirados" && <p className="mt-1 text-xs text-muted-foreground">Encerrado em {terminoPlano(i)?.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
                         </div>
                         <div className="text-right">
                           <p className="font-display text-2xl font-semibold text-primary">{formatBRL(Number(i.amount))}</p>
-                          <StatusBadge status={i.status} />
+                          <StatusBadge status={aba === "expirados" ? "Expirado" : i.status} />
                         </div>
                       </div>
                       {i.status === "pendente" && (
@@ -279,7 +290,7 @@ function Admin() {
                 )}
               </ul>
             </div>
-            <ResumoPlanos lista={lista} />
+            <ResumoPlanos lista={ativos} />
           </div>
         ) : (
           <div className="mt-6 overflow-hidden rounded-2xl border bg-card">

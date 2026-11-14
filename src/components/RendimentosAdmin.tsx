@@ -9,8 +9,9 @@ import { lancarRendimento, listarRendimentosAdmin } from "@/lib/rendimentos.func
 import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { validarRendimento } from "@/lib/rendimentos";
 import { supabase } from "@/integrations/supabase/client";
+import { planoExpirado } from "@/lib/admin-investments";
 
-export function RendimentosAdmin() {
+export function RendimentosAdmin({ planId }: { planId?: string }) {
   const qc = useQueryClient();
   const listar = useServerFn(listAllInvestments);
   const listarGanhos = useServerFn(listarRendimentosAdmin);
@@ -18,13 +19,15 @@ export function RendimentosAdmin() {
   const { data: investimentos = [], error: erroInvestimentos } = useQuery({ queryKey: ["todas"], queryFn: () => listar() });
   const { data: rendimentos = [], error: erroRendimentos } = useQuery({ queryKey: ["rendimentos-admin"], queryFn: () => listarGanhos() });
   const [id, setId] = useState("");
+  const [grupo, setGrupo] = useState("ativos");
   const [userId, setUserId] = useState<string | null>(null);
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
   }, []);
   const [valor, setValor] = useState("");
   const [data, setData] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
-  const ativos = investimentos.filter((i) => userId && i.user_id !== userId && i.status === "ativo" && i.confirmed_at);
+  const ativos = investimentos.filter((i) => userId && i.user_id !== userId && i.status === "ativo" && i.confirmed_at && (!planId || i.plan_id === planId) && planoExpirado(i, new Date()) === (grupo === "expirados"));
+  const historico = rendimentos.filter(r => !planId || investimentos.some(i => i.id === r.investment_id && i.plan_id === planId));
   const numero = Number(valor.replace(",", "."));
   const mut = useMutation({
     mutationFn: () => lancar({ data: { investmentId: id, amount: numero, date: data } }),
@@ -33,9 +36,10 @@ export function RendimentosAdmin() {
   });
   return <section className="mt-8 min-w-0">
     <h2 className="text-2xl font-semibold">Lançar rendimentos</h2>
+    <label className="mt-4 block max-w-sm text-sm">Situação dos planos<select aria-label="Situação dos planos" value={grupo} onChange={e => { setGrupo(e.target.value); setId(""); }} className="mt-1 w-full rounded-lg border bg-card p-3"><option value="ativos">Planos em andamento</option><option value="expirados">Planos expirados · lançamentos anteriores</option></select></label>
     {(erroInvestimentos || erroRendimentos) && <p role="alert" className="mt-3 text-sm text-destructive">Não foi possível carregar os rendimentos.</p>}
     <form onSubmit={(e) => { e.preventDefault(); if (id && !validarRendimento(numero)) mut.mutate(); }} className="mt-5 grid items-end gap-4 md:grid-cols-[minmax(0,2fr)_1fr_1fr_auto]">
-      <label className="min-w-0 text-sm">Cliente e plano<select aria-label="Cliente e plano" required value={id} onChange={(e) => setId(e.target.value)} className="mt-1 w-full rounded-lg border bg-card p-3"><option value="">Selecione o cliente e o plano</option>{PLANOS.map((p) => {
+      <label className="min-w-0 text-sm">Cliente e plano<select aria-label="Cliente e plano" required value={id} onChange={(e) => setId(e.target.value)} className="mt-1 w-full rounded-lg border bg-card p-3"><option value="">Selecione o cliente e o plano</option>{PLANOS.filter(p => !planId || p.id === planId).map((p) => {
         const clientes = ativos.filter((i) => i.plan_id === p.id);
         return <optgroup key={p.id} label={p.nome}>{clientes.length === 0 ? <option disabled value={`sem-cliente-${p.id}`}>Nenhuma aplicação ativa</option> : clientes.map((i) => <option key={i.id} value={i.id}>{i.user_email ?? i.user_id} · {p.nome} · {i.id.slice(0, 8)}</option>)}</optgroup>;
       })}</select></label>
@@ -43,6 +47,6 @@ export function RendimentosAdmin() {
       <label className="min-w-0 text-sm">Rendimento (R$)<input aria-label="Rendimento (R$)" required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 min-w-0 w-full rounded-lg border bg-card p-3" /></label>
       <Button type="submit" disabled={!id || !!validarRendimento(numero) || mut.isPending} className="h-11"><Plus />{mut.isPending ? "Salvando..." : "Lançar rendimento"}</Button>
     </form>
-    <div className="mt-6 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="py-3 pr-4">Cliente / plano</th><th className="py-3 pr-4">Dia</th><th className="py-3 text-right">Rendimento</th></tr></thead><tbody>{rendimentos.map((r) => { const i = investimentos.find((item) => item.id === r.investment_id); return <tr key={r.id} className="border-b"><td className="py-3 pr-4"><p className="break-all">{i?.user_email ?? r.user_id}</p><p className="text-xs text-muted-foreground">{getPlano(i?.plan_id ?? "")?.nome ?? i?.plan_id}</p></td><td className="whitespace-nowrap py-3 pr-4">{new Date(`${r.earning_date}T12:00:00`).toLocaleDateString("pt-BR")}</td><td className="py-3 text-right font-medium text-primary">{formatBRL(Number(r.amount))}</td></tr>; })}</tbody></table>{rendimentos.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum rendimento lançado.</p>}</div>
+    <div className="mt-6 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="py-3 pr-4">Cliente / plano</th><th className="py-3 pr-4">Dia</th><th className="py-3 text-right">Rendimento</th></tr></thead><tbody>{historico.map((r) => { const i = investimentos.find((item) => item.id === r.investment_id); return <tr key={r.id} className="border-b"><td className="py-3 pr-4"><p className="break-all">{i?.user_email ?? r.user_id}</p><p className="text-xs text-muted-foreground">{getPlano(i?.plan_id ?? "")?.nome ?? i?.plan_id}</p></td><td className="whitespace-nowrap py-3 pr-4">{new Date(`${r.earning_date}T12:00:00`).toLocaleDateString("pt-BR")}</td><td className="py-3 text-right font-medium text-primary">{formatBRL(Number(r.amount))}</td></tr>; })}</tbody></table>{historico.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum rendimento lançado.</p>}</div>
   </section>;
 }

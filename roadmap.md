@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Separar planos expirados no administrador e no seletor de rendimentos, preservando lançamentos e saldos; regras de prazo testadas.
+- [x] Criar uma página administrativa por plano, com seus clientes, expirados e lançamentos; navegação autenticada e celular verificados.
+
 - [x] Passar os saques automaticamente no banner e destacar cada um como pago; passagem, pausa, retomada, ID, valor, horário e navegação verificados no celular.
 
 - [x] Atualizar banner quando um saque se torna pago, via avisos privados; conexão real e quatro testes verificados, sem alterar pagamentos para teste.
