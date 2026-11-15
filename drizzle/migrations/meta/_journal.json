@@ -183,6 +183,13 @@
       "when": 1794705021530,
       "tag": "0025_special_withdrawals_require_november_14_purchase",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794706009549,
+      "tag": "0026_confirmed_investment_banner",
+      "breakpoints": true
     }
   ]
 }

@@ -469,6 +469,13 @@ export type Database = {
         Args: { _investment_id: string; _reason: string }
         Returns: undefined
       }
+      confirmed_investment_banner: {
+        Args: never
+        Returns: {
+          amount: number
+          client_code: string
+        }[]
+      }
       credit_daily_earning: {
         Args: { _amount: number; _date: string; _investment_id: string }
         Returns: {

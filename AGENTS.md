@@ -19,6 +19,7 @@
 - Clear query data on session identity transitions and calculate withdrawal balances atomically through the owner-bound database function used by withdrawals; this avoids cross-account data and incomplete-history balances.
 - The customer withdrawal banner uses a session-required narrow RPC returning only profile codes, paid net amounts and processing timestamps; format payment times in America/Sao_Paulo and keep base withdrawal/profile permissions private.
 - Paid withdrawal transitions send data-free private per-user realtime doorbells; clients re-fetch the narrow banner RPC and keep periodic refresh as a reconnect fallback.
+- Confirmed paid investment banners expose only profile codes and principal through a session-required RPC; private data-free doorbells refresh on confirmation/cancellation with periodic fallback, keeping investment and profile RLS private.
 - Administrator lifecycle grouping uses confirmed_at plus the catalog duration for presentation only; expired plans remain accessible for historical earnings without changing database status or withdrawal eligibility.
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
 - Enforce the withdrawal time window with a database BEFORE INSERT trigger using clock_timestamp for all withdrawal paths; UI guards are supplementary and times display in America/Sao_Paulo.

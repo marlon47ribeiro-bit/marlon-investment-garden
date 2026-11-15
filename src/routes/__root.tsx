@@ -18,6 +18,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { createIdentityCacheGuard } from "@/lib/auth-cache";
 import { SaquesBanner } from "@/components/SaquesBanner";
+import { InvestimentosBanner } from "@/components/InvestimentosBanner";
 import { PlatformAge } from "@/components/PlatformAge";
 
 function NotFoundComponent() {
@@ -144,6 +145,7 @@ function RootComponent() {
       <PlatformAge />
       <AnuncioWhatsapp />
       <SaquesBanner />
+      <InvestimentosBanner />
       <main>
         <Outlet />
       </main>
