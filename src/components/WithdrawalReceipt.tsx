@@ -17,6 +17,29 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   const qc = useQueryClient();
   const { data: receipt, isLoading, error } = useQuery({ queryKey: ["withdrawal-receipt", withdrawal.id], queryFn: () => get({ data: { withdrawalId: withdrawal.id } }), enabled: withdrawal.status === "pago", staleTime: 120_000, refetchInterval: 120_000 });
   if (withdrawal.status !== "pago") return null;
+  async function downloadReceipt() {
+    const current = await get({ data: { withdrawalId: withdrawal.id } });
+    if (!current) throw new Error("Comprovante ainda não disponível.");
+    const response = await fetch(current.url);
+    if (!response.ok) throw new Error("Não foi possível salvar o comprovante. Tente novamente.");
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `comprovante-marvex-${withdrawal.id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+  function sendToGroup(groupLink: string) {
+    window.open(groupLink, "_blank", "noopener,noreferrer");
+    setSaving(true);
+    downloadReceipt()
+      .then(() => toast.success("Comprovante salvo. No grupo, toque no clipe e anexe o PDF baixado."))
+      .catch(e => toast.error(e instanceof Error ? e.message : "Não foi possível salvar o comprovante."))
+      .finally(() => setSaving(false));
+  }
   async function saveReceipt() {
     setSaving(true);
     try {
@@ -65,11 +88,11 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     {receipt && !admin && <>
       <Button variant="outline" size="sm" disabled={saving} onClick={() => void saveReceipt()}><FileDown className="size-4" />{saving ? "Salvando..." : "Salvar comprovante"}</Button>
       <div className="w-full min-w-0 space-y-2">
-        <p className="text-sm font-medium">Toque em "Salvar comprovante" para guardar o PDF no seu aparelho e enviar no grupo oficial da plataforma Marvex Invest.</p>
+        <p className="text-sm font-medium">Toque em "Enviar no grupo" para salvar o comprovante e abrir direto o grupo oficial Marvex Invest. Lá, é só anexar o PDF salvo.</p>
         <p className="text-xs text-muted-foreground">Antes de compartilhar, confira se deseja divulgar os dados pessoais presentes no comprovante.</p>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm"><a href={LINK_GRUPO_WHATSAPP} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" />WhatsApp</a></Button>
-          <Button asChild variant="outline" size="sm"><a href={LINK_GRUPO_TELEGRAM} target="_blank" rel="noopener noreferrer"><Send className="size-4" />Telegram</a></Button>
+          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup(LINK_GRUPO_WHATSAPP)}><MessageCircle className="size-4" />Enviar no grupo do WhatsApp</Button>
+          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup(LINK_GRUPO_TELEGRAM)}><Send className="size-4" />Enviar no grupo do Telegram</Button>
         </div>
       </div>
     </>}
