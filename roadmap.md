@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Mostrar saldo oficial disponível para saque na aba de correções e no diálogo, com busca por e-mail, eventos privados e atualização periódica; 62 saldos e busca conferidos em sessão administrativa, celular sem cortes e 16 testes aprovados, sem alterar valores.
+
 - [x] Criar aba separada para corrigir rendimentos, com totais por cliente/plano e busca pelo e-mail; busca real, ausência de resultados e confirmação conferidas no celular e computador, sem modificar valores.
 
 - [x] Mostrar lançamentos originais e ajustes separados na carteira, com motivo e data em Brasília; exemplo fictício autenticado no celular e computador, sem cortes ou erros, 23 testes aprovados e nenhum valor real alterado.

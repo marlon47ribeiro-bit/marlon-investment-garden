@@ -9,7 +9,7 @@ import { corrigirRendimento } from "@/lib/rendimentos.functions";
 import { validarCorrecao } from "@/lib/earning-corrections";
 import { formatBRL } from "@/lib/planos";
 
-export function CorrectEarning({ earningId, amount, label }: { earningId: string; amount: number; label: string }) {
+export function CorrectEarning({ earningId, amount, label, accountBalance }: { earningId: string; amount: number; label: string; accountBalance?: number | undefined }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [reason, setReason] = useState("");
@@ -32,6 +32,7 @@ export function CorrectEarning({ earningId, amount, label }: { earningId: string
       <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
         <AlertDialogHeader><AlertDialogTitle>Corrigir rendimento?</AlertDialogTitle><AlertDialogDescription className="break-words">{label}. O lançamento original e o valor comprado do plano serão preservados.</AlertDialogDescription></AlertDialogHeader>
         <p className="text-sm">Valor atual: <strong>{formatBRL(amount)}</strong></p>
+        <p className="text-sm">Saldo disponível para saque da conta: <strong>{accountBalance === undefined ? "Indisponível no momento" : formatBRL(accountBalance)}</strong></p>
         <label className="text-sm">Novo rendimento (R$)<input aria-label="Novo rendimento (R$)" inputMode="decimal" value={value} onChange={e => setValue(e.target.value)} className="mt-1 w-full rounded-lg border bg-background p-3" /></label>
         <label className="text-sm">Motivo da correção<textarea aria-label="Motivo da correção" maxLength={300} value={reason} onChange={e => setReason(e.target.value)} className="mt-1 min-h-24 w-full rounded-lg border bg-background p-3" /></label>
         {value.trim() && Number.isFinite(number) && <p className="text-sm">Diferença no rendimento: <strong>{formatBRL(number - amount)}</strong></p>}
