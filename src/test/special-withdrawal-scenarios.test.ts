@@ -19,8 +19,8 @@ function validation(plans: Plan[], at: string) {
 describe("special withdrawals with fictional customer data", () => {
   it("distinguishes closed hours from missing November 14 eligibility, including simultaneous blocks", () => {
     expect(bloqueiosSaque({ agora: new Date("2026-11-15T08:30:00-03:00"), planoPago: true, elegivelEspecial: false })).toEqual(["sem_compra_confirmada_14_11"]);
-    expect(bloqueiosSaque({ agora: new Date("2026-11-15T09:30:00-03:00"), planoPago: true, elegivelEspecial: true })).toEqual(["horario_fechado"]);
-    expect(bloqueiosSaque({ agora: new Date("2026-11-15T09:30:00-03:00"), planoPago: false, elegivelEspecial: false })).toEqual(["horario_fechado", "sem_compra_confirmada_14_11"]);
+    expect(bloqueiosSaque({ agora: new Date("2026-11-15T10:30:00-03:00"), planoPago: true, elegivelEspecial: true })).toEqual(["horario_fechado"]);
+    expect(bloqueiosSaque({ agora: new Date("2026-11-15T10:30:00-03:00"), planoPago: false, elegivelEspecial: false })).toEqual(["horario_fechado", "sem_compra_confirmada_14_11"]);
     expect(bloqueiosSaque({ agora: new Date("2026-11-16T10:00:00-03:00"), planoPago: false, elegivelEspecial: true })).toEqual(["sem_plano_pago"]);
   });
   const customers: Array<[string, Plan[], boolean]> = [
@@ -45,8 +45,10 @@ describe("special withdrawals with fictional customer data", () => {
     ["2026-11-15T08:29:59-03:00", false],
     ["2026-11-15T08:30:00-03:00", true],
     ["2026-11-15T09:29:59-03:00", true],
-    ["2026-11-15T09:30:00-03:00", false],
-    ["2026-11-15T10:00:00-03:00", false],
+    ["2026-11-15T09:30:00-03:00", true],
+    ["2026-11-15T10:00:00-03:00", true],
+    ["2026-11-15T10:29:59-03:00", true],
+    ["2026-11-15T10:30:00-03:00", false],
   ] as const)("eligible customer at %s: allowed=%s", (at, allowed) => {
     expect(validation([paid], at) === null).toBe(allowed);
   });

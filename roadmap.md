@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Estender os saques de 15/11 até antes de 10:30 de Brasília, atualizar avisos e testar limites; 44 testes fictícios aprovados, elegibilidade e saldos preservados.
+
 - [x] Corrigir a validação antiga de segunda a sexta no pedido de saque para respeitar a janela especial existente; manter encerramento às 09:30, sem movimentar valores reais.
 - [ ] Fazer cada notificação do chat abrir a mensagem correspondente e marcar somente o aviso selecionado como lido; pedido anterior ainda pendente.
 
