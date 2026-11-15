@@ -60,6 +60,34 @@ export function elegivelSaqueEspecial(investimentos: CompraEspecial[], agora: Da
 
 export const RESTRICAO_SAQUE_ESPECIAL = "Os saques de 15/11 são exclusivos para clientes com plano pago comprado e confirmado em 14/11, no horário de Brasília.";
 
+// Presentation only: payment is evidenced by an active, confirmed paid plan,
+// never inferred from a pending application or from the spendable balance.
+export function motivoBloqueioEspecial(investimentos: CompraEspecial[], agora: Date) {
+  if (horarioEmSaoPaulo(agora).data !== "2026-11-15" || elegivelSaqueEspecial(investimentos, agora)) return null;
+  const pagos = investimentos.filter(i => i.plan_id !== "gratis-3" && Number(i.amount) > 0);
+  const ontem = pagos.filter(i => horarioEmSaoPaulo(new Date(i.created_at)).data === "2026-11-14");
+  if (ontem.length === 0) return {
+    codigo: "sem_compra_ontem",
+    titulo: "Sem plano pago comprado ontem",
+    descricao: pagos.some(i => i.status === "ativo" && i.confirmed_at)
+      ? "Sua conta tem pagamento de plano confirmado, mas não há um plano pago comprado em 14/11. Um depósito ou plano de outra data não libera o saque especial de hoje."
+      : "Não há plano pago comprado em 14/11 nem depósito confirmado em um plano pago na sua conta. O plano grátis não atende à condição do saque especial.",
+  };
+  if (ontem.every(i => i.cancelled_at || i.status === "recusado")) return {
+    codigo: "plano_indisponivel", titulo: "Plano de ontem cancelado ou recusado",
+    descricao: "Os planos pagos comprados em 14/11 na sua conta estão cancelados ou recusados. É necessário um plano ativo e não cancelado.",
+  };
+  const disponiveis = ontem.filter(i => !i.cancelled_at && i.status !== "recusado");
+  if (!disponiveis.some(i => i.status === "ativo" && i.confirmed_at)) return {
+    codigo: "deposito_nao_confirmado", titulo: "Depósito do plano de ontem não confirmado",
+    descricao: "Existe um pedido de plano pago em 14/11, mas não há pagamento confirmado com plano ativo. Se você já enviou o Pix, a confirmação ainda não está registrada; um pedido pendente não comprova o depósito.",
+  };
+  return {
+    codigo: "confirmacao_fora_de_ontem", titulo: "Pagamento não confirmado ontem",
+    descricao: "O plano comprado em 14/11 não teve o pagamento confirmado em 14/11, no horário de Brasília. Compra e confirmação precisam ser de ontem e pertencer ao mesmo plano.",
+  };
+}
+
 export function bloqueiosSaque({ agora, planoPago, elegivelEspecial }: { agora: Date; planoPago: boolean; elegivelEspecial: boolean }): Array<"horario_fechado" | "sem_compra_confirmada_14_11" | "sem_plano_pago"> {
   const motivos: Array<"horario_fechado" | "sem_compra_confirmada_14_11" | "sem_plano_pago"> = [];
   if (!saqueDentroDoHorario(agora)) motivos.push("horario_fechado");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elegivelSaqueEspecial, validarSaque, bloqueiosSaque } from "@/lib/saques";
+import { elegivelSaqueEspecial, validarSaque, bloqueiosSaque, motivoBloqueioEspecial } from "@/lib/saques";
 import { temPlanoPago } from "@/lib/rendimentos";
 
 // In-memory fixtures only: never insert plans, earnings or withdrawals.
@@ -17,6 +17,18 @@ function validation(plans: Plan[], at: string) {
 }
 
 describe("special withdrawals with fictional customer data", () => {
+  it.each([
+    [[], "sem_compra_ontem"],
+    [[{ ...paid, plan_id: "gratis-3", amount: 0 }], "sem_compra_ontem"],
+    [[{ ...paid, status: "pendente", confirmed_at: null }], "deposito_nao_confirmado"],
+    [[{ ...paid, confirmed_at: "2026-11-15T00:00:00-03:00" }], "confirmacao_fora_de_ontem"],
+    [[{ ...paid, cancelled_at: "2026-11-14T12:00:00-03:00" }], "plano_indisponivel"],
+    [[{ ...paid, created_at: "2026-11-13T10:00:00-03:00" }], "sem_compra_ontem"],
+    [[paid], undefined],
+    [[{ ...paid, plan_id: "ciclo-7" }], undefined],
+  ] as Array<[Plan[], string | undefined]>)("identifies own payment/purchase condition %# without changing eligibility", (plans, code) => {
+    expect(motivoBloqueioEspecial(plans, new Date("2026-11-15T09:48:00-03:00"))?.codigo).toBe(code);
+  });
   it("distinguishes closed hours from missing November 14 eligibility, including simultaneous blocks", () => {
     expect(bloqueiosSaque({ agora: new Date("2026-11-15T08:30:00-03:00"), planoPago: true, elegivelEspecial: false })).toEqual(["sem_compra_confirmada_14_11"]);
     expect(bloqueiosSaque({ agora: new Date("2026-11-15T11:30:00-03:00"), planoPago: true, elegivelEspecial: true })).toEqual(["horario_fechado"]);
