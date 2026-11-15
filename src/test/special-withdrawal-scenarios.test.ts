@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elegivelSaqueEspecial, validarSaque } from "@/lib/saques";
+import { elegivelSaqueEspecial, validarSaque, bloqueiosSaque } from "@/lib/saques";
 import { temPlanoPago } from "@/lib/rendimentos";
 
 // In-memory fixtures only: never insert plans, earnings or withdrawals.
@@ -17,6 +17,12 @@ function validation(plans: Plan[], at: string) {
 }
 
 describe("special withdrawals with fictional customer data", () => {
+  it("distinguishes closed hours from missing November 14 eligibility, including simultaneous blocks", () => {
+    expect(bloqueiosSaque({ agora: new Date("2026-11-15T08:30:00-03:00"), planoPago: true, elegivelEspecial: false })).toEqual(["sem_compra_confirmada_14_11"]);
+    expect(bloqueiosSaque({ agora: new Date("2026-11-15T09:30:00-03:00"), planoPago: true, elegivelEspecial: true })).toEqual(["horario_fechado"]);
+    expect(bloqueiosSaque({ agora: new Date("2026-11-15T09:30:00-03:00"), planoPago: false, elegivelEspecial: false })).toEqual(["horario_fechado", "sem_compra_confirmada_14_11"]);
+    expect(bloqueiosSaque({ agora: new Date("2026-11-16T10:00:00-03:00"), planoPago: false, elegivelEspecial: true })).toEqual(["sem_plano_pago"]);
+  });
   const customers: Array<[string, Plan[], boolean]> = [
     ["paid purchase and confirmation on 14/11", [paid], true],
     ["no plan", [], false],

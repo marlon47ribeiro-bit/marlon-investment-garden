@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
-import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial } from "@/lib/saques";
+import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial, bloqueiosSaque } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
@@ -61,6 +61,7 @@ function Saques() {
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
   const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) });
+  const bloqueios = bloqueiosSaque({ agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) });
   const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
   const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
 
@@ -120,6 +121,7 @@ function Saques() {
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
+            {!carregandoInvestimentos && bloqueios.length > 0 && <div role="alert" className="mt-4 space-y-3 border-l-4 border-destructive bg-destructive/10 p-4 text-sm text-destructive"><p className="font-semibold">Saque indisponível</p>{bloqueios.map(motivo => <div key={motivo}><p className="font-semibold">{motivo === "horario_fechado" ? "Horário fechado" : motivo === "sem_compra_confirmada_14_11" ? "Sem plano pago comprado e confirmado em 14/11" : "Sem plano pago confirmado"}</p><p className="mt-1">{motivo === "horario_fechado" ? horarioSaqueTexto(agora) : motivo === "sem_compra_confirmada_14_11" ? "Sua conta não possui um plano pago ativo, não cancelado, comprado e confirmado em 14/11 (Brasília). Por isso, não participa dos saques especiais de 15/11." : "Para solicitar um saque, é necessário ter um plano pago e confirmado. O plano grátis não libera saques."}</p></div>)}</div>}
             <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma check-in, códigos, prêmios da roleta e rendimentos liberados. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
             <label className="mt-6 block text-sm">
               <span className="text-muted-foreground">Valor do saque</span>
@@ -134,7 +136,7 @@ function Saques() {
               <div className="flex justify-between gap-4"><span className="text-muted-foreground">Taxa (10%)</span><span>− {formatBRL(taxa)}</span></div>
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
-            {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
+            {erro && bloqueios.length === 0 && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
             <Button disabled={!!erro || mut.isPending || carregandoSaldo || !!erroSaldo || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
             </Button>

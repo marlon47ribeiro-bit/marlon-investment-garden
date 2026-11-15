@@ -60,6 +60,14 @@ export function elegivelSaqueEspecial(investimentos: CompraEspecial[], agora: Da
 
 export const RESTRICAO_SAQUE_ESPECIAL = "Os saques de 15/11 são exclusivos para clientes com plano pago comprado e confirmado em 14/11, no horário de Brasília.";
 
+export function bloqueiosSaque({ agora, planoPago, elegivelEspecial }: { agora: Date; planoPago: boolean; elegivelEspecial: boolean }): Array<"horario_fechado" | "sem_compra_confirmada_14_11" | "sem_plano_pago"> {
+  const motivos: Array<"horario_fechado" | "sem_compra_confirmada_14_11" | "sem_plano_pago"> = [];
+  if (!saqueDentroDoHorario(agora)) motivos.push("horario_fechado");
+  if (horarioEmSaoPaulo(agora).data === "2026-11-15" && !elegivelEspecial) motivos.push("sem_compra_confirmada_14_11");
+  else if (!planoPago) motivos.push("sem_plano_pago");
+  return motivos;
+}
+
 export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true, elegivelEspecial = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean; elegivelEspecial?: boolean }) {
   if (!planoPago) return "Para sacar, você precisa ter um plano pago e confirmado. O plano grátis não libera saques.";
   if (!elegivelEspecial) return RESTRICAO_SAQUE_ESPECIAL;
