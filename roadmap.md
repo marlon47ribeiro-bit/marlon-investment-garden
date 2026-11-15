@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Corrigir a validação antiga de segunda a sexta no pedido de saque para respeitar a janela especial existente; manter encerramento às 09:30, sem movimentar valores reais.
+- [ ] Fazer cada notificação do chat abrir a mensagem correspondente e marcar somente o aviso selecionado como lido; pedido anterior ainda pendente.
+
 - [x] Manter entrada automática de novos cadastrados e notificar cada conta sobre mensagens do chat; avisos duráveis privados, evento em tempo real e leitura por conta testados ficticiamente.
 
 - [x] Mostrar no chat quantidade de participantes e usuários online na plataforma, sem identidades; presença única por conta expira após 120 segundos, totais conferidos no chat e em testes.
