@@ -62,5 +62,7 @@ describe("receipt group sharing", () => {
     contaAtual.id = "conta-a";
     render(<QueryClientProvider client={new QueryClient()}><WithdrawalReceipt withdrawal={saque} /></QueryClientProvider>);
     expect(await screen.findByRole("link", { name: "Abrir grupo do WhatsApp" })).toBeTruthy();
+    // Ao voltar do grupo, um aviso discreto informa que o comprovante já foi salvo.
+    expect(screen.getByText(/Comprovante já salvo neste aparelho/)).toBeTruthy();
   });
 });

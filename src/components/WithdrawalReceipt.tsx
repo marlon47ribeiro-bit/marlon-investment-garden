@@ -22,13 +22,14 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   // account on the same device, nor into another withdrawal of the same customer.
   const chaveGrupo = contaId ? `comprovante-grupo-${contaId}-${withdrawal.id}` : null;
   const [grupoPronto, setGrupoPronto] = useState<"whatsapp" | "telegram" | null>(null);
+  const [grupoRestaurado, setGrupoRestaurado] = useState(false);
   // Phones often reload this page when the customer returns from WhatsApp/Telegram;
   // remember the saved receipt so "Abrir grupo" stays available without a new download.
   useEffect(() => {
     if (!chaveGrupo) return;
     try {
       const salvo = window.sessionStorage.getItem(chaveGrupo);
-      if (salvo === "whatsapp" || salvo === "telegram") setGrupoPronto(salvo);
+      if (salvo === "whatsapp" || salvo === "telegram") { setGrupoPronto(salvo); setGrupoRestaurado(true); }
     } catch { /* armazenamento indisponível */ }
   }, [chaveGrupo]);
   const [erroSalvar, setErroSalvar] = useState<{ grupo: "whatsapp" | "telegram" | "salvar"; mensagem: string } | null>(null);
@@ -61,6 +62,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     downloadReceipt()
       .then(() => {
         setGrupoPronto(group);
+        setGrupoRestaurado(false);
         try { if (chaveGrupo) window.sessionStorage.setItem(chaveGrupo, group); } catch { /* armazenamento indisponível */ }
         toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe.");
       })
@@ -128,7 +130,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
           <Button variant="outline" size="sm" disabled={saving} onClick={() => { if (erroSalvar.grupo === "salvar") void saveReceipt(); else sendToGroup(erroSalvar.grupo); }}>{saving ? "Salvando..." : "Tentar novamente"}</Button>
         </div>}
         {grupoPronto && <div role="status" className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-3">
-          <p className="text-sm">Comprovante salvo no aparelho. Abra o grupo e anexe o PDF pelo clipe.</p>
+          <p className="text-sm">{grupoRestaurado ? "Comprovante já salvo neste aparelho — não é preciso baixar de novo." : "Comprovante salvo no aparelho."} Abra o grupo e anexe o PDF pelo clipe.</p>
           <Button asChild size="sm"><a href={grupoPronto === "whatsapp" ? LINK_GRUPO_WHATSAPP : LINK_GRUPO_TELEGRAM} target="_blank" rel="noopener noreferrer">{grupoPronto === "whatsapp" ? <MessageCircle className="size-4" /> : <Send className="size-4" />}{grupoPronto === "whatsapp" ? "Abrir grupo do WhatsApp" : "Abrir grupo do Telegram"}</a></Button>
         </div>}
       </div>
