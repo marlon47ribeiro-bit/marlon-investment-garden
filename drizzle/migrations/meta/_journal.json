@@ -232,6 +232,13 @@
       "when": 1794708726296,
       "tag": "0032_restrict_earning_adjustment_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794710076999,
+      "tag": "0033_restrict_role_lookup_and_checkin_updates",
+      "breakpoints": true
     }
   ]
 }
