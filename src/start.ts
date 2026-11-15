@@ -18,7 +18,12 @@ const accountAccess = createMiddleware({ type: "function" }).server(async ({ nex
   return next();
 });
 
-const errorMiddleware = createMiddleware().server(async ({ next }) => {
+const errorMiddleware = createMiddleware().server(async ({ request, next }) => {
+  // /lovable/* server routes (email webhooks, previews) authenticate themselves
+  // and must bypass app middleware.
+  if (new URL(request.url).pathname.startsWith("/lovable/")) {
+    return next();
+  }
   try {
     return await next();
   } catch (error) {
