@@ -57,6 +57,7 @@ function Saques() {
   const [valor, setValor] = useState("10");
   const [tipoChave, setTipoChave] = useState<TipoChavePix>("cpf");
   const [chavePix, setChavePix] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
   const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
@@ -72,6 +73,7 @@ function Saques() {
     onSuccess: (saque) => {
       toast.success(`Saque solicitado. Você receberá ${formatBRL(Number(saque.net_amount))} após a confirmação.`);
       setChavePix("");
+      setConfirmando(false);
       qc.invalidateQueries({ queryKey: ["meus-saques"] });
       qc.invalidateQueries({ queryKey: ["saldo-saque"] });
     },
@@ -121,12 +123,32 @@ function Saques() {
           <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
             <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">{horarioSaqueTexto(agora)}</p></div></div>
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+          <form onSubmit={(e) => { e.preventDefault(); if (!erro && !confirmando) setConfirmando(true); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
             {carregandoInvestimentos && <p role="status" className="mt-4 text-sm text-muted-foreground">Conferindo os planos e pagamentos da sua conta...</p>}
             {erroInvestimentos && <p role="alert" className="mt-4 text-sm text-destructive">Não foi possível conferir seus planos e pagamentos. Tente novamente; não podemos determinar o motivo do bloqueio sem essa consulta.</p>}
             {!carregandoInvestimentos && !erroInvestimentos && bloqueios.length > 0 && <div role="alert" className="mt-4 space-y-3 border-l-4 border-destructive bg-destructive/10 p-4 text-sm text-destructive"><p className="font-semibold">Por que sua conta não pode sacar</p>{bloqueios.map(motivo => <div key={motivo}><p className="font-semibold">{motivo === "horario_fechado" ? "Horário fechado" : motivo === "sem_compra_confirmada_14_11" ? motivoEspecial?.titulo : "Sem plano pago confirmado"}</p><p className="mt-1">{motivo === "horario_fechado" ? horarioSaqueTexto(agora) : motivo === "sem_compra_confirmada_14_11" ? motivoEspecial?.descricao : "Para solicitar um saque, é necessário ter um plano pago e confirmado. O plano grátis não libera saques."}</p></div>)}<p className="text-xs">Esta verificação considera somente os planos e pagamentos registrados na sua conta.</p></div>}
             <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma check-in, códigos, prêmios da roleta e rendimentos liberados. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
+            {confirmando ? (
+              <div className="mt-6 space-y-4" aria-live="polite">
+                <div className="space-y-2 rounded-xl border border-gold/40 bg-accent p-4 text-sm text-accent-foreground">
+                  <p className="font-semibold">Confira os dados antes de enviar</p>
+                  <div className="flex justify-between gap-4"><span className="opacity-75">Tipo da chave Pix</span><span className="font-medium">{TIPOS_CHAVE_PIX.find((t) => t.valor === tipoChave)?.rotulo}</span></div>
+                  <div className="flex justify-between gap-4"><span className="opacity-75">Chave Pix</span><span className="break-all text-right font-medium">{normalizarChavePix(tipoChave, chavePix)}</span></div>
+                  <div className="flex justify-between gap-4 border-t border-gold/30 pt-2"><span className="opacity-75">Valor solicitado</span><span>{formatBRL(Number.isFinite(numero) ? numero : 0)}</span></div>
+                  <div className="flex justify-between gap-4"><span className="opacity-75">Taxa (10%)</span><span>− {formatBRL(taxa)}</span></div>
+                  <div className="flex justify-between gap-4 font-medium"><span>Você recebe</span><span>{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
+                </div>
+                <p className="text-xs text-muted-foreground">O Pix será enviado para a chave acima. Se estiver errada, volte e corrija antes de confirmar.</p>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Button type="button" variant="outline" onClick={() => setConfirmando(false)} className="flex-1 rounded-full">Voltar e corrigir</Button>
+                  <Button type="button" disabled={mut.isPending} onClick={() => mut.mutate()} className="flex-1 rounded-full">
+                    <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Confirmar saque"}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+            <>
             <label className="mt-6 block text-sm">
               <span className="text-muted-foreground">Valor do saque</span>
               <div className="mt-1 flex rounded-xl border bg-card focus-within:ring-2 focus-within:ring-ring"><span className="px-4 py-3 text-muted-foreground">R$</span><input aria-label="Valor do saque" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="min-w-0 flex-1 rounded-r-xl bg-transparent py-3 pr-4 outline-none" /></div>
@@ -148,8 +170,10 @@ function Saques() {
             </div>
             {erro && !carregandoInvestimentos && !erroInvestimentos && !carregandoSaldo && !erroSaldo && bloqueios.length === 0 && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
             <Button disabled={!!erro || mut.isPending || carregandoSaldo || !!erroSaldo || !!erroInvestimentos || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
-              <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Solicitar saque"}
+              <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Revisar e solicitar"}
             </Button>
+            </>
+            )}
             <p className="mt-3 text-center text-xs text-muted-foreground">O envio do Pix é confirmado manualmente pela Marvex Invest.</p>
           </form>
         </div>
