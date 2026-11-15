@@ -18,9 +18,9 @@
 - Provision administrator roles explicitly through trusted operations in public.user_roles, never from signup email or editable identity fields; this prevents mailbox claims and auto-confirm settings from granting privileges.
 - Paid-plan checks use investment RLS; role lookup is self/trusted-service only. Check-in updates allow only irreversible payment marking for other customers, never credit or owner edits; earnings reject self-credits.
 - Clear query data on session identity transitions and calculate withdrawal balances atomically through the owner-bound database function used by withdrawals; this avoids cross-account data and incomplete-history balances.
-- The customer withdrawal banner uses a session-required narrow RPC returning only profile codes, paid net amounts and processing timestamps; format payment times in America/Sao_Paulo and keep base withdrawal/profile permissions private.
+- Withdrawal banner RPCs return own records to customers, all to admins, with only codes/net amounts/payment times; use America/Sao_Paulo and keep table permissions private.
 - Paid withdrawal transitions send data-free private per-user realtime doorbells; clients re-fetch the narrow banner RPC and keep periodic refresh as a reconnect fallback.
-- Confirmed paid investment banners expose only profile codes, principal and purchase timestamps through a session-required RPC; format timestamps in America/Sao_Paulo, and use private data-free doorbells on confirmation/cancellation with periodic fallback, keeping investment and profile RLS private.
+- Investment banner RPCs return own confirmed paid records to customers, all to admins, with codes/principal/purchase times; use America/Sao_Paulo and private data-free doorbells with periodic fallback, keeping RLS private.
 - Administrator lifecycle grouping uses confirmed_at plus the catalog duration for presentation only; expired plans remain accessible for historical earnings without changing database status or withdrawal eligibility.
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
 - Keep administrator earnings, plan catalog and account/ban management in separate tab views, reusing existing authorized actions so organization changes do not change permissions or accounting.

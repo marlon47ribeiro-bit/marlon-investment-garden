@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Restringir os quatro leitores dos banners financeiros ao próprio cliente ou administrador; 27 testes aprovados, definições aplicadas verificadas e sessões reais de cliente/administrador conferidas. Seis avisos selecionados concluídos, nenhum outro alterado e nenhum valor movimentado.
+
 - [x] Mostrar saldo oficial disponível para saque na aba de correções e no diálogo, com busca por e-mail, eventos privados e atualização periódica; 62 saldos e busca conferidos em sessão administrativa, celular sem cortes e 16 testes aprovados, sem alterar valores.
 
 - [x] Criar aba separada para corrigir rendimentos, com totais por cliente/plano e busca pelo e-mail; busca real, ausência de resultados e confirmação conferidas no celular e computador, sem modificar valores.

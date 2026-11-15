@@ -239,6 +239,13 @@
       "when": 1794710076999,
       "tag": "0033_restrict_role_lookup_and_checkin_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794710289498,
+      "tag": "0034_owner_scoped_financial_banners",
+      "breakpoints": true
     }
   ]
 }
