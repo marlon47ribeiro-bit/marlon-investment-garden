@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Trocar automaticamente para “Prazo encerrado” às 11:30 com a tela de saque aberta; conferido no celular sem recarregar, regras financeiras inalteradas.
+
 - [x] Revalidar saques de clientes com compra e confirmação em 14/11: 57 testes isolados aprovados, incluindo pedido e releitura às 09:37, 10:30 e 11:29:59; cinco clientes elegíveis encontrados por leitura, sem saques reais.
 
 - [x] Prorrogar os saques de 15/11 até antes das 11:30 de Brasília, mantendo elegibilidade e valores; atualizar aviso e testar limites.
@@ -7,7 +9,7 @@
 - [x] Estender os saques de 15/11 até antes de 10:30 de Brasília, atualizar avisos e testar limites; 44 testes fictícios aprovados, elegibilidade e saldos preservados.
 
 - [x] Corrigir a validação antiga de segunda a sexta no pedido de saque para respeitar a janela especial existente; manter encerramento às 09:30, sem movimentar valores reais.
-- [ ] Fazer cada notificação do chat abrir a mensagem correspondente e marcar somente o aviso selecionado como lido; pedido anterior ainda pendente.
+- [x] Fazer cada notificação do chat abrir a mensagem correspondente e marcar somente o aviso selecionado como lido; testes fictícios de dono, leitura individual e abertura aprovados.
 
 - [x] Manter entrada automática de novos cadastrados e notificar cada conta sobre mensagens do chat; avisos duráveis privados, evento em tempo real e leitura por conta testados ficticiamente.
 

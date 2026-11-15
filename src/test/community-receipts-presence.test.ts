@@ -20,7 +20,7 @@ beforeAll(async () => {
   CREATE TABLE storage.objects(bucket_id text,name text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
   CREATE TABLE profiles(user_id uuid PRIMARY KEY,code text); CREATE TABLE account_bans(user_id uuid);
   INSERT INTO profiles VALUES('${a}','FIC001'),('${b}','FIC002'); INSERT INTO storage.objects VALUES('community-receipts','${path}');`);
-  for(const file of ['0036_authenticated_community_chat.sql','0037_community_receipt_sharing.sql','0038_private_platform_online_counts.sql','0039_durable_chat_notifications.sql'])await db.exec(readFileSync(`drizzle/migrations/${file}`,'utf8'));
+  for(const file of ['0036_authenticated_community_chat.sql','0037_community_receipt_sharing.sql','0038_private_platform_online_counts.sql','0039_durable_chat_notifications.sql','0043_open_individual_chat_notifications.sql'])await db.exec(readFileSync(`drizzle/migrations/${file}`,'utf8'));
 },30000);
 afterAll(()=>db.close());
 it('rejects using another customer receipt and missing files',async()=>{
@@ -70,4 +70,22 @@ it('newly registered profiles get automatic chat access and a private notice for
   await db.exec(`SET app.uid='${a}'`);
   expect((await db.query('SELECT * FROM list_community_notifications()')).rows).toHaveLength(1);
   await expect(db.query('SELECT * FROM community_notifications')).rejects.toThrow('permission denied');
+});
+it('opens one selected notice for its owner and leaves the other notices unread',async()=>{
+  await db.exec(`RESET ROLE; UPDATE community_messages SET created_at=clock_timestamp()-interval '4 seconds'; SET ROLE authenticated; SET app.uid='${a}'`);
+  await db.query("SELECT send_community_message('Aviso fictício dois')");
+  const c='00000000-0000-4000-8000-000000000003';
+  await db.exec(`SET app.uid='${c}'`);
+  const targets=(await db.query<{id:string;message_id:string}>('SELECT * FROM list_community_notification_targets()')).rows;
+  expect(targets).toHaveLength(1);
+  await db.exec(`SET app.uid='${a}'`);
+  const own=(await db.query<{id:string;message_id:string}>('SELECT * FROM list_community_notification_targets() ORDER BY sent_at')).rows;
+  expect(own).toHaveLength(2);
+  await db.exec(`SET app.uid='${c}'`);
+  await expect(db.query('SELECT read_community_notification($1)',[own[1]?.id])).rejects.toThrow('não encontrado');
+  await db.exec(`SET app.uid='${a}'`);
+  expect((await db.query<{m:string}>('SELECT read_community_notification($1) m',[own[1]?.id])).rows[0]?.m).toBe(own[1]?.message_id);
+  expect((await db.query<{id:string}>('SELECT * FROM list_community_notification_targets()')).rows.map(n=>n.id)).toEqual([own[0]?.id]);
+  await db.exec(`SET app.uid='${c}'`);
+  expect((await db.query('SELECT * FROM list_community_notification_targets()')).rows).toHaveLength(1);
 });

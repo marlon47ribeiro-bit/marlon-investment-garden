@@ -7,7 +7,7 @@ const mocks=vi.hoisted(()=>({
   broadcast:undefined as (()=>void)|undefined,remove:vi.fn(),channel:vi.fn(),
   session:{user:{id:'fictional-customer'}},
 }));
-vi.mock('@tanstack/react-router',()=>({createFileRoute:()=> (options:object)=>options}));
+vi.mock('@tanstack/react-router',()=>({createFileRoute:()=> (options:object)=>({...options,useSearch:()=>({})})}));
 vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn}));
 vi.mock('@/lib/community.functions',()=>({communityQueryOptions:()=>({queryKey:['community-messages'],queryFn:mocks.list}),sendCommunityMessage:mocks.send,hideCommunityMessage:mocks.hide}));
 vi.mock('@/lib/investments.functions',()=>({isAdmin:async()=>mocks.admin}));

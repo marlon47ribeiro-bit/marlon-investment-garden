@@ -302,6 +302,13 @@
       "when": 1794746132409,
       "tag": "0042_extend_november15_withdrawals_1130",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794747300634,
+      "tag": "0043_open_individual_chat_notifications",
+      "breakpoints": true
     }
   ]
 }

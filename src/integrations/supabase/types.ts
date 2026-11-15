@@ -806,6 +806,15 @@ export type Database = {
           sent_at: string
         }[]
       }
+      list_community_notification_targets: {
+        Args: never
+        Returns: {
+          id: string
+          message_id: string
+          sender_code: string
+          sent_at: string
+        }[]
+      }
       list_community_notifications: {
         Args: never
         Returns: {
@@ -851,6 +860,10 @@ export type Database = {
           client_code: string
           paid_at: string
         }[]
+      }
+      read_community_notification: {
+        Args: { _notification_id: string }
+        Returns: string
       }
       read_community_notifications: { Args: never; Returns: undefined }
       record_account_ban: {

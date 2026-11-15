@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/chat")({
     { property: "og:description", content: "Grupo de conversa dos clientes Marvex Invest." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" },
   ] }),
+  validateSearch: (search: Record<string, unknown>): { mensagem?: string } => typeof search["mensagem"] === "string" && /^[0-9a-f-]{36}$/i.test(search["mensagem"]) ? { mensagem: search["mensagem"] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(communityQueryOptions()),
   component: CommunityChat,
 });
@@ -27,13 +28,18 @@ function CommunityChat() {
   const qc = useQueryClient();
   const { data } = useSuspenseQuery({ ...communityQueryOptions(), refetchInterval: 15_000 });
   const { data: admin } = useQuery({ queryKey: ["isAdmin"], queryFn: () => isAdmin(), staleTime: 300_000 });
+  const { mensagem } = Route.useSearch();
   const [body, setBody] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const send = useServerFn(sendCommunityMessage);
   const hide = useServerFn(hideCommunityMessage);
   const mutation = useMutation({ mutationFn: () => send({ data: { body } }), onSuccess: async () => { setBody(""); await qc.invalidateQueries({ queryKey: ["community-messages"] }); }, onError: (e: Error) => toast.error(e.message) });
   const removal = useMutation({ mutationFn: (id: string) => hide({ data: { id } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["community-messages"] }), onError: (e: Error) => toast.error(e.message) });
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [data.length]);
+  const targetFound = !mensagem || data.some(message => message.id === mensagem);
+  useEffect(() => {
+    if (mensagem && targetFound) document.getElementById(`mensagem-${mensagem}`)?.scrollIntoView({ block: "center" });
+    else if (!mensagem) end.current?.scrollIntoView({ block: "nearest" });
+  }, [data.length, mensagem, targetFound]);
   useEffect(() => {
     let disposed = false;
     let channel: ReturnType<typeof supabase.channel> | undefined;
@@ -50,10 +56,11 @@ function CommunityChat() {
     <h1 className="flex items-center gap-2 text-2xl font-semibold"><MessageCircle className="size-6 text-primary" />Comunidade Marvex Invest</h1>
     <p className="mt-1 text-sm text-muted-foreground">Grupo dos clientes · Horário de Brasília</p>
     <CommunityCounts />
+    {mensagem && !targetFound && <p role="status" className="mt-3 text-sm text-muted-foreground">O aviso foi marcado como lido, mas esta mensagem não está entre as mensagens recentes ou não está mais disponível.</p>}
     <div role="log" aria-label="Mensagens da comunidade" aria-live="polite" className="mt-5 h-[55dvh] min-h-64 overflow-y-auto border-y py-4">
       {data.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Ainda não há mensagens na comunidade.</p>}
-      <ul className="space-y-4">{[...data].reverse().map(message => <li key={message.id} className={`flex ${message.mine ? "justify-end" : "justify-start"}`}>
-        <div className={`min-w-0 max-w-[90%] rounded-lg border p-3 ${message.mine ? "border-primary/25 bg-primary/10" : "bg-muted/50"}`}>
+      <ul className="space-y-4">{[...data].reverse().map(message => <li key={message.id} id={`mensagem-${message.id}`} aria-current={message.id === mensagem ? "true" : undefined} className={`flex ${message.mine ? "justify-end" : "justify-start"}`}>
+        <div className={`min-w-0 max-w-[90%] rounded-lg border p-3 ${message.id === mensagem ? "ring-2 ring-primary" : ""} ${message.mine ? "border-primary/25 bg-primary/10" : "bg-muted/50"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground"><strong className="text-foreground">{message.mine ? "Você" : `Cliente ${message.sender_code}`}</strong><time dateTime={message.sent_at}>{new Date(message.sent_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>{admin && <Button variant="ghost" size="icon" className="size-6" aria-label="Ocultar mensagem" title="Ocultar mensagem" disabled={removal.isPending} onClick={() => { if (window.confirm("Ocultar esta mensagem da comunidade?")) removal.mutate(message.id); }}><Trash2 className="size-3.5" /></Button>}</div>
           <p className="mt-1 whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">{message.body}</p>
           {message.receipt_url && <a href={message.receipt_url} target="_blank" rel="noreferrer"><img src={message.receipt_url} alt="Cópia compartilhada do comprovante de saque" className="mt-2 h-auto max-h-96 w-full object-contain" /></a>}
