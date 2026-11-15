@@ -116,7 +116,7 @@ function Saques() {
 
       <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-10">
         <div>
-          <SpecialWithdrawalNotice now={agora} />
+          <SpecialWithdrawalNotice now={agora} showClosed />
           <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
             <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">{horarioSaqueTexto(agora)}</p></div></div>
           </div>

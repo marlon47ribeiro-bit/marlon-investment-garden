@@ -1,8 +1,19 @@
 import { Clock3 } from "lucide-react";
 import { avisoHorarioEspecialVisivel } from "@/lib/saques";
 
-export function SpecialWithdrawalNotice({ now }: { now: Date }) {
-  if (!avisoHorarioEspecialVisivel(now)) return null;
+export function SpecialWithdrawalNotice({ now, showClosed = false }: { now: Date; showClosed?: boolean }) {
+  if (!avisoHorarioEspecialVisivel(now)) {
+    const specialDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(now) === "2026-11-15";
+    if (!showClosed || !specialDay) return null;
+    return <aside aria-label="Prazo especial de saques encerrado" role="status" className="mt-6 flex gap-3 border-l-4 border-destructive bg-destructive/10 p-4 text-destructive">
+      <Clock3 className="mt-0.5 size-5 shrink-0" />
+      <div className="min-w-0">
+        <p className="text-lg font-semibold">Prazo encerrado</p>
+        <p className="mt-2 text-sm">O prazo especial de hoje, 15/11, terminou às 11:30 de Brasília. Não é possível enviar novas solicitações de saque hoje.</p>
+        <p className="mt-2 text-sm">As solicitações já enviadas continuam no histórico para acompanhamento. O horário normal retorna na segunda-feira, 16/11, das 10:00 até antes das 17:00 de Brasília, mantendo as condições de saque.</p>
+      </div>
+    </aside>;
+  }
   return <aside aria-label="Horário especial de saques" className="mt-6 flex gap-3 border-l-4 border-gold bg-accent p-4 text-accent-foreground">
     <Clock3 className="mt-0.5 size-5 shrink-0" />
     <div className="min-w-0">
