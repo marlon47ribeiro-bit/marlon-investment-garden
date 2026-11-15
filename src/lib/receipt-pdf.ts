@@ -1,6 +1,29 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+export const RECEIPT_OUTPUT_MAX_BYTES = 20 * 1024 * 1024;
+const PREVIEW_MAX_SIDE = 1800;
+
+/** Builds a lighter JPEG copy only for the visible page; the untouched original stays attached. */
+async function previewImage(file: Pick<File, "type" | "arrayBuffer">, bytes: Uint8Array) {
+  if (typeof createImageBitmap !== "function" || typeof document === "undefined") return null;
+  try {
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: file.type }));
+    const scale = Math.min(1, PREVIEW_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, "image/jpeg", 0.85));
+    canvas.width = canvas.height = 0;
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  } catch { return null; }
+}
 const RECEIPT_BRAND_BLUE = rgb(0.05, 0.28, 0.68);
 export function validateReceipt(file: { size: number; type: string }) {
   if (file.size <= 0 || file.size > RECEIPT_MAX_BYTES) return "Envie um arquivo de até 10 MB.";
@@ -33,7 +56,8 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
       page.drawPage(bankPage, { x: (width - bankPage.width) / 2, y: 0, width: bankPage.width, height: bankPage.height });
     }
   } else {
-    const image = file.type === "image/png" ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+    const light = await previewImage(file, bytes);
+    const image = light ? await pdf.embedJpg(light) : file.type === "image/png" ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
     const page = pdf.addPage([595, 842]);
     addHeader(page);
     const scale = Math.min(515 / image.width, 690 / image.height);
@@ -42,6 +66,6 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
   pdf.setTitle("Comprovante de saque — Marvex Invest");
   pdf.setAuthor("Marvex Invest");
   const output = await pdf.save();
-  if (output.length > RECEIPT_MAX_BYTES) throw new Error("O comprovante final ultrapassa 10 MB. Envie um arquivo menor.");
+  if (output.length > RECEIPT_OUTPUT_MAX_BYTES) throw new Error("O comprovante final ultrapassa 20 MB. Envie um arquivo menor.");
   return new Blob([new Uint8Array(output)], { type: "application/pdf" });
 }
