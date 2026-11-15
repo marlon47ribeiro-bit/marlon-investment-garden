@@ -51,8 +51,18 @@ export function saqueDentroDoHorario(agora: Date) {
   return dia >= 1 && dia <= 5 && minutos >= 10 * 60 && minutos < 17 * 60;
 }
 
-export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean }) {
+type CompraEspecial = { created_at: string; confirmed_at: string | null; status: string; plan_id: string; amount: number | string; cancelled_at?: string | null };
+
+export function elegivelSaqueEspecial(investimentos: CompraEspecial[], agora: Date) {
+  if (horarioEmSaoPaulo(agora).data !== "2026-11-15") return true;
+  return investimentos.some(i => i.status === "ativo" && !i.cancelled_at && i.plan_id !== "gratis-3" && Number(i.amount) > 0 && i.confirmed_at && horarioEmSaoPaulo(new Date(i.created_at)).data === "2026-11-14" && horarioEmSaoPaulo(new Date(i.confirmed_at)).data === "2026-11-14");
+}
+
+export const RESTRICAO_SAQUE_ESPECIAL = "Os saques de 15/11 são exclusivos para clientes com plano pago comprado e confirmado em 14/11, no horário de Brasília.";
+
+export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true, elegivelEspecial = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean; elegivelEspecial?: boolean }) {
   if (!planoPago) return "Para sacar, você precisa ter um plano pago e confirmado. O plano grátis não libera saques.";
+  if (!elegivelEspecial) return RESTRICAO_SAQUE_ESPECIAL;
   if (!saqueDentroDoHorario(agora)) return horarioSaqueTexto(agora);
   if (!Number.isFinite(valor) || valor < SAQUE_MINIMO) return "O valor mínimo para saque é R$ 10,00.";
   if (Math.round(valor * 100) !== valor * 100) return "Use no máximo duas casas decimais.";

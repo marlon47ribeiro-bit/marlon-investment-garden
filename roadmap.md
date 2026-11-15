@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Restringir saques e resgates de 15/11 a clientes com plano pago comprado e confirmado em 14/11 (Brasília); três clientes elegíveis, três caminhos protegidos, conta inelegível bloqueada na leitura real e interface, 18 testes aprovados; saldos e prazos intactos.
+
 - [x] Liberar saques somente em 15/11/2026 das 08h30 até antes das 09h30 de Brasília, com retorno automático à regra de segunda a sexta 10h–17h; oito limites reais no banco e aviso no celular conferidos, 106 testes aprovados.
 
 - [x] Adicionar banimento reversível e cancelamento confirmado no administrador, com motivo, auditoria, bloqueios autorizados e preservação de valores e histórico; confirmações autenticadas no celular e negação real para clientes verificadas.

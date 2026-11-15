@@ -13,7 +13,7 @@ import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
 import { Button } from "@/components/ui/button";
 import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
-import { saqueDentroDoHorario, horarioSaqueTexto } from "@/lib/saques";
+import { saqueDentroDoHorario, horarioSaqueTexto, elegivelSaqueEspecial, RESTRICAO_SAQUE_ESPECIAL } from "@/lib/saques";
 import { investmentTerms } from "@/lib/investment-contract";
 import { SpecialWithdrawalNotice } from "@/components/SpecialWithdrawalNotice";
 import { useWithdrawalClock } from "@/hooks/use-withdrawal-clock";
@@ -55,6 +55,7 @@ function Carteira() {
   const { data: saques = [] } = useQuery({ queryKey: ["meusSaques"], queryFn: () => listarSaques() });
   const resgateMut = useMutation({
     mutationFn: (investmentId: string) => {
+      if (!elegivelSaqueEspecial(lista, new Date())) throw new Error(RESTRICAO_SAQUE_ESPECIAL);
       if (!saqueDentroDoHorario(new Date())) throw new Error(horarioSaqueTexto(new Date()));
       const chave = window.prompt("Informe sua chave Pix para receber o resgate:")?.trim();
       if (!chave) throw new Error("Resgate cancelado: informe a chave Pix.");
@@ -158,6 +159,7 @@ function Carteira() {
                         const resgate = saques.find((w) => w.investment_id === i.id && (w.status === "pendente" || w.status === "pago"));
                         if (resgate) return <p className="text-xs text-muted-foreground">{resgate.status === "pago" ? "Resgate pago" : "Resgate solicitado"}</p>;
                         const libera = dataLiberacao(i.plan_id, i.confirmed_at);
+                        if (!elegivelSaqueEspecial(lista, agora)) return <p className="text-xs text-destructive">{RESTRICAO_SAQUE_ESPECIAL}</p>;
                         const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
                         return liberado
                           ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">{horarioSaqueTexto(agora)} · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>

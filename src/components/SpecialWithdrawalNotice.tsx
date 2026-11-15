@@ -5,6 +5,6 @@ export function SpecialWithdrawalNotice({ now }: { now: Date }) {
   if (!avisoHorarioEspecialVisivel(now)) return null;
   return <aside aria-label="Horário especial de saques" className="mt-6 flex gap-3 border-l-4 border-gold bg-accent p-4 text-accent-foreground">
     <Clock3 className="mt-0.5 size-5 shrink-0" />
-    <div className="min-w-0"><p className="font-semibold">Saques em 15/11: das 8h30 às 9h30</p><p className="mt-1 text-sm">Horário de Brasília. Solicitações encerram às 9h30. Depois, volta o horário normal: segunda a sexta, das 10h às 17h.</p></div>
+    <div className="min-w-0"><p className="font-semibold">Saques em 15/11: das 8h30 às 9h30</p><p className="mt-1 text-sm">Somente para quem comprou um plano pago e teve o pagamento confirmado em 14/11, no horário de Brasília. Solicitações encerram às 9h30. Depois, volta o horário normal: segunda a sexta, das 10h às 17h.</p></div>
   </aside>;
 }

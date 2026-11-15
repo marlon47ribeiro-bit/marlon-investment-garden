@@ -176,6 +176,13 @@
       "when": 1794704668570,
       "tag": "0024_one_day_withdrawal_window_november_15",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794705021530,
+      "tag": "0025_special_withdrawals_require_november_14_purchase",
+      "breakpoints": true
     }
   ]
 }

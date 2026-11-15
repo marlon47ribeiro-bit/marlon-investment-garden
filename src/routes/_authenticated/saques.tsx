@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
-import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto } from "@/lib/saques";
+import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
@@ -60,7 +60,7 @@ function Saques() {
 
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
-  const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos) });
+  const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) });
   const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
   const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
 

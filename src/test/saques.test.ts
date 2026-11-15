@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { calcularSaldoDisponivel, calcularTaxaSaque, saqueDentroDoHorario, validarSaque, avisoHorarioEspecialVisivel } from "@/lib/saques";
+import { calcularSaldoDisponivel, calcularTaxaSaque, saqueDentroDoHorario, validarSaque, avisoHorarioEspecialVisivel, elegivelSaqueEspecial } from "@/lib/saques";
 import { getPlano } from "@/lib/planos";
 import { readFileSync } from "node:fs";
 
 const segundaAs14 = new Date("2026-11-09T17:00:00Z");
 
 describe("carteira de saques", () => {
+  it("requires both purchase and confirmation on November 14 Brasília for the same paid plan", () => {
+    const now = new Date("2026-11-15T08:30:00-03:00");
+    const plan = { created_at: "2026-11-15T01:00:00Z", confirmed_at: "2026-11-15T02:59:59Z", status: "ativo", plan_id: "pos-fixado", amount: 100 };
+    expect(elegivelSaqueEspecial([plan], now)).toBe(true);
+    expect(elegivelSaqueEspecial([{ ...plan, created_at: "2026-11-13T22:00:00-03:00" }], now)).toBe(false);
+    expect(elegivelSaqueEspecial([{ ...plan, confirmed_at: "2026-11-15T03:00:00Z" }], now)).toBe(false);
+    expect(elegivelSaqueEspecial([{ ...plan, status: "pendente" }], now)).toBe(false);
+    expect(elegivelSaqueEspecial([{ ...plan, plan_id: "gratis-3", amount: 0 }], now)).toBe(false);
+    expect(elegivelSaqueEspecial([{ ...plan, cancelled_at: "2026-11-14T23:00:00-03:00" }], now)).toBe(false);
+    expect(elegivelSaqueEspecial([], now)).toBe(false);
+    expect(elegivelSaqueEspecial([], new Date("2026-11-16T10:00:00-03:00"))).toBe(true);
+  });
   it("removes the special notice exactly at 09:30 Brasília on November 15", () => {
     expect(avisoHorarioEspecialVisivel(new Date("2026-11-14T22:00:00-03:00"))).toBe(true);
     expect(avisoHorarioEspecialVisivel(new Date("2026-11-15T09:29:59-03:00"))).toBe(true);

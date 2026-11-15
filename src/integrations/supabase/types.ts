@@ -459,6 +459,7 @@ export type Database = {
         }
       }
       assert_account_access: { Args: never; Returns: undefined }
+      assert_special_withdrawal_eligible: { Args: never; Returns: undefined }
       attach_withdrawal_receipt: {
         Args: { _file_path: string; _withdrawal_id: string }
         Returns: undefined
@@ -627,6 +628,7 @@ export type Database = {
         }
       }
       set_referrer: { Args: { _code: string }; Returns: boolean }
+      special_withdrawal_eligible: { Args: { _at: string }; Returns: boolean }
       spin_referral_roulette: {
         Args: { _spin_id: string }
         Returns: {
