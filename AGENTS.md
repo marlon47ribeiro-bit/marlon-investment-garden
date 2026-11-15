@@ -33,3 +33,4 @@
 - Ban accounts through role-checked server actions plus database deny policies and guards for existing JWTs; cancellation uses separate immutable metadata, blocks new earnings/redemptions, and leaves contract status and all recorded financial values untouched to preserve accounting history.
 - Wallet and withdrawal notices share an explicit timezone-qualified expiry and client clock with a deadline timer and focus resync, so special notices disappear without navigation.
 - Special-day withdrawal eligibility is owner-bound and checked in both withdrawal RPCs and the insertion trigger; match purchase and confirmation dates on the same paid, uncancelled investment without changing normal accounting or cycle release rules.
+- In-app expiry notices use owner-scoped contract snapshots and durable private acknowledgements; client clocks reveal due notices without changing financial status or requiring scheduled financial writes.

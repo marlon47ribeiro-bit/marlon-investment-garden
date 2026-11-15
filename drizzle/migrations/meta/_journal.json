@@ -204,6 +204,20 @@
       "when": 1794707441942,
       "tag": "0028_automatic_free_plan_on_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794707984651,
+      "tag": "0029_private_plan_expiry_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794708039511,
+      "tag": "0030_restrict_expiry_acknowledgement_grants",
+      "breakpoints": true
     }
   ]
 }

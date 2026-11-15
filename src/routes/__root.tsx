@@ -20,6 +20,7 @@ import { createIdentityCacheGuard } from "@/lib/auth-cache";
 import { SaquesBanner } from "@/components/SaquesBanner";
 import { InvestimentosBanner } from "@/components/InvestimentosBanner";
 import { PlatformAge } from "@/components/PlatformAge";
+import { PlanExpiryNotifications } from "@/components/PlanExpiryNotifications";
 
 function NotFoundComponent() {
   return (
@@ -146,6 +147,7 @@ function RootComponent() {
       <AnuncioWhatsapp />
       <SaquesBanner />
       <InvestimentosBanner />
+      <PlanExpiryNotifications />
       <main>
         <Outlet />
       </main>

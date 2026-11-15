@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { planoExpirado } from "@/lib/admin-investments";
+import { planoExpirado, terminoPlano } from "@/lib/admin-investments";
 import { PLANOS } from "@/lib/planos";
+import { dataPagamento, horarioPagamento } from "@/lib/withdrawal-banner";
 
 describe("admin plan grouping", () => {
+  it("shows the free plan's three-day expiry in Brasília across a UTC date boundary", () => {
+    const end = terminoPlano({ plan_id: "gratis-3", status: "ativo", confirmed_at: "2026-11-15T01:58:00Z" });
+    const iso = end?.toISOString() ?? null;
+    expect(iso).toBe("2026-11-18T01:58:00.000Z");
+    expect(dataPagamento(iso)).toBe("17/11/2026");
+    expect(horarioPagamento(iso)).toBe("22:58");
+  });
   for (const plan of PLANOS) {
     it(`detects expiry for ${plan.id} at the contracted end`, () => {
       const investment = { plan_id: plan.id, status: "ativo", confirmed_at: "2026-11-01T12:00:00Z", contracted_duration_days: plan.liquidezDias };

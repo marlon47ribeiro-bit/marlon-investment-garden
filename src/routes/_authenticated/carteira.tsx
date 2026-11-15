@@ -12,12 +12,13 @@ import { IndicacaoCard } from "@/components/IndicacaoCard";
 import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
 import { Button } from "@/components/ui/button";
 import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.functions";
-import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
+import { taxaResgatePlano } from "@/lib/rendimentos";
 import { saqueDentroDoHorario, horarioSaqueTexto, elegivelSaqueEspecial, RESTRICAO_SAQUE_ESPECIAL } from "@/lib/saques";
 import { investmentTerms } from "@/lib/investment-contract";
 import { planoExpirado } from "@/lib/admin-investments";
 import { SpecialWithdrawalNotice } from "@/components/SpecialWithdrawalNotice";
 import { useWithdrawalClock } from "@/hooks/use-withdrawal-clock";
+import { dataPagamento, horarioPagamento } from "@/lib/withdrawal-banner";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -146,13 +147,15 @@ function Carteira() {
               {lista.map((i) => {
                 const p = investmentTerms(i);
                 const vencido = planoExpirado(i, agora);
+                const termino = p && i.confirmed_at ? new Date(new Date(i.confirmed_at).getTime() + p.liquidezDias * 86_400_000) : null;
+                const terminoISO = termino && !Number.isNaN(termino.getTime()) ? termino.toISOString() : null;
                 return (
                   <li key={i.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-4">
                     <div className="min-w-0 break-words">
                       <p className="font-medium">{p?.nome ?? i.plan_id}</p>
-                      {p && <p className="text-xs text-muted-foreground">Prazo contratado: {p.liquidezDias} dias · {formatPct(p.taxaAnual)}{i.confirmed_at ? ` · término em ${new Date(new Date(i.confirmed_at).getTime() + p.liquidezDias * 86_400_000).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}</p>}
+                      {p && <p className="text-xs text-muted-foreground">Prazo contratado: {p.liquidezDias} dias · {formatPct(p.taxaAnual)}</p>}
+                      {terminoISO ? <p className="mt-1 text-xs text-muted-foreground">Vencimento: <time dateTime={terminoISO}>{dataPagamento(terminoISO)} às {horarioPagamento(terminoISO)}</time><span className="block">Horário de Brasília</span></p> : <p className="mt-1 text-xs text-muted-foreground">Vencimento definido após a confirmação</p>}
                       <p className="text-xs text-primary">Rendimentos lançados: {formatBRL(rendimentos.filter((r) => r.investment_id === i.id).reduce((s, r) => s + Number(r.amount), 0))}</p>
-                      {p?.gratis && i.confirmed_at && <p className="text-xs text-muted-foreground">{vencido ? "Encerrado em" : "Grátis até"} {fimPlanoGratis(i.confirmed_at).toLocaleDateString("pt-BR")}</p>}
                       <p className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("pt-BR")}{p && i.status === "ativo" ? ` · simulado +${formatBRL(simularRendimento(Number(i.amount), p.taxaAnual, p.liquidezDias))}` : ""}</p>
                     </div>
                     <div className="max-w-40 min-w-0 break-words text-right">

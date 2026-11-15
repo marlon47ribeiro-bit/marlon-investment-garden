@@ -249,6 +249,39 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_expiry_reads: {
+        Row: {
+          investment_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          investment_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          investment_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_expiry_reads_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: true
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_expiry_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           code: string
@@ -544,7 +577,20 @@ export type Database = {
         Returns: boolean
       }
       investment_cycle_days: { Args: { _plan_id: string }; Returns: number }
+      mark_plan_expiry_read: {
+        Args: { _investment_id: string }
+        Returns: undefined
+      }
       mark_withdrawals_seen: { Args: never; Returns: undefined }
+      my_plan_expiry_notices: {
+        Args: never
+        Returns: {
+          expires_at: string
+          investment_id: string
+          plan_name: string
+          read_at: string
+        }[]
+      }
       my_referral_stats: {
         Args: never
         Returns: {

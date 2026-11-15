@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Mostrar data e horário de vencimento em Brasília na carteira, inclusive grátis; prazos históricos preservados e celular conferido.
+- [x] Avisar clientes sobre cada plano vencido dentro da plataforma, com confirmação de leitura privada; aviso real e leitura persistente após recarregar conferidos, 30 testes aprovados, sem mudanças financeiras.
+
 - [x] Ativar automaticamente o grátis de 3 dias em novos perfis; concedido a 24 contas que nunca receberam, nenhuma elegível restante, 15 testes aprovados e carteira autenticada conferida, sem duplicatas ou mudanças em rendimentos/saques.
 
 - [x] Testar banner com dados fictícios: oito cenários em consulta somente leitura, eventos privados simulados e remoção por cancelamento/saída; nove testes aprovados, atualização periódica simulada no navegador sem recarregar e sem gravações financeiras.
