@@ -10,6 +10,7 @@ import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { validarRendimento } from "@/lib/rendimentos";
 import { supabase } from "@/integrations/supabase/client";
 import { planoExpirado } from "@/lib/admin-investments";
+import { CorrectEarning } from "@/components/CorrectEarning";
 
 export function RendimentosAdmin({ planId }: { planId?: string }) {
   const qc = useQueryClient();
@@ -47,6 +48,21 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
       <label className="min-w-0 text-sm">Rendimento (R$)<input aria-label="Rendimento (R$)" required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 min-w-0 w-full rounded-lg border bg-card p-3" /></label>
       <Button type="submit" disabled={!id || !!validarRendimento(numero) || mut.isPending} className="h-11"><Plus />{mut.isPending ? "Salvando..." : "Lançar rendimento"}</Button>
     </form>
-    <div className="mt-6 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="py-3 pr-4">Cliente / plano</th><th className="py-3 pr-4">Dia</th><th className="py-3 text-right">Rendimento</th></tr></thead><tbody>{historico.map((r) => { const i = investimentos.find((item) => item.id === r.investment_id); return <tr key={r.id} className="border-b"><td className="py-3 pr-4"><p className="break-all">{i?.user_email ?? r.user_id}</p><p className="text-xs text-muted-foreground">{getPlano(i?.plan_id ?? "")?.nome ?? i?.plan_id}</p></td><td className="whitespace-nowrap py-3 pr-4">{new Date(`${r.earning_date}T12:00:00`).toLocaleDateString("pt-BR")}</td><td className="py-3 text-right font-medium text-primary">{formatBRL(Number(r.amount))}</td></tr>; })}</tbody></table>{historico.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum rendimento lançado.</p>}</div>
+    <div className="mt-8">
+      <h3 className="text-xl font-semibold">Histórico e correções</h3>
+      <ul className="mt-3 divide-y">{historico.map(r => {
+        const i = investimentos.find(item => item.id === r.investment_id);
+        const nome = i?.contracted_plan_name ?? getPlano(i?.plan_id ?? "")?.nome ?? i?.plan_id;
+        const dia = new Date(`${r.earning_date}T12:00:00`).toLocaleDateString("pt-BR");
+        return <li key={r.id} className="min-w-0 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0"><p className="break-all text-sm font-medium">{i?.user_email ?? r.user_id}</p><p className="text-xs text-muted-foreground">{nome} · {i?.id.slice(0, 8)} · {dia}</p></div>
+            <div className="flex flex-wrap items-center gap-3"><strong className="text-primary">{formatBRL(Number(r.amount))}</strong>{userId && r.user_id !== userId && i && !i.cancelled_at && i.status === "ativo" && <CorrectEarning earningId={r.id} amount={Number(r.amount)} label={`${i.user_email ?? r.user_id} · ${nome} · ${dia}`} />}</div>
+          </div>
+          {r.adjustments.length > 0 && <details className="mt-2 text-sm"><summary className="cursor-pointer text-muted-foreground">Correções ({r.adjustments.length}) · original {formatBRL(Number(r.original_amount))}</summary><ul className="mt-2 space-y-2">{r.adjustments.map(a => <li key={a.id} className="break-words text-xs text-muted-foreground">{formatBRL(Number(a.previous_amount))} → {formatBRL(Number(a.corrected_amount))} · {new Date(a.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} (Brasília) · {a.reason} · ADM {a.created_by.slice(0, 8)}</li>)}</ul></details>}
+        </li>;
+      })}</ul>
+      {historico.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum rendimento lançado.</p>}
+    </div>
   </section>;
 }

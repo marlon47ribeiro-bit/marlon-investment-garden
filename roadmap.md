@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Permitir correção auditada de rendimentos por cliente/plano, com confirmação e saldo integrado; 29 testes aprovados, incluindo execução e releitura em banco fictício isolado, segurança e repetição; diálogo autenticado no celular e computador, zero correções reais realizadas.
+
 - [x] Separar rendimentos, planos e contas/banimentos em abas próprias no administrador; navegação autenticada no celular e computador, confirmação sem executar banimento e 28 testes conferidos, sem alterar valores.
 
 - [x] Mostrar data e horário de vencimento em Brasília na carteira, inclusive grátis; prazos históricos preservados e celular conferido.

@@ -160,6 +160,70 @@ export type Database = {
         }
         Relationships: []
       }
+      earning_adjustments: {
+        Row: {
+          amount: number
+          corrected_amount: number
+          created_at: string
+          created_by: string
+          earning_id: string
+          id: string
+          investment_id: string
+          previous_amount: number
+          reason: string
+          request_id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          corrected_amount: number
+          created_at?: string
+          created_by: string
+          earning_id: string
+          id?: string
+          investment_id: string
+          previous_amount: number
+          reason: string
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          corrected_amount?: number
+          created_at?: string
+          created_by?: string
+          earning_id?: string
+          id?: string
+          investment_id?: string
+          previous_amount?: number
+          reason?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "earning_adjustments_earning_id_fkey"
+            columns: ["earning_id"]
+            isOneToOne: false
+            referencedRelation: "investment_earnings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "earning_adjustments_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: false
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "earning_adjustments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       investment_earnings: {
         Row: {
           amount: number
@@ -517,6 +581,34 @@ export type Database = {
           invested_at: string
         }[]
       }
+      correct_daily_earning: {
+        Args: {
+          _corrected_amount: number
+          _earning_id: string
+          _expected_amount: number
+          _reason: string
+          _request_id: string
+        }
+        Returns: {
+          amount: number
+          corrected_amount: number
+          created_at: string
+          created_by: string
+          earning_id: string
+          id: string
+          investment_id: string
+          previous_amount: number
+          reason: string
+          request_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "earning_adjustments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       credit_daily_earning: {
         Args: { _amount: number; _date: string; _investment_id: string }
         Returns: {
@@ -554,6 +646,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      earnings_account_balance: { Args: { _uid: string }; Returns: number }
       ensure_daily_code: {
         Args: never
         Returns: {

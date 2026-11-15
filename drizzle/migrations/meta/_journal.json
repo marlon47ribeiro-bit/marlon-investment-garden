@@ -218,6 +218,20 @@
       "when": 1794708039511,
       "tag": "0030_restrict_expiry_acknowledgement_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794708649923,
+      "tag": "0031_immutable_earning_corrections",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794708726296,
+      "tag": "0032_restrict_earning_adjustment_writes",
+      "breakpoints": true
     }
   ]
 }
