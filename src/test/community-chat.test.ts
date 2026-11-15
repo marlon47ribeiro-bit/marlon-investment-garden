@@ -13,7 +13,8 @@ beforeAll(async () => {
     CREATE FUNCTION assert_account_access() RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF auth.uid() IS NULL OR current_setting('app.banned',true)='true' THEN RAISE EXCEPTION 'Acesso negado'; END IF; END $$;
     CREATE FUNCTION account_access_allowed() RETURNS boolean LANGUAGE sql AS $$ SELECT auth.uid() IS NOT NULL $$;
     CREATE FUNCTION has_role(uuid,text) RETURNS boolean LANGUAGE sql AS $$ SELECT $1=auth.uid() AND $1='${admin}'::uuid $$;
-    CREATE FUNCTION realtime.send(jsonb,text,text,boolean) RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+    CREATE TABLE realtime.test_events(payload jsonb,event text,topic text,private boolean);
+    CREATE FUNCTION realtime.send(jsonb,text,text,boolean) RETURNS void LANGUAGE plpgsql AS $$ BEGIN INSERT INTO realtime.test_events VALUES($1,$2,$3,$4); END $$;
     CREATE FUNCTION realtime.topic() RETURNS text LANGUAGE sql AS $$ SELECT ''::text $$;
     CREATE TABLE realtime.messages(id uuid); ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
     CREATE TABLE profiles(user_id uuid PRIMARY KEY,code text); CREATE TABLE account_bans(user_id uuid);
@@ -60,4 +61,17 @@ it('denies banned and anonymous accounts',async () => {
   await expect(db.query(`SELECT send_community_message('Bloqueado')`)).rejects.toThrow('Acesso negado');
   await db.exec('RESET ROLE; SET ROLE anon');
   await expect(db.query('SELECT * FROM list_community_messages()')).rejects.toThrow('permission denied');
+});
+it('broadcasts only empty private events to registered recipients',async () => {
+  await db.exec('RESET ROLE');
+  const events=(await db.query<{payload: object; event: string; topic: string; private: boolean}>('SELECT * FROM realtime.test_events')).rows;
+  expect(events).toHaveLength(4);
+  expect(events.map(e=>e.topic).sort()).toEqual([`community-chat:${admin}`,`community-chat:${admin}`,`community-chat:${customer}`,`community-chat:${customer}`].sort());
+  for(const event of events) {
+    expect(event.payload).toEqual({}); expect(event.private).toBe(true); expect(event.event).toBe('chat-changed');
+  }
+});
+it('cannot send a message as an identity without a registered profile',async () => {
+  await db.exec("SET ROLE authenticated; SET app.banned='false'; SET app.uid='00000000-0000-4000-8000-000000000099'");
+  await expect(db.query("SELECT send_community_message('Sem cadastro')")).rejects.toThrow('foreign key');
 });

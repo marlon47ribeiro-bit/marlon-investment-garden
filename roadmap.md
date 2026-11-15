@@ -1,5 +1,9 @@
 # Tarefas
 
+- [ ] Permitir compartilhar comprovantes no chat; definir formato para não expor dados bancários pessoais ao grupo.
+
+- [ ] Testar chat exclusivamente com contas fictícias: envio/releitura, eventos privados, acesso cadastrado, privacidade e moderação, sem operações financeiras.
+
 - [x] Criar chat comum com acesso automático aos cadastrados, mensagens em tempo real, códigos sem e-mails, limites de envio e moderação administrativa; envio e recebimento em duas páginas conferidos, cliente sem moderação e mensagem de teste ocultada.
 
 - [x] Adicionar atividade coletiva com semanas encerradas, grupos mínimos e totais aproximados sem identificadores; 24 testes aprovados junto ao chat e banners privados, celular sem cortes, análise básica sem avisos. Sem grupo histórico suficiente ainda: nenhum total fictício exibido.
