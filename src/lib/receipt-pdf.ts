@@ -8,7 +8,7 @@ const PREVIEW_MAX_SIDE = 1800;
 async function previewImage(file: Pick<File, "type" | "arrayBuffer">, bytes: Uint8Array) {
   if (typeof createImageBitmap !== "function" || typeof document === "undefined") return null;
   try {
-    const bitmap = await createImageBitmap(new Blob([bytes], { type: file.type }));
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: file.type }));
     const scale = Math.min(1, PREVIEW_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
