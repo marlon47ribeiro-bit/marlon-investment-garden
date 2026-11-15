@@ -21,6 +21,7 @@
 - Withdrawal banner RPCs return own records to customers, all to admins, with only codes/net amounts/payment times; use America/Sao_Paulo and keep table permissions private.
 - Paid withdrawal transitions send data-free private per-user realtime doorbells; clients re-fetch the narrow banner RPC and keep periodic refresh as a reconnect fallback.
 - Investment banner RPCs return own confirmed paid records to customers, all to admins, with codes/principal/purchase times; use America/Sao_Paulo and private data-free doorbells with periodic fallback, keeping RLS private.
+- Collective summaries hide small/current-week cohorts; chat uses authenticated rate-limited RPCs, coded senders and private doorbells to protect account data.
 - Administrator lifecycle grouping uses confirmed_at plus the catalog duration for presentation only; expired plans remain accessible for historical earnings without changing database status or withdrawal eligibility.
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
 - Keep administrator earnings, plan catalog and account/ban management in separate tab views, reusing existing authorized actions so organization changes do not change permissions or accounting.

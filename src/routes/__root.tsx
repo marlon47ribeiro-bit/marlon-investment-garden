@@ -21,6 +21,7 @@ import { SaquesBanner } from "@/components/SaquesBanner";
 import { InvestimentosBanner } from "@/components/InvestimentosBanner";
 import { PlatformAge } from "@/components/PlatformAge";
 import { PlanExpiryNotifications } from "@/components/PlanExpiryNotifications";
+import { CollectiveActivityBanner } from "@/components/CollectiveActivityBanner";
 
 function NotFoundComponent() {
   return (
@@ -145,6 +146,7 @@ function RootComponent() {
       <SiteHeader />
       <PlatformAge />
       <AnuncioWhatsapp />
+      <CollectiveActivityBanner />
       <SaquesBanner />
       <InvestimentosBanner />
       <PlanExpiryNotifications />

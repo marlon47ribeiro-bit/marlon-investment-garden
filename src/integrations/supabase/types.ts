@@ -142,6 +142,38 @@ export type Database = {
         }
         Relationships: []
       }
+      community_messages: {
+        Row: {
+          body: string
+          created_at: string
+          hidden_at: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       daily_codes: {
         Row: {
           code: string
@@ -566,6 +598,15 @@ export type Database = {
         Args: { _investment_id: string; _reason: string }
         Returns: undefined
       }
+      collective_activity_banner: {
+        Args: never
+        Returns: {
+          amount_floor: number
+          category: string
+          customers_floor: number
+          week_start: string
+        }[]
+      }
       confirmed_investment_banner: {
         Args: never
         Returns: {
@@ -669,7 +710,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      hide_community_message: { Args: { _id: string }; Returns: undefined }
       investment_cycle_days: { Args: { _plan_id: string }; Returns: number }
+      list_community_messages: {
+        Args: never
+        Returns: {
+          body: string
+          id: string
+          mine: boolean
+          sender_code: string
+          sent_at: string
+        }[]
+      }
       mark_plan_expiry_read: {
         Args: { _investment_id: string }
         Returns: undefined
@@ -781,6 +833,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      send_community_message: { Args: { _body: string }; Returns: string }
       set_referrer: { Args: { _code: string }; Returns: boolean }
       special_withdrawal_eligible: { Args: { _at: string }; Returns: boolean }
       spin_referral_roulette: {

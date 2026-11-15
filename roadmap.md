@@ -1,5 +1,9 @@
 # Tarefas
 
+- [x] Criar chat comum com acesso automático aos cadastrados, mensagens em tempo real, códigos sem e-mails, limites de envio e moderação administrativa; envio e recebimento em duas páginas conferidos, cliente sem moderação e mensagem de teste ocultada.
+
+- [x] Adicionar atividade coletiva com semanas encerradas, grupos mínimos e totais aproximados sem identificadores; 24 testes aprovados junto ao chat e banners privados, celular sem cortes, análise básica sem avisos. Sem grupo histórico suficiente ainda: nenhum total fictício exibido.
+
 - [x] Restringir os quatro leitores dos banners financeiros ao próprio cliente ou administrador; 27 testes aprovados, definições aplicadas verificadas e sessões reais de cliente/administrador conferidas. Seis avisos selecionados concluídos, nenhum outro alterado e nenhum valor movimentado.
 
 - [x] Mostrar saldo oficial disponível para saque na aba de correções e no diálogo, com busca por e-mail, eventos privados e atualização periódica; 62 saldos e busca conferidos em sessão administrativa, celular sem cortes e 16 testes aprovados, sem alterar valores.

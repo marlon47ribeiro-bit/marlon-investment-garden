@@ -246,6 +246,20 @@
       "when": 1794710289498,
       "tag": "0034_owner_scoped_financial_banners",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794710487497,
+      "tag": "0035_privacy_safe_collective_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794710580694,
+      "tag": "0036_authenticated_community_chat",
+      "breakpoints": true
     }
   ]
 }

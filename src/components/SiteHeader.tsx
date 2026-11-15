@@ -53,6 +53,7 @@ export function SiteHeader() {
               <Link to="/carteira" className={link} activeProps={{ className: "text-foreground" }}>Carteira</Link>
               <Link to="/codigo" className={link} activeProps={{ className: "text-foreground" }}>Código</Link>
               <Link to="/roleta" className={link} activeProps={{ className: "text-foreground" }}>Roleta</Link>
+              <Link to="/chat" className={link} activeProps={{ className: "text-foreground" }}>Chat</Link>
               <Link to="/saques" className={`${link} relative`} activeProps={{ className: "text-foreground" }} aria-label={avisos > 0 ? `Saques, ${avisos} novidade(s)` : undefined}>
                 Saques
                 {avisos > 0 && <span className="absolute -right-3 -top-2 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-semibold text-destructive-foreground">{avisos}</span>}

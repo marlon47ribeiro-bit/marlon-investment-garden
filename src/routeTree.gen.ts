@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RiscosRouteImport } from './routes/riscos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCarteiraRouteImport } from './routes/_authenticated/carteira'
+import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedCodigoRouteImport } from './routes/_authenticated/codigo'
 import { Route as AuthenticatedRoletaRouteImport } from './routes/_authenticated/roleta'
 import { Route as AuthenticatedSaquesRouteImport } from './routes/_authenticated/saques'
@@ -61,6 +62,11 @@ const AuthenticatedCarteiraRoute = AuthenticatedCarteiraRouteImport.update({
   path: '/carteira',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCodigoRoute = AuthenticatedCodigoRouteImport.update({
   id: '/codigo',
   path: '/codigo',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/riscos': typeof RiscosRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/carteira': typeof AuthenticatedCarteiraRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/codigo': typeof AuthenticatedCodigoRoute
   '/roleta': typeof AuthenticatedRoletaRoute
   '/saques': typeof AuthenticatedSaquesRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/riscos': typeof RiscosRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/carteira': typeof AuthenticatedCarteiraRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/codigo': typeof AuthenticatedCodigoRoute
   '/roleta': typeof AuthenticatedRoletaRoute
   '/saques': typeof AuthenticatedSaquesRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/riscos': typeof RiscosRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/carteira': typeof AuthenticatedCarteiraRoute
+  '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/codigo': typeof AuthenticatedCodigoRoute
   '/_authenticated/roleta': typeof AuthenticatedRoletaRoute
   '/_authenticated/saques': typeof AuthenticatedSaquesRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/riscos'
     | '/admin'
     | '/carteira'
+    | '/chat'
     | '/codigo'
     | '/roleta'
     | '/saques'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/riscos'
     | '/admin'
     | '/carteira'
+    | '/chat'
     | '/codigo'
     | '/roleta'
     | '/saques'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/riscos'
     | '/_authenticated/admin'
     | '/_authenticated/carteira'
+    | '/_authenticated/chat'
     | '/_authenticated/codigo'
     | '/_authenticated/roleta'
     | '/_authenticated/saques'
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarteiraRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/chat': {
+      id: '/_authenticated/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/codigo': {
       id: '/_authenticated/codigo'
       path: '/codigo'
@@ -268,6 +287,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCarteiraRoute: typeof AuthenticatedCarteiraRoute
+  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedCodigoRoute: typeof AuthenticatedCodigoRoute
   AuthenticatedRoletaRoute: typeof AuthenticatedRoletaRoute
   AuthenticatedSaquesRoute: typeof AuthenticatedSaquesRoute
@@ -277,6 +297,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCarteiraRoute: AuthenticatedCarteiraRoute,
+  AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedCodigoRoute: AuthenticatedCodigoRoute,
   AuthenticatedRoletaRoute: AuthenticatedRoletaRoute,
   AuthenticatedSaquesRoute: AuthenticatedSaquesRoute,
