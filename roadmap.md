@@ -1,5 +1,8 @@
 # Tarefas
 
+- [x] Testar banner com dados fictícios: oito cenários em consulta somente leitura, eventos privados simulados e remoção por cancelamento/saída; nove testes aprovados, atualização periódica simulada no navegador sem recarregar e sem gravações financeiras.
+- [x] Mostrar data e horário de compra no banner de investimentos em Brasília; leitura autenticada e celular sem cortes conferidos, mantendo eventos privados e sem expor nomes ou contatos.
+
 - [x] Adicionar banner de investimentos confirmados com ID e valor; 20 registros reais, conexão privada ativa, pausa e celular sem cortes verificados; sete testes aprovados, sem movimentar valores para simular confirmações.
 
 - [x] Restringir saques e resgates de 15/11 a clientes com plano pago comprado e confirmado em 14/11 (Brasília); três clientes elegíveis, três caminhos protegidos, conta inelegível bloqueada na leitura real e interface, 18 testes aprovados; saldos e prazos intactos.

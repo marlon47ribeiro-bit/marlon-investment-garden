@@ -476,6 +476,14 @@ export type Database = {
           client_code: string
         }[]
       }
+      confirmed_investment_banner_with_time: {
+        Args: never
+        Returns: {
+          amount: number
+          client_code: string
+          invested_at: string
+        }[]
+      }
       credit_daily_earning: {
         Args: { _amount: number; _date: string; _investment_id: string }
         Returns: {

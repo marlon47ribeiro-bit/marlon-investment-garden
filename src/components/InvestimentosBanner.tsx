@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { listarInvestimentosBanner } from "@/lib/investment-banner.functions";
 import { formatBRL } from "@/lib/planos";
+import { dataPagamento, horarioPagamento } from "@/lib/withdrawal-banner";
 
 export function InvestimentosBanner() {
   const qc = useQueryClient();
@@ -74,10 +75,13 @@ export function InvestimentosBanner() {
       {isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando...</p> : error ? <p className="mt-2 text-sm text-muted-foreground">Saques indisponíveis no momento.</p> : investimentos.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum investimento confirmado ainda.</p> :
         <ul ref={listRef} className="relative mt-2 flex min-w-0 max-w-full snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:mt-3" tabIndex={0} aria-label="Últimos investimentos confirmados" onPointerEnter={event => { if (event.pointerType === "mouse") interactionRef.current = true; }} onPointerLeave={() => { interactionRef.current = false; }} onPointerDown={() => { interactionRef.current = true; }} onPointerUp={() => { interactionRef.current = false; resumeAtRef.current = Date.now() + 4_000; }} onPointerCancel={() => { interactionRef.current = false; resumeAtRef.current = Date.now() + 4_000; }} onWheel={() => { resumeAtRef.current = Date.now() + 4_000; }}>
           {investimentos.map((s, index) => {
+            const data = dataPagamento(s.invested_at);
+            const horario = horarioPagamento(s.invested_at);
             return <li key={`${s.client_code}-${index}`} className="grid w-full min-w-0 shrink-0 snap-start grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-lg border border-primary/25 bg-background px-3 py-2 text-sm sm:w-64 sm:px-4 sm:py-3">
               <span className="min-w-0 text-muted-foreground">ID <strong className="break-all text-foreground">{s.client_code}</strong></span>
               <strong className="shrink-0 whitespace-nowrap text-primary tabular-nums">{formatBRL(Number(s.amount))}</strong>
               <span className="col-span-2 inline-flex items-center gap-1 text-xs font-semibold text-primary"><BadgeCheck className="size-3.5 shrink-0" />Investiu · Confirmado</span>
+              <span className="col-span-2 min-w-0 text-xs text-muted-foreground">{data && horario && s.invested_at ? <time dateTime={s.invested_at} className="block tabular-nums"><span className="block">{data} às {horario}</span><span className="block">Horário de Brasília</span></time> : "Data e horário não registrados"}</span>
             </li>;
           })}
         </ul>}
