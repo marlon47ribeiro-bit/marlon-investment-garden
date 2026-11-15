@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Revalidar saques de clientes com compra e confirmação em 14/11: 57 testes isolados aprovados, incluindo pedido e releitura às 09:37, 10:30 e 11:29:59; cinco clientes elegíveis encontrados por leitura, sem saques reais.
+
 - [x] Prorrogar os saques de 15/11 até antes das 11:30 de Brasília, mantendo elegibilidade e valores; atualizar aviso e testar limites.
 
 - [x] Estender os saques de 15/11 até antes de 10:30 de Brasília, atualizar avisos e testar limites; 44 testes fictícios aprovados, elegibilidade e saldos preservados.

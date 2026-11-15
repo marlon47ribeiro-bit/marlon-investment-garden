@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
-import { beforeAll, afterAll, expect, it } from "vitest";
+import { beforeAll, afterAll, beforeEach, afterEach, expect, it } from "vitest";
 
 const db = new PGlite();
 const owner = "00000000-0000-4000-8000-000000000002";
@@ -34,15 +34,47 @@ beforeAll(async () => {
     CREATE TRIGGER withdrawal_hours BEFORE INSERT ON public.withdrawals FOR EACH ROW EXECUTE FUNCTION public.enforce_withdrawal_window();`);
 }, 30000);
 afterAll(() => db.close());
+beforeEach(() => db.exec("BEGIN"));
+afterEach(() => db.exec("ROLLBACK"));
 
-it("accepts yesterday's confirmed paid customer at 11:29:59 Brasília through the RPC and insertion guard", async () => {
-  await db.exec("SET app.test_time='2026-11-15T11:29:59-03:00'");
-  const result = await db.query<{ amount: string }>("select (request_withdrawal(10,'fictional-pix')).amount");
+it.each(["08:30:00", "09:30:00", "09:37:00", "10:30:00", "11:00:00", "11:29:59"])("accepts yesterday's confirmed paid customer at %s Brasília and reads back the request", async (time) => {
+  await db.exec(`SET app.test_time='2026-11-15T${time}-03:00'`);
+  await db.query("select request_withdrawal(10,'fictional-pix')");
+  const result = await db.query<{ amount: string; fee: string; net_amount: string; user_id: string }>("select amount, fee, net_amount, user_id from withdrawals");
+  expect(result.rows).toHaveLength(1);
   expect(Number(result.rows[0]?.amount)).toBe(10);
+  expect(Number(result.rows[0]?.fee)).toBe(1);
+  expect(Number(result.rows[0]?.net_amount)).toBe(9);
+  expect(result.rows[0]?.user_id).toBe(owner);
 });
 it("rejects at exactly 11:30 Brasília without inserting another withdrawal", async () => {
-  await db.exec("SET app.test_time='2026-11-15T11:30:00-03:00'");
+  await db.exec("SET app.test_time='2026-11-15T11:30:00-03:00'; SAVEPOINT rejected_request");
   await expect(db.query("select request_withdrawal(10,'fictional-pix')")).rejects.toThrow("Saques");
+  await db.exec("ROLLBACK TO SAVEPOINT rejected_request");
+  const result = await db.query<{ count: number }>("select count(*)::int as count from withdrawals");
+  expect(result.rows[0]?.count).toBe(0);
+});
+
+it.each([
+  ["payment not confirmed", "confirmed_at=NULL"],
+  ["confirmation today", "confirmed_at='2026-11-15T00:00:00-03:00'"],
+  ["purchase before yesterday", "created_at='2026-11-13T23:59:59-03:00'"],
+  ["cancelled plan", "cancelled_at='2026-11-14T12:00:00-03:00'"],
+  ["free plan", "plan_id='gratis-3', amount=0"],
+  ["another customer's plan", "user_id='00000000-0000-4000-8000-000000000003'"],
+])("rejects %s through the actual withdrawal RPC", async (_, changes) => {
+  await db.exec(`SET app.test_time='2026-11-15T09:37:00-03:00'; UPDATE investments SET ${changes}`);
+  await expect(db.query("select request_withdrawal(10,'fictional-pix')")).rejects.toThrow("comprado e confirmado em 14/11");
+});
+
+it("accepts UTC dates on November 15 that are still yesterday in Brasília", async () => {
+  await db.exec("SET app.test_time='2026-11-15T09:37:00-03:00'; UPDATE investments SET created_at='2026-11-15T01:00:00Z', confirmed_at='2026-11-15T02:59:59Z'");
+  await db.query("select request_withdrawal(10,'fictional-pix')");
   const result = await db.query<{ count: number }>("select count(*)::int as count from withdrawals");
   expect(result.rows[0]?.count).toBe(1);
+});
+
+it("still rejects insufficient spendable balance for an otherwise eligible customer", async () => {
+  await db.exec("SET app.test_time='2026-11-15T09:37:00-03:00'; CREATE OR REPLACE FUNCTION public.my_withdrawal_balance() RETURNS numeric LANGUAGE sql AS $$ SELECT 9.99::numeric $$");
+  await expect(db.query("select request_withdrawal(10,'fictional-pix')")).rejects.toThrow("Saldo disponível insuficiente");
 });
