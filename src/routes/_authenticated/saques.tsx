@@ -151,7 +151,7 @@ function Saques() {
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Button type="button" variant="outline" onClick={() => setConfirmando(false)} className="flex-1 rounded-full">Voltar e corrigir</Button>
                   <Button type="button" disabled={mut.isPending} onClick={confirmarSaque} className="flex-1 rounded-full">
-                    <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Confirmar saque"}
+                    <ArrowDownToLine className="size-4" /> {mut.isPending ? "Enviando pedido..." : "Confirmar saque"}
                   </Button>
                 </div>
               </div>
