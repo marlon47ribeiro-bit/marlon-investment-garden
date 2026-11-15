@@ -59,6 +59,7 @@ function Saques() {
   const [chavePix, setChavePix] = useState("");
   const [confirmando, setConfirmando] = useState(false);
   const enviandoRef = useRef(false);
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
@@ -72,6 +73,7 @@ function Saques() {
   const confirmarSaque = () => {
     if (enviandoRef.current || mut.isPending) return;
     enviandoRef.current = true;
+    setErroEnvio(null);
     mut.mutate();
   };
 
@@ -82,10 +84,11 @@ function Saques() {
       toast.success(`Saque solicitado. Você receberá ${formatBRL(Number(saque.net_amount))} após a confirmação.`);
       setChavePix("");
       setConfirmando(false);
+      setErroEnvio(null);
       qc.invalidateQueries({ queryKey: ["meus-saques"] });
       qc.invalidateQueries({ queryKey: ["saldo-saque"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => setErroEnvio(e.message),
   });
 
   return (
@@ -148,8 +151,15 @@ function Saques() {
                   <div className="flex justify-between gap-4 font-medium"><span>Você recebe</span><span>{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
                 </div>
                 <p className="text-xs text-muted-foreground">O Pix será enviado para a chave acima. Se estiver errada, volte e corrija antes de confirmar.</p>
+                {erroEnvio && (
+                  <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+                    <p className="font-semibold">Não foi possível enviar seu pedido</p>
+                    <p className="mt-1">{erroEnvio}</p>
+                    <p className="mt-1">Seus dados continuam preenchidos. Verifique e toque em "Confirmar saque" para tentar novamente.</p>
+                  </div>
+                )}
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <Button type="button" variant="outline" onClick={() => setConfirmando(false)} className="flex-1 rounded-full">Voltar e corrigir</Button>
+                  <Button type="button" variant="outline" onClick={() => { setConfirmando(false); setErroEnvio(null); }} className="flex-1 rounded-full">Voltar e corrigir</Button>
                   <Button type="button" disabled={mut.isPending} onClick={confirmarSaque} className="flex-1 rounded-full">
                     <ArrowDownToLine className="size-4" /> {mut.isPending ? "Enviando pedido..." : "Confirmar saque"}
                   </Button>
