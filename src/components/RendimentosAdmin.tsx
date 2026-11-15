@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { planoExpirado } from "@/lib/admin-investments";
 import { CorrectEarning } from "@/components/CorrectEarning";
 
-export function RendimentosAdmin({ planId }: { planId?: string }) {
+export function RendimentosAdmin({ planId, mode = "earnings" }: { planId?: string; mode?: "earnings" | "corrections" }) {
   const qc = useQueryClient();
   const listar = useServerFn(listAllInvestments);
   const listarGanhos = useServerFn(listarRendimentosAdmin);
@@ -20,6 +20,7 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
   const { data: investimentos = [], error: erroInvestimentos } = useQuery({ queryKey: ["todas"], queryFn: () => listar() });
   const { data: rendimentos = [], error: erroRendimentos } = useQuery({ queryKey: ["rendimentos-admin"], queryFn: () => listarGanhos() });
   const [id, setId] = useState("");
+  const [buscaEmail, setBuscaEmail] = useState("");
   const [grupo, setGrupo] = useState("ativos");
   const [userId, setUserId] = useState<string | null>(null);
   useEffect(() => {
@@ -28,7 +29,11 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
   const [valor, setValor] = useState("");
   const [data, setData] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
   const ativos = investimentos.filter((i) => userId && i.user_id !== userId && !i.cancelled_at && i.status === "ativo" && i.confirmed_at && (!planId || i.plan_id === planId) && planoExpirado(i, new Date()) === (grupo === "expirados"));
-  const historico = rendimentos.filter(r => !planId || investimentos.some(i => i.id === r.investment_id && i.plan_id === planId));
+  const historico = rendimentos.filter(r => {
+    const i = investimentos.find(item => item.id === r.investment_id);
+    return (!planId || i?.plan_id === planId) && (!buscaEmail.trim() || (i?.user_email ?? "").toLocaleLowerCase("pt-BR").includes(buscaEmail.trim().toLocaleLowerCase("pt-BR")));
+  });
+  const planosComRendimentos = investimentos.filter(i => historico.some(r => r.investment_id === i.id));
   const numero = Number(valor.replace(",", "."));
   const mut = useMutation({
     mutationFn: () => lancar({ data: { investmentId: id, amount: numero, date: data } }),
@@ -36,7 +41,17 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
   return <section className="mt-8 min-w-0">
-    <h2 className="text-2xl font-semibold">Lançar rendimentos</h2>
+    <h2 className="text-2xl font-semibold">{mode === "corrections" ? "Corrigir saldos de rendimentos" : "Lançar rendimentos"}</h2>
+    {mode === "corrections" && <>
+      <label className="mt-4 block max-w-lg text-sm">Gmail ou e-mail do cliente<input type="search" aria-label="Buscar rendimentos pelo e-mail do cliente" placeholder="Digite o e-mail do cliente" value={buscaEmail} onChange={e => setBuscaEmail(e.target.value)} className="mt-1 w-full rounded-lg border bg-card p-3" /></label>
+      <div className="mt-6"><h3 className="text-xl font-semibold">Saldos lançados por plano</h3><ul className="mt-3 divide-y">{planosComRendimentos.map(i => {
+        const ganhos = historico.filter(r => r.investment_id === i.id);
+        const original = ganhos.reduce((s, r) => s + Number(r.original_amount), 0);
+        const atual = ganhos.reduce((s, r) => s + Number(r.amount), 0);
+        return <li key={i.id} className="min-w-0 py-4"><p className="break-all text-sm font-medium">{i.user_email ?? i.user_id}</p><p className="text-xs text-muted-foreground">{i.contracted_plan_name ?? getPlano(i.plan_id)?.nome} · {i.id.slice(0, 8)}</p><dl className="mt-2 grid gap-1 text-sm"><div className="flex flex-wrap justify-between gap-2"><dt>Originais</dt><dd>{formatBRL(original)}</dd></div><div className="flex flex-wrap justify-between gap-2"><dt>Ajustes</dt><dd>{formatBRL(Math.round((atual - original) * 100) / 100)}</dd></div><div className="flex flex-wrap justify-between gap-2 font-semibold text-primary"><dt>Rendimentos após ajustes</dt><dd>{formatBRL(atual)}</dd></div></dl></li>;
+      })}</ul>{planosComRendimentos.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhum plano com rendimentos para esta busca.</p>}</div>
+    </>}
+    {mode === "earnings" && <>
     <label className="mt-4 block max-w-sm text-sm">Situação dos planos<select aria-label="Situação dos planos" value={grupo} onChange={e => { setGrupo(e.target.value); setId(""); }} className="mt-1 w-full rounded-lg border bg-card p-3"><option value="ativos">Planos em andamento</option><option value="expirados">Planos expirados · lançamentos anteriores</option></select></label>
     {(erroInvestimentos || erroRendimentos) && <p role="alert" className="mt-3 text-sm text-destructive">Não foi possível carregar os rendimentos.</p>}
     <form onSubmit={(e) => { e.preventDefault(); if (id && !validarRendimento(numero)) mut.mutate(); }} className="mt-5 grid items-end gap-4 md:grid-cols-[minmax(0,2fr)_1fr_1fr_auto]">
@@ -48,8 +63,9 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
       <label className="min-w-0 text-sm">Rendimento (R$)<input aria-label="Rendimento (R$)" required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="mt-1 min-w-0 w-full rounded-lg border bg-card p-3" /></label>
       <Button type="submit" disabled={!id || !!validarRendimento(numero) || mut.isPending} className="h-11"><Plus />{mut.isPending ? "Salvando..." : "Lançar rendimento"}</Button>
     </form>
+    </>}
     <div className="mt-8">
-      <h3 className="text-xl font-semibold">Histórico e correções</h3>
+      <h3 className="text-xl font-semibold">{mode === "corrections" ? "Lançamentos para corrigir" : "Histórico de rendimentos"}</h3>
       <ul className="mt-3 divide-y">{historico.map(r => {
         const i = investimentos.find(item => item.id === r.investment_id);
         const nome = i?.contracted_plan_name ?? getPlano(i?.plan_id ?? "")?.nome ?? i?.plan_id;
@@ -57,7 +73,7 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
         return <li key={r.id} className="min-w-0 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0"><p className="break-all text-sm font-medium">{i?.user_email ?? r.user_id}</p><p className="text-xs text-muted-foreground">{nome} · {i?.id.slice(0, 8)} · {dia}</p></div>
-            <div className="flex flex-wrap items-center gap-3"><strong className="text-primary">{formatBRL(Number(r.amount))}</strong>{userId && r.user_id !== userId && i && !i.cancelled_at && i.status === "ativo" && <CorrectEarning earningId={r.id} amount={Number(r.amount)} label={`${i.user_email ?? r.user_id} · ${nome} · ${dia}`} />}</div>
+            <div className="flex flex-wrap items-center gap-3"><strong className="text-primary">{formatBRL(Number(r.amount))}</strong>{mode === "corrections" && userId && r.user_id !== userId && i && !i.cancelled_at && i.status === "ativo" && <CorrectEarning earningId={r.id} amount={Number(r.amount)} label={`${i.user_email ?? r.user_id} · ${nome} · ${dia}`} />}</div>
           </div>
           {r.adjustments.length > 0 && <details className="mt-2 text-sm"><summary className="cursor-pointer text-muted-foreground">Correções ({r.adjustments.length}) · original {formatBRL(Number(r.original_amount))}</summary><ul className="mt-2 space-y-2">{r.adjustments.map(a => <li key={a.id} className="break-words text-xs text-muted-foreground">{formatBRL(Number(a.previous_amount))} → {formatBRL(Number(a.corrected_amount))} · {new Date(a.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} (Brasília) · {a.reason} · ADM {a.created_by.slice(0, 8)}</li>)}</ul></details>}
         </li>;

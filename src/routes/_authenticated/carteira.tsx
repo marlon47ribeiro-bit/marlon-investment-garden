@@ -19,6 +19,7 @@ import { planoExpirado } from "@/lib/admin-investments";
 import { SpecialWithdrawalNotice } from "@/components/SpecialWithdrawalNotice";
 import { useWithdrawalClock } from "@/hooks/use-withdrawal-clock";
 import { dataPagamento, horarioPagamento } from "@/lib/withdrawal-banner";
+import { WalletEarnings } from "@/components/WalletEarnings";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -155,7 +156,7 @@ function Carteira() {
                       <p className="font-medium">{p?.nome ?? i.plan_id}</p>
                       {p && <p className="text-xs text-muted-foreground">Prazo contratado: {p.liquidezDias} dias · {formatPct(p.taxaAnual)}</p>}
                       {terminoISO ? <p className="mt-1 text-xs text-muted-foreground">Vencimento: <time dateTime={terminoISO}>{dataPagamento(terminoISO)} às {horarioPagamento(terminoISO)}</time><span className="block">Horário de Brasília</span></p> : <p className="mt-1 text-xs text-muted-foreground">Vencimento definido após a confirmação</p>}
-                      <p className="text-xs text-primary">Rendimentos lançados: {formatBRL(rendimentos.filter((r) => r.investment_id === i.id).reduce((s, r) => s + Number(r.amount), 0))}</p>
+                      <p className="text-xs text-primary">Rendimentos após ajustes: {formatBRL(rendimentos.filter((r) => r.investment_id === i.id).reduce((s, r) => s + Number(r.amount), 0))}</p>
                       <p className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("pt-BR")}{p && i.status === "ativo" ? ` · simulado +${formatBRL(simularRendimento(Number(i.amount), p.taxaAnual, p.liquidezDias))}` : ""}</p>
                     </div>
                     <div className="max-w-40 min-w-0 break-words text-right">
@@ -173,6 +174,7 @@ function Carteira() {
                       <span className={`block text-xs ${i.cancelled_at || i.status === "recusado" ? "text-destructive" : vencido ? "text-muted-foreground" : i.status === "ativo" ? "text-success" : "text-muted-foreground"}`}>{i.cancelled_at ? `Cancelado · ${i.cancellation_reason}` : vencido ? "Plano inativo" : statusLabel[i.status]}</span>
                       {vencido && !i.cancelled_at && <p className="mt-1 text-xs text-muted-foreground">Seu plano já venceu</p>}
                     </div>
+                    <WalletEarnings earnings={rendimentos.filter(r => r.investment_id === i.id)} />
                   </li>
                 );
               })}

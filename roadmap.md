@@ -1,5 +1,9 @@
 # Tarefas
 
+- [x] Criar aba separada para corrigir rendimentos, com totais por cliente/plano e busca pelo e-mail; busca real, ausência de resultados e confirmação conferidas no celular e computador, sem modificar valores.
+
+- [x] Mostrar lançamentos originais e ajustes separados na carteira, com motivo e data em Brasília; exemplo fictício autenticado no celular e computador, sem cortes ou erros, 23 testes aprovados e nenhum valor real alterado.
+
 - [x] Permitir correção auditada de rendimentos por cliente/plano, com confirmação e saldo integrado; 29 testes aprovados, incluindo execução e releitura em banco fictício isolado, segurança e repetição; diálogo autenticado no celular e computador, zero correções reais realizadas.
 
 - [x] Separar rendimentos, planos e contas/banimentos em abas próprias no administrador; navegação autenticada no celular e computador, confirmação sem executar banimento e 28 testes conferidos, sem alterar valores.

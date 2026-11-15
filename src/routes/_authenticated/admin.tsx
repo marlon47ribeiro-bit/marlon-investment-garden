@@ -47,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-type Aba = "pagamentos" | "saques" | "rendimentos" | "expirados" | "planos" | "contas" | "codigo";
+type Aba = "pagamentos" | "saques" | "rendimentos" | "correcoes" | "expirados" | "planos" | "contas" | "codigo";
 type FiltroStatus = "pendente" | "ativo" | "recusado" | "todos";
 type FiltroSaque = "pendente" | "pago" | "recusado" | "todos";
 
@@ -206,6 +206,7 @@ function Admin() {
         <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 max-w-full flex-wrap gap-1" role="tablist" aria-label="Seções do painel">
             <TabButton active={aba === "rendimentos"} onClick={() => { setAba("rendimentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Rendimentos" count={ativos.length} />
+            <TabButton active={aba === "correcoes"} onClick={() => { setAba("correcoes"); setBusca(""); }} icon={<RefreshCw className="size-4" />} label="Corrigir saldos" />
             <TabButton active={aba === "planos"} onClick={() => { setAba("planos"); setBusca(""); }} icon={<WalletCards className="size-4" />} label="Planos" />
             <TabButton active={aba === "contas"} onClick={() => { setAba("contas"); setBusca(""); }} icon={<UsersRound className="size-4" />} label="Contas e banimentos" />
             <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
@@ -232,7 +233,7 @@ function Admin() {
           </div>
         ) : carregando ? (
           <p className="py-16 text-center text-muted-foreground">Carregando os dados do painel...</p>
-        ) : aba === "rendimentos" ? <RendimentosAdmin /> : aba === "pagamentos" || aba === "expirados" ? (
+        ) : aba === "rendimentos" || aba === "correcoes" ? <RendimentosAdmin key={aba} mode={aba === "correcoes" ? "corrections" : "earnings"} /> : aba === "pagamentos" || aba === "expirados" ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
             <div className="overflow-hidden rounded-2xl border bg-card">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
