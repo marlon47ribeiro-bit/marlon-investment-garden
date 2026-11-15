@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
-import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial, bloqueiosSaque, motivoBloqueioEspecial } from "@/lib/saques";
+import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial, bloqueiosSaque, motivoBloqueioEspecial, TIPOS_CHAVE_PIX, normalizarChavePix, validarChavePix, type TipoChavePix } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
@@ -55,19 +55,20 @@ function Saques() {
     void marcarVistas().then(() => qc.invalidateQueries({ queryKey: ["notificacoes-saque"] }));
   }, [saques]);
   const [valor, setValor] = useState("10");
+  const [tipoChave, setTipoChave] = useState<TipoChavePix>("cpf");
   const [chavePix, setChavePix] = useState("");
   const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
-  const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) });
+  const erro = validarSaque({ valor: numero, saldo, chavePix, agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) }) ?? validarChavePix(tipoChave, chavePix);
   const bloqueios = bloqueiosSaque({ agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) });
   const motivoEspecial = motivoBloqueioEspecial(investimentos, agora);
   const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
   const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
 
   const mut = useMutation({
-    mutationFn: () => solicitar({ data: { amount: numero, pixKey: chavePix.trim() } }),
+    mutationFn: () => solicitar({ data: { amount: numero, pixKey: normalizarChavePix(tipoChave, chavePix) } }),
     onSuccess: (saque) => {
       toast.success(`Saque solicitado. Você receberá ${formatBRL(Number(saque.net_amount))} após a confirmação.`);
       setChavePix("");
@@ -131,8 +132,14 @@ function Saques() {
               <div className="mt-1 flex rounded-xl border bg-card focus-within:ring-2 focus-within:ring-ring"><span className="px-4 py-3 text-muted-foreground">R$</span><input aria-label="Valor do saque" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="min-w-0 flex-1 rounded-r-xl bg-transparent py-3 pr-4 outline-none" /></div>
             </label>
             <label className="mt-4 block text-sm">
+              <span className="text-muted-foreground">Tipo da sua chave Pix</span>
+              <select aria-label="Tipo da chave Pix" value={tipoChave} onChange={(e) => setTipoChave(e.target.value as TipoChavePix)} className="mt-1 w-full rounded-xl border bg-card px-4 py-3 outline-none focus:ring-2 focus:ring-ring">
+                {TIPOS_CHAVE_PIX.map((t) => <option key={t.valor} value={t.valor}>{t.rotulo}</option>)}
+              </select>
+            </label>
+            <label className="mt-4 block text-sm">
               <span className="text-muted-foreground">Sua chave Pix para receber</span>
-              <div className="relative mt-1"><KeyRound className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={chavePix} onChange={(e) => setChavePix(e.target.value)} placeholder="E-mail, telefone, CPF ou chave aleatória" className="w-full rounded-xl border bg-card py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-ring" /></div>
+              <div className="relative mt-1"><KeyRound className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={chavePix} onChange={(e) => setChavePix(e.target.value)} placeholder={TIPOS_CHAVE_PIX.find((t) => t.valor === tipoChave)?.placeholder} className="w-full rounded-xl border bg-card py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-ring" /></div>
             </label>
             <div className="mt-5 space-y-2 rounded-xl bg-muted p-4 text-sm">
               <div className="flex justify-between gap-4"><span className="text-muted-foreground">Valor solicitado</span><span>{formatBRL(Number.isFinite(numero) ? numero : 0)}</span></div>

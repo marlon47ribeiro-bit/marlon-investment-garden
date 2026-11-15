@@ -96,6 +96,37 @@ export function bloqueiosSaque({ agora, planoPago, elegivelEspecial }: { agora: 
   return motivos;
 }
 
+export const TIPOS_CHAVE_PIX = [
+  { valor: "cpf", rotulo: "CPF", placeholder: "000.000.000-00" },
+  { valor: "email", rotulo: "E-mail", placeholder: "seuemail@exemplo.com" },
+  { valor: "celular", rotulo: "Número de celular", placeholder: "+55 11 99999-9999" },
+  { valor: "aleatoria", rotulo: "Chave aleatória", placeholder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" },
+] as const;
+
+export type TipoChavePix = (typeof TIPOS_CHAVE_PIX)[number]["valor"];
+
+/** Remove a formatação e devolve a chave pronta para registrar. */
+export function normalizarChavePix(tipo: TipoChavePix, chave: string) {
+  const limpa = chave.trim();
+  if (tipo === "cpf") return limpa.replace(/\D/g, "");
+  if (tipo === "celular") return limpa.replace(/[^\d+]/g, "");
+  return limpa.toLowerCase();
+}
+
+/** Valida a chave conforme o tipo escolhido pelo cliente. */
+export function validarChavePix(tipo: TipoChavePix, chave: string): string | null {
+  const normalizada = normalizarChavePix(tipo, chave);
+  if (tipo === "cpf") return /^\d{11}$/.test(normalizada) ? null : "Informe um CPF válido com 11 dígitos.";
+  if (tipo === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizada) && normalizada.length <= 77 ? null : "Informe um e-mail válido.";
+  if (tipo === "celular") {
+    const digitos = normalizada.replace(/^\+/, "");
+    return /^(55)?\d{10,11}$/.test(digitos) ? null : "Informe um celular válido com DDD, ex.: +55 11 99999-9999.";
+  }
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(normalizada)
+    ? null
+    : "Informe a chave aleatória completa, no formato xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.";
+}
+
 export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true, elegivelEspecial = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean; elegivelEspecial?: boolean }) {
   if (!planoPago) return "Para sacar, você precisa ter um plano pago e confirmado. O plano grátis não libera saques.";
   if (!elegivelEspecial) return RESTRICAO_SAQUE_ESPECIAL;
