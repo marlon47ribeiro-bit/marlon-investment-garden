@@ -10,10 +10,10 @@ export function SpecialWithdrawalNotice({ now }: { now: Date }) {
       <p className="mt-2 text-sm">Envie sua solicitação antes das 11:30. A janela especial começa às 08:30 e encerra exatamente às 11:30.</p>
       <p className="mt-4 text-sm font-semibold">Condições para solicitar</p>
       <ul className="mt-2 list-disc space-y-2 pl-4 text-sm">
-        <li>Ter um plano pago ativo e não cancelado, comprado e com pagamento confirmado ontem, 14/11, no horário de Brasília. As duas datas devem ser do mesmo plano.</li>
+        <li>Ter um plano pago ativo e não cancelado, comprado e com pagamento confirmado ontem, 14/11, no horário de Brasília. As duas datas devem ser do mesmo plano. Planos de ciclo também participam e permitem solicitar o saldo já liberado.</li>
         <li>Ter saldo disponível suficiente para o valor solicitado. O saque mínimo é R$ 10,00, com taxa de 10% descontada do valor solicitado.</li>
         <li>Informar uma chave Pix válida para receber.</li>
-        <li>O plano grátis não libera saques. Valores ainda bloqueados pelo ciclo do plano não ficam disponíveis por causa deste horário especial.</li>
+        <li>O plano grátis não libera saques.</li>
       </ul>
       <p className="mt-4 text-sm">Este é o prazo para solicitar, não uma garantia de pagamento até esse horário. Depois de hoje, volta o horário normal: segunda a sexta, das 10:00 até antes das 17:00 de Brasília.</p>
     </div>
