@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Upload, FileDown, MessageCircle, Send } from "lucide-react";
@@ -12,7 +12,16 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
+  const chaveGrupo = `comprovante-grupo-${withdrawal.id}`;
   const [grupoPronto, setGrupoPronto] = useState<"whatsapp" | "telegram" | null>(null);
+  // Phones often reload this page when the customer returns from WhatsApp/Telegram;
+  // remember the saved receipt so "Abrir grupo" stays available without a new download.
+  useEffect(() => {
+    try {
+      const salvo = window.sessionStorage.getItem(chaveGrupo);
+      if (salvo === "whatsapp" || salvo === "telegram") setGrupoPronto(salvo);
+    } catch { /* armazenamento indisponível */ }
+  }, [chaveGrupo]);
   const [erroSalvar, setErroSalvar] = useState<{ grupo: "whatsapp" | "telegram" | "salvar"; mensagem: string } | null>(null);
   const get = useServerFn(getReceipt);
   const attach = useServerFn(attachReceipt);
@@ -41,7 +50,11 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     setGrupoPronto(null);
     setErroSalvar(null);
     downloadReceipt()
-      .then(() => { setGrupoPronto(group); toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe."); })
+      .then(() => {
+        setGrupoPronto(group);
+        try { window.sessionStorage.setItem(chaveGrupo, group); } catch { /* armazenamento indisponível */ }
+        toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe.");
+      })
       .catch(e => setErroSalvar({ grupo: group, mensagem: e instanceof Error ? e.message : "Não foi possível salvar o comprovante." }))
       .finally(() => setSaving(false));
   }
