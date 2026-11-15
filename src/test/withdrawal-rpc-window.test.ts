@@ -28,19 +28,20 @@ beforeAll(async () => {
   await expect(db.query("select request_withdrawal(10,'fictional-pix')")).rejects.toThrow("Saques");
   await db.exec(readFileSync("drizzle/migrations/0040_shared_withdrawal_rpc_window.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0041_extend_november15_withdrawals_1030.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0042_extend_november15_withdrawals_1130.sql", "utf8"));
   // Only the isolated database clock is substituted; production keeps clock_timestamp.
   await db.exec(`DO $$ DECLARE f record; BEGIN FOR f IN SELECT oid FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('request_withdrawal','assert_special_withdrawal_eligible','enforce_withdrawal_window') LOOP EXECUTE replace(pg_get_functiondef(f.oid),'clock_timestamp()','public.fixture_clock()'); END LOOP; END $$;
     CREATE TRIGGER withdrawal_hours BEFORE INSERT ON public.withdrawals FOR EACH ROW EXECUTE FUNCTION public.enforce_withdrawal_window();`);
 }, 30000);
 afterAll(() => db.close());
 
-it("accepts yesterday's confirmed paid customer at 10:29:59 Brasília through the RPC and insertion guard", async () => {
-  await db.exec("SET app.test_time='2026-11-15T10:29:59-03:00'");
+it("accepts yesterday's confirmed paid customer at 11:29:59 Brasília through the RPC and insertion guard", async () => {
+  await db.exec("SET app.test_time='2026-11-15T11:29:59-03:00'");
   const result = await db.query<{ amount: string }>("select (request_withdrawal(10,'fictional-pix')).amount");
   expect(Number(result.rows[0]?.amount)).toBe(10);
 });
-it("rejects at exactly 10:30 Brasília without inserting another withdrawal", async () => {
-  await db.exec("SET app.test_time='2026-11-15T10:30:00-03:00'");
+it("rejects at exactly 11:30 Brasília without inserting another withdrawal", async () => {
+  await db.exec("SET app.test_time='2026-11-15T11:30:00-03:00'");
   await expect(db.query("select request_withdrawal(10,'fictional-pix')")).rejects.toThrow("Saques");
   const result = await db.query<{ count: number }>("select count(*)::int as count from withdrawals");
   expect(result.rows[0]?.count).toBe(1);
