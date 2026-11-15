@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Ativar automaticamente o grátis de 3 dias em novos perfis; concedido a 24 contas que nunca receberam, nenhuma elegível restante, 15 testes aprovados e carteira autenticada conferida, sem duplicatas ou mudanças em rendimentos/saques.
+
 - [x] Testar banner com dados fictícios: oito cenários em consulta somente leitura, eventos privados simulados e remoção por cancelamento/saída; nove testes aprovados, atualização periódica simulada no navegador sem recarregar e sem gravações financeiras.
 - [x] Mostrar data e horário de compra no banner de investimentos em Brasília; leitura autenticada e celular sem cortes conferidos, mantendo eventos privados e sem expor nomes ou contatos.
 
