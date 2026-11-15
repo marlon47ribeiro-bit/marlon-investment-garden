@@ -64,7 +64,11 @@ export const setInvestmentStatus = createServerFn({ method: "POST" })
     const { error } = await context.supabase
       .from("investments")
       .update({ status: data.status, confirmed_at: new Date().toISOString() })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .eq("status", "pendente")
+      .is("cancelled_at", null)
+      .select("id")
+      .single();
     if (error) throw new Error(error.message);
     return { ok: true };
   });

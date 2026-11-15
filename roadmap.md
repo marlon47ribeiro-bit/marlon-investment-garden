@@ -1,5 +1,7 @@
 # Tarefas
 
+- [ ] Adicionar banimento reversível e cancelamento confirmado no administrador, com motivo, auditoria, bloqueios autorizados e preservação de valores e histórico; verificar permissões e telas.
+
 - [x] Exibir 57 saldos no administrador com eventos privados e atualização periódica; total de clientes, igualdade com saldo oficial, atualização manual e bloqueio real para cliente conferidos. Sem alterar valores para simular evento financeiro.
 - [x] Reduzir recarregamentos repetidos na navegação/foco e carregar geração PDF apenas no envio; banco sem saturação, navegação autenticada no celular conferida sem erros e cinco testes aprovados. Travada intermitente exata não reproduzida.
 - [x] Colocar a marca acima de cada página bancária sem cobrir dados; original preservado byte a byte em anexo PDF, três testes aprovados e imagem conferida.

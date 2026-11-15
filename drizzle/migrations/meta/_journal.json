@@ -162,6 +162,13 @@
       "when": 1794651040679,
       "tag": "0022_admin_customer_balances_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794704307101,
+      "tag": "0023_admin_account_bans_and_plan_cancellation",
+      "breakpoints": true
     }
   ]
 }

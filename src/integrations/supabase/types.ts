@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_bans: {
+        Row: {
+          banned_at: string
+          banned_by: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          banned_at?: string
+          banned_by: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          banned_at?: string
+          banned_by?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      admin_account_actions: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          investment_id: string | null
+          performed_by: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          investment_id?: string | null
+          performed_by: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          investment_id?: string | null
+          performed_by?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_account_actions_investment_id_fkey"
+            columns: ["investment_id"]
+            isOneToOne: false
+            referencedRelation: "investments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_account_actions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       checkins: {
         Row: {
           amount: number
@@ -127,6 +201,9 @@ export type Database = {
       investments: {
         Row: {
           amount: number
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           confirmed_at: string | null
           contracted_annual_rate: number | null
           contracted_duration_days: number | null
@@ -140,6 +217,9 @@ export type Database = {
         }
         Insert: {
           amount: number
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           confirmed_at?: string | null
           contracted_annual_rate?: number | null
           contracted_duration_days?: number | null
@@ -153,6 +233,9 @@ export type Database = {
         }
         Update: {
           amount?: number
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           confirmed_at?: string | null
           contracted_annual_rate?: number | null
           contracted_duration_days?: number | null
@@ -328,10 +411,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_access_allowed: { Args: never; Returns: boolean }
       activate_free_plan: {
         Args: never
         Returns: {
           amount: number
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           confirmed_at: string | null
           contracted_annual_rate: number | null
           contracted_duration_days: number | null
@@ -371,11 +458,16 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      assert_account_access: { Args: never; Returns: undefined }
       attach_withdrawal_receipt: {
         Args: { _file_path: string; _withdrawal_id: string }
         Returns: undefined
       }
       award_referral_spin: { Args: { _referred: string }; Returns: undefined }
+      cancel_customer_plan: {
+        Args: { _investment_id: string; _reason: string }
+        Returns: undefined
+      }
       credit_daily_earning: {
         Args: { _amount: number; _date: string; _investment_id: string }
         Returns: {
@@ -460,6 +552,15 @@ export type Database = {
           client_code: string
           paid_at: string
         }[]
+      }
+      record_account_ban: {
+        Args: {
+          _actor: string
+          _banned: boolean
+          _reason: string
+          _user_id: string
+        }
+        Returns: undefined
       }
       redeem_daily_code: {
         Args: { _code: string }

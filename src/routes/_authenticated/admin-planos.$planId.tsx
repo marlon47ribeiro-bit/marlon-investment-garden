@@ -9,6 +9,7 @@ import { getPlano, formatBRL } from "@/lib/planos";
 import { planoExpirado, terminoPlano } from "@/lib/admin-investments";
 import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 import { Button } from "@/components/ui/button";
+import { AdminAction } from "@/components/AdminAction";
 
 export const Route = createFileRoute("/_authenticated/admin-planos/$planId")({
   head: ({ params }) => {
@@ -48,7 +49,8 @@ function AdminPlan() {
     {error && <p role="alert" className="py-6 text-destructive">Não foi possível carregar os planos.</p>}
     <ul className="mt-5 divide-y">{filtered.map(i => <li key={i.id} className="py-4">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3"><div className="min-w-0"><p className="break-all font-medium">{i.user_email ?? i.user_id}</p><p className="text-xs text-muted-foreground">{group === "expirados" ? `Expirado · ${terminoPlano(i)?.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : i.status === "ativo" ? "Ativo" : i.status === "pendente" ? "Aguardando pagamento" : "Recusado"}</p></div><strong className="whitespace-nowrap text-primary">{formatBRL(Number(i.amount))}</strong></div>
-      {i.status === "pendente" && <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: i.id, status: "ativo" })}><Check />Confirmar pagamento</Button><Button variant="outline" size="sm" disabled={mutation.isPending} onClick={() => { if (window.confirm("Recusar este pagamento?")) mutation.mutate({ id: i.id, status: "recusado" }); }}><X />Recusar</Button></div>}
+      {i.cancelled_at ? <p className="mt-2 break-words text-sm text-destructive">Cancelado · {i.cancellation_reason} · {new Date(i.cancelled_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p> : (i.status === "ativo" || i.status === "pendente") && <div className="mt-3"><AdminAction investmentId={i.id} label={`${i.user_email ?? i.user_id} · ${plan.nome} · ${formatBRL(Number(i.amount))}`} /></div>}
+      {i.status === "pendente" && !i.cancelled_at && <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate({ id: i.id, status: "ativo" })}><Check />Confirmar pagamento</Button><Button variant="outline" size="sm" disabled={mutation.isPending} onClick={() => { if (window.confirm("Recusar este pagamento?")) mutation.mutate({ id: i.id, status: "recusado" }); }}><X />Recusar</Button></div>}
     </li>)}</ul>
     {!isLoading && !error && filtered.length === 0 && <p className="py-8 text-muted-foreground">Nenhum cliente nesta seleção.</p>}
     <RendimentosAdmin key={planId} planId={planId} />

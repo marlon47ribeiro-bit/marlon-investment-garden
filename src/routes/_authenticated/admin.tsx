@@ -29,6 +29,8 @@ import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
 import { Button } from "@/components/ui/button";
 import { planoExpirado, terminoPlano } from "@/lib/admin-investments";
 import { WithdrawalReceipt } from "@/components/WithdrawalReceipt";
+import { AdminAction } from "@/components/AdminAction";
+import { listAccountActions } from "@/lib/admin-actions.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -101,10 +103,10 @@ function Admin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const pendentes = lista.filter((i) => i.status === "pendente");
+  const pendentes = lista.filter((i) => i.status === "pendente" && !i.cancelled_at);
   const agora = new Date();
   const expirados = lista.filter((i) => planoExpirado(i, agora));
-  const ativos = lista.filter((i) => i.status === "ativo" && !planoExpirado(i, agora));
+  const ativos = lista.filter((i) => i.status === "ativo" && !i.cancelled_at && !planoExpirado(i, agora));
   const saquesPendentes = saques.filter((s) => s.status === "pendente");
   const valorPendente = pendentes.reduce((s, i) => s + Number(i.amount), 0);
   const totalAtivo = ativos.reduce((s, i) => s + Number(i.amount), 0);
@@ -259,10 +261,12 @@ function Admin() {
                         </div>
                         <div className="text-right">
                           <p className="font-display text-2xl font-semibold text-primary">{formatBRL(Number(i.amount))}</p>
-                          <StatusBadge status={aba === "expirados" ? "Expirado" : i.status} />
+                          <StatusBadge status={i.cancelled_at ? "Cancelado" : aba === "expirados" ? "Expirado" : i.status} />
                         </div>
                       </div>
-                      {i.status === "pendente" && (
+                      {i.cancelled_at && <p className="mt-2 text-sm text-destructive">Cancelado: {i.cancellation_reason} · {new Date(i.cancelled_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
+                      {!i.cancelled_at && (i.status === "ativo" || i.status === "pendente") && <div className="mt-3"><AdminAction investmentId={i.id} label={`${i.user_email ?? i.user_id} · ${plano?.nome ?? i.plan_id} · ${formatBRL(Number(i.amount))}`} /></div>}
+                      {i.status === "pendente" && !i.cancelled_at && (
                         <div className="mt-4 flex flex-wrap gap-2 sm:justify-end">
                           <button
                             onClick={() => mut.mutate({ id: i.id, status: "ativo" })}
@@ -362,6 +366,8 @@ function UsuariosAdmin() {
   const listar = useServerFn(listarUsuarios);
   const listarGiros = useServerFn(listarIndicacoesAdmin);
   const listarSaldos = useServerFn(listarSaldosAdmin);
+  const actionsFn = useServerFn(listAccountActions);
+  const { data: accountData, error: accountError } = useQuery({ queryKey: ["account-actions"], queryFn: () => actionsFn() });
   const { data: saldos = [], error: erroSaldos, isLoading: carregandoSaldos, isFetching: atualizandoSaldos, dataUpdatedAt, refetch: atualizarSaldos } = useQuery({ queryKey: ["saldos-admin"], queryFn: () => listarSaldos(), refetchInterval: 30_000 });
   const saldoPorId = new Map(saldos.map(s => [s.user_id, Number(s.balance)]));
   useEffect(() => {
@@ -397,7 +403,7 @@ function UsuariosAdmin() {
       </div>
       {erroSaldos && <p role="alert" className="px-5 pt-3 text-sm text-destructive">Não foi possível atualizar os saldos. Tente novamente.</p>}
       <div className="px-5 py-4"><input aria-label="Buscar usuário" placeholder="Buscar e-mail ou ID" value={buscaCliente} onChange={(e) => setBuscaCliente(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" /></div>
-      {(error || erroGiros) && <p role="alert" className="px-5 pb-4 text-sm text-destructive">Não foi possível carregar todos os clientes e giros.</p>}
+      {(error || erroGiros || accountError) && <p role="alert" className="px-5 pb-4 text-sm text-destructive">Não foi possível carregar todos os clientes, bloqueios e giros.</p>}
       {isLoading && <p className="px-5 pb-4 text-sm text-muted-foreground">Carregando clientes...</p>}
       <ul className="divide-y">
         {usuarios.filter((u) => `${u.email ?? ""} ${u.code}`.toLowerCase().includes(buscaCliente.toLowerCase())).map((u) => {
@@ -423,6 +429,8 @@ function UsuariosAdmin() {
               <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Indicados ({indicados})</summary><ul className="mt-2 divide-y">{convidados.map((c) => <li key={c.user_id} className="flex flex-wrap justify-between gap-2 py-2"><span className="break-all">{c.email ?? c.code} · ID {c.code}</span><span className="text-muted-foreground">{girosCliente.some((g) => g.referred_user_id === c.user_id) ? "Ativou plano pago · giro concedido" : "Sem giro concedido"}</span></li>)}{indicados === 0 && <li className="py-2 text-muted-foreground">Nenhum indicado.</li>}</ul></details>
               <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Histórico de giros</summary><ul className="mt-2 divide-y">{girosCliente.map((g) => <li key={g.id} className="flex flex-wrap justify-between gap-2 py-2"><span className="break-all">Indicado: {porId.get(g.referred_user_id)?.email ?? g.referred_user_id}</span><span>{g.spun_at ? `${formatBRL(Number(g.amount))} · ${new Date(g.spun_at).toLocaleDateString("pt-BR")}` : "Disponível"}</span></li>)}</ul></details>
               <code className="block break-all rounded-lg bg-muted px-3 py-2 text-xs">{link}</code>
+              {accountData && <div className="flex flex-wrap items-center gap-3"><AdminAction userId={u.user_id} banned={accountData.bans.some(b => b.user_id === u.user_id)} label={`${u.email ?? "Cliente"} · ID ${u.code}`} />{accountData.bans.filter(b => b.user_id === u.user_id).map(b => <p key={b.user_id} className="break-words text-sm text-destructive">Conta banida: {b.reason}</p>)}</div>}
+              <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Histórico de decisões</summary><ul className="mt-2 space-y-2">{accountData?.actions.filter(a => a.user_id === u.user_id).map(a => <li key={a.id} className="break-words">{a.action === "ban" ? "Banimento" : a.action === "unban" ? "Conta liberada" : "Plano cancelado"} · {new Date(a.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} · {a.reason}{a.investment_id ? ` · Plano ${a.investment_id.slice(0, 8)}` : ""} · ADM {porId.get(a.performed_by)?.code ?? a.performed_by.slice(0, 8)}</li>)}</ul></details>
             </li>
           );
         })}

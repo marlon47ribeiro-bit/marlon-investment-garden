@@ -26,7 +26,7 @@ export function RendimentosAdmin({ planId }: { planId?: string }) {
   }, []);
   const [valor, setValor] = useState("");
   const [data, setData] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
-  const ativos = investimentos.filter((i) => userId && i.user_id !== userId && i.status === "ativo" && i.confirmed_at && (!planId || i.plan_id === planId) && planoExpirado(i, new Date()) === (grupo === "expirados"));
+  const ativos = investimentos.filter((i) => userId && i.user_id !== userId && !i.cancelled_at && i.status === "ativo" && i.confirmed_at && (!planId || i.plan_id === planId) && planoExpirado(i, new Date()) === (grupo === "expirados"));
   const historico = rendimentos.filter(r => !planId || investimentos.some(i => i.id === r.investment_id && i.plan_id === planId));
   const numero = Number(valor.replace(",", "."));
   const mut = useMutation({

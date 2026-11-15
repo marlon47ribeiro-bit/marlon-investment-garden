@@ -76,7 +76,7 @@ function Carteira() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const ativos = lista.filter((i) => i.status === "ativo");
+  const ativos = lista.filter((i) => i.status === "ativo" && !i.cancelled_at);
   const total = ativos.reduce((s, i) => s + Number(i.amount), 0);
   if (!plano) return null;
 
@@ -152,7 +152,7 @@ function Carteira() {
                     </div>
                     <div className="text-right">
                       <p className="font-medium">{formatBRL(Number(i.amount))}</p>
-                      {i.status === "ativo" && i.confirmed_at && !p?.gratis && (() => {
+                      {i.status === "ativo" && !i.cancelled_at && i.confirmed_at && !p?.gratis && (() => {
                         const resgate = saques.find((w) => w.investment_id === i.id && (w.status === "pendente" || w.status === "pago"));
                         if (resgate) return <p className="text-xs text-muted-foreground">{resgate.status === "pago" ? "Resgate pago" : "Resgate solicitado"}</p>;
                         const libera = dataLiberacao(i.plan_id, i.confirmed_at);
@@ -161,7 +161,7 @@ function Carteira() {
                           ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">Seg–sex, 10h–17h (Brasília) · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
-                      <span className={`block text-xs ${i.status === "ativo" ? "text-success" : i.status === "recusado" ? "text-destructive" : "text-muted-foreground"}`}>{statusLabel[i.status]}</span>
+                      <span className={`block text-xs ${i.cancelled_at || i.status === "recusado" ? "text-destructive" : i.status === "ativo" ? "text-success" : "text-muted-foreground"}`}>{i.cancelled_at ? `Cancelado · ${i.cancellation_reason}` : statusLabel[i.status]}</span>
                     </div>
                   </li>
                 );
