@@ -12,11 +12,20 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
-  const chaveGrupo = `comprovante-grupo-${withdrawal.id}`;
+  const [contaId, setContaId] = useState<string | null>(null);
+  useEffect(() => {
+    let ativo = true;
+    void supabase.auth.getUser().then(({ data }) => { if (ativo) setContaId(data.user?.id ?? null); });
+    return () => { ativo = false; };
+  }, []);
+  // Keyed by account + withdrawal so one customer's choice never leaks into another
+  // account on the same device, nor into another withdrawal of the same customer.
+  const chaveGrupo = contaId ? `comprovante-grupo-${contaId}-${withdrawal.id}` : null;
   const [grupoPronto, setGrupoPronto] = useState<"whatsapp" | "telegram" | null>(null);
   // Phones often reload this page when the customer returns from WhatsApp/Telegram;
   // remember the saved receipt so "Abrir grupo" stays available without a new download.
   useEffect(() => {
+    if (!chaveGrupo) return;
     try {
       const salvo = window.sessionStorage.getItem(chaveGrupo);
       if (salvo === "whatsapp" || salvo === "telegram") setGrupoPronto(salvo);
@@ -52,7 +61,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     downloadReceipt()
       .then(() => {
         setGrupoPronto(group);
-        try { window.sessionStorage.setItem(chaveGrupo, group); } catch { /* armazenamento indisponível */ }
+        try { if (chaveGrupo) window.sessionStorage.setItem(chaveGrupo, group); } catch { /* armazenamento indisponível */ }
         toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe.");
       })
       .catch(e => setErroSalvar({ grupo: group, mensagem: e instanceof Error ? e.message : "Não foi possível salvar o comprovante." }))
