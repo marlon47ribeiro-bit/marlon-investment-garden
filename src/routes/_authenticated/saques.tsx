@@ -60,7 +60,7 @@ function Saques() {
   const [confirmando, setConfirmando] = useState(false);
   const enviandoRef = useRef(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
-  const [pedidoRegistrado, setPedidoRegistrado] = useState<{ amount: number | string; net_amount: number | string } | null>(null);
+  const [pedidoRegistrado, setPedidoRegistrado] = useState<{ id: string; amount: number | string; net_amount: number | string } | null>(null);
   const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
@@ -86,7 +86,7 @@ function Saques() {
       setChavePix("");
       setConfirmando(false);
       setErroEnvio(null);
-      setPedidoRegistrado({ amount: saque.amount, net_amount: saque.net_amount });
+      setPedidoRegistrado({ id: saque.id, amount: saque.amount, net_amount: saque.net_amount });
       qc.invalidateQueries({ queryKey: ["meus-saques"] });
       qc.invalidateQueries({ queryKey: ["saldo-saque"] });
     },
@@ -214,7 +214,8 @@ function Saques() {
           ) : (
             <ul className="divide-y">
               {saques.map((s) => (
-                <li key={s.id} className="p-5">
+                <li key={s.id} className={`p-5 ${pedidoRegistrado?.id === s.id ? "bg-gold/10 ring-2 ring-inset ring-gold/50" : ""}`}>
+                  {pedidoRegistrado?.id === s.id && <p className="mb-2 inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold"><CheckCircle2 className="size-3.5" /> Pedido recém-registrado</p>}
                   <div className="flex items-start justify-between gap-4"><div><p className="font-medium">{formatBRL(Number(s.amount))}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(s.requested_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p></div><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.status === "pago" ? "bg-success/10 text-success" : s.status === "recusado" ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground"}`}>{statusLabel[s.status]}</span></div>
                   <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm"><span className="break-all text-muted-foreground">Pix: {s.pix_key}</span><span>Líquido: <strong>{formatBRL(Number(s.net_amount))}</strong></span></div>
                   {s.status === "recusado" && s.rejection_reason && <p className="mt-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Motivo da recusa: {s.rejection_reason}</p>}
