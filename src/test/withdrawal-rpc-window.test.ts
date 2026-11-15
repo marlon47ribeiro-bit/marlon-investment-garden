@@ -2,6 +2,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { beforeAll, afterAll, beforeEach, afterEach, expect, it } from "vitest";
+import { motivoBloqueioEspecial, elegivelSaqueEspecial } from "@/lib/saques";
 
 const db = new PGlite();
 const owner = "00000000-0000-4000-8000-000000000002";
@@ -77,4 +78,43 @@ it("accepts UTC dates on November 15 that are still yesterday in Brasília", asy
 it("still rejects insufficient spendable balance for an otherwise eligible customer", async () => {
   await db.exec("SET app.test_time='2026-11-15T09:37:00-03:00'; CREATE OR REPLACE FUNCTION public.my_withdrawal_balance() RETURNS numeric LANGUAGE sql AS $$ SELECT 9.99::numeric $$");
   await expect(db.query("select request_withdrawal(10,'fictional-pix')")).rejects.toThrow("Saldo disponível insuficiente");
+});
+
+it.each([
+  ["no purchase", "DELETE FROM investments", "sem_compra_ontem"],
+  ["free plan only", "UPDATE investments SET plan_id='gratis-3', amount=0", "sem_compra_ontem"],
+  ["unconfirmed deposit", "UPDATE investments SET status='pendente', confirmed_at=NULL", "deposito_nao_confirmado"],
+  ["confirmation today", "UPDATE investments SET confirmed_at='2026-11-15T00:00:00-03:00'", "confirmacao_fora_de_ontem"],
+  ["purchase before yesterday", "UPDATE investments SET created_at='2026-11-13T10:00:00-03:00'", "sem_compra_ontem"],
+  ["cancelled plan", "UPDATE investments SET cancelled_at='2026-11-14T12:00:00-03:00'", "plano_indisponivel"],
+  ["refused plan", "UPDATE investments SET status='recusado'", "plano_indisponivel"],
+  ["different plans for purchase and confirmation", `UPDATE investments SET confirmed_at='2026-11-15T00:00:00-03:00'; INSERT INTO investments VALUES('${owner}','ativo',NULL,100,'pos-fixado','2026-11-13T10:00:00-03:00','2026-11-14T11:00:00-03:00')`, "confirmacao_fora_de_ontem"],
+  ["another account's eligible plan", "UPDATE investments SET user_id='00000000-0000-4000-8000-000000000003'", "sem_compra_ontem"],
+  ["eligible customer", "SELECT 1", undefined],
+  ["eligible cycle customer", "UPDATE investments SET plan_id='ciclo-7'", undefined],
+] as Array<[string, string, string | undefined]>)("notice and database rule agree for fictional %s", async (_, setup, expectedCode) => {
+  await db.exec(`SET app.test_time='2026-11-15T09:50:00-03:00'; ${setup}`);
+  // A second account exists in every scenario but must never affect the notice.
+  await db.exec("INSERT INTO investments VALUES('00000000-0000-4000-8000-000000000004','ativo',NULL,999,'pos-fixado','2026-11-14T10:00:00-03:00','2026-11-14T11:00:00-03:00')");
+  type OwnPlan = { user_id: string; created_at: string; confirmed_at: string | null; status: string; cancelled_at: string | null; plan_id: string; amount: string };
+  const own = await db.query<OwnPlan>("SELECT user_id, created_at::text, confirmed_at::text, status, cancelled_at::text, plan_id, amount::text FROM investments WHERE user_id=auth.uid()");
+  expect(own.rows.every(plan => plan.user_id === owner)).toBe(true);
+  const at = new Date("2026-11-15T09:50:00-03:00");
+  const notice = motivoBloqueioEspecial(own.rows, at);
+  expect(notice?.codigo).toBe(expectedCode);
+  const rule = await db.query<{ eligible: boolean }>("SELECT special_withdrawal_eligible(public.fixture_clock()) AS eligible");
+  expect(rule.rows[0]?.eligible).toBe(expectedCode === undefined);
+  expect(elegivelSaqueEspecial(own.rows, at)).toBe(rule.rows[0]?.eligible);
+  if (expectedCode === undefined) {
+    expect(notice).toBeNull();
+    await db.query("SELECT request_withdrawal(10,'fictional-pix')");
+    const saved = await db.query<{ user_id: string; amount: string }>("SELECT user_id, amount::text FROM withdrawals WHERE user_id=auth.uid()");
+    expect(saved.rows).toEqual([{ user_id: owner, amount: "10" }]);
+  } else {
+    await db.exec("SAVEPOINT blocked_attempt");
+    await expect(db.query("SELECT request_withdrawal(10,'fictional-pix')")).rejects.toThrow("comprado e confirmado em 14/11");
+    await db.exec("ROLLBACK TO SAVEPOINT blocked_attempt");
+    const saved = await db.query<{ count: number }>("SELECT count(*)::int AS count FROM withdrawals");
+    expect(saved.rows[0]?.count).toBe(0);
+  }
 });
