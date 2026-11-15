@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { calcularSaldoDisponivel, calcularTaxaSaque, saqueDentroDoHorario, validarSaque } from "@/lib/saques";
+import { calcularSaldoDisponivel, calcularTaxaSaque, saqueDentroDoHorario, validarSaque, avisoHorarioEspecialVisivel } from "@/lib/saques";
 import { getPlano } from "@/lib/planos";
 import { readFileSync } from "node:fs";
 
 const segundaAs14 = new Date("2026-11-09T17:00:00Z");
 
 describe("carteira de saques", () => {
+  it("removes the special notice exactly at 09:30 Brasília on November 15", () => {
+    expect(avisoHorarioEspecialVisivel(new Date("2026-11-14T22:00:00-03:00"))).toBe(true);
+    expect(avisoHorarioEspecialVisivel(new Date("2026-11-15T09:29:59-03:00"))).toBe(true);
+    expect(avisoHorarioEspecialVisivel(new Date("2026-11-15T09:30:00-03:00"))).toBe(false);
+    expect(avisoHorarioEspecialVisivel(new Date("2026-11-16T08:00:00-03:00"))).toBe(false);
+  });
   it("opens only November 15 from 08:30 until before 09:30 Brasília", () => {
     expect(saqueDentroDoHorario(new Date("2026-11-15T08:29:59-03:00"))).toBe(false);
     expect(saqueDentroDoHorario(new Date("2026-11-15T08:30:00-03:00"))).toBe(true);

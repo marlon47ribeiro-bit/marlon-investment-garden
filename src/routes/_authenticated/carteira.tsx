@@ -15,6 +15,8 @@ import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.func
 import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
 import { saqueDentroDoHorario, horarioSaqueTexto } from "@/lib/saques";
 import { investmentTerms } from "@/lib/investment-contract";
+import { SpecialWithdrawalNotice } from "@/components/SpecialWithdrawalNotice";
+import { useWithdrawalClock } from "@/hooks/use-withdrawal-clock";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
   validateSearch: (s: Record<string, unknown>): { plano?: string | undefined } => ({ plano: typeof s["plano"] === "string" ? s["plano"] : undefined }),
@@ -36,8 +38,7 @@ const statusLabel: Record<string, string> = { pendente: "Aguardando confirmaçã
 
 function Carteira() {
   const search = Route.useSearch();
-  const [agora, setAgora] = useState(() => new Date());
-  useEffect(() => { const timer = window.setInterval(() => setAgora(new Date()), 30_000); return () => window.clearInterval(timer); }, []);
+  const agora = useWithdrawalClock();
   const qc = useQueryClient();
   const listar = useServerFn(listMyInvestments);
   const criar = useServerFn(createInvestment);
@@ -91,6 +92,7 @@ function Carteira() {
       </div>
 
       <div className="mt-8"><IndicacaoCard /></div>
+      <SpecialWithdrawalNotice now={agora} />
       <div className="mt-8"><CheckinCard /></div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">

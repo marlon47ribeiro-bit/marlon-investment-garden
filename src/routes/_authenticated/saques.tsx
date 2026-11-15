@@ -13,6 +13,8 @@ import { listMyInvestments } from "@/lib/investments.functions";
 import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
 import { Button } from "@/components/ui/button";
 import { WithdrawalReceipt } from "@/components/WithdrawalReceipt";
+import { SpecialWithdrawalNotice } from "@/components/SpecialWithdrawalNotice";
+import { useWithdrawalClock } from "@/hooks/use-withdrawal-clock";
 
 export const Route = createFileRoute("/_authenticated/saques")({
   head: () => ({
@@ -54,12 +56,7 @@ function Saques() {
   }, [saques]);
   const [valor, setValor] = useState("10");
   const [chavePix, setChavePix] = useState("");
-  const [agora, setAgora] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setAgora(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
+  const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
   const taxa = Number.isFinite(numero) && numero > 0 ? calcularTaxaSaque(numero) : 0;
@@ -117,6 +114,7 @@ function Saques() {
 
       <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-10">
         <div>
+          <SpecialWithdrawalNotice now={agora} />
           <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
             <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">{horarioSaqueTexto(agora)}</p></div></div>
           </div>

@@ -33,9 +33,14 @@ function horarioEmSaoPaulo(agora: Date) {
   return { data: `${valor("year")}-${valor("month")}-${valor("day")}`, dia: dias[valor("weekday")] ?? 0, minutos: Number(valor("hour")) * 60 + Number(valor("minute")) };
 }
 
+export const FIM_HORARIO_ESPECIAL = new Date("2026-11-15T09:30:00-03:00").getTime();
+
+export function avisoHorarioEspecialVisivel(agora: Date) {
+  return agora.getTime() < FIM_HORARIO_ESPECIAL;
+}
+
 export function horarioSaqueTexto(agora: Date) {
-  const { data } = horarioEmSaoPaulo(agora);
-  return data <= "2026-11-15"
+  return avisoHorarioEspecialVisivel(agora)
     ? "Excepcionalmente em 15/11/2026, das 08:30 até antes das 09:30 (Brasília). Depois, segunda a sexta, das 10:00 até antes das 17:00."
     : "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).";
 }
