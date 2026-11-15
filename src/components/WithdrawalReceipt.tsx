@@ -12,6 +12,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [grupoPronto, setGrupoPronto] = useState<"whatsapp" | "telegram" | null>(null);
   const get = useServerFn(getReceipt);
   const attach = useServerFn(attachReceipt);
   const qc = useQueryClient();
@@ -32,11 +33,13 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
-  function sendToGroup(groupLink: string) {
-    window.open(groupLink, "_blank", "noopener,noreferrer");
+  // Save first, then show a real link: opening the group app before the download finishes
+  // pauses this page on phones (iOS/Android), so the PDF would never be saved.
+  function sendToGroup(group: "whatsapp" | "telegram") {
     setSaving(true);
+    setGrupoPronto(null);
     downloadReceipt()
-      .then(() => toast.success("Comprovante salvo. No grupo, toque no clipe e anexe o PDF baixado."))
+      .then(() => { setGrupoPronto(group); toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe."); })
       .catch(e => toast.error(e instanceof Error ? e.message : "Não foi possível salvar o comprovante."))
       .finally(() => setSaving(false));
   }
@@ -88,12 +91,16 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     {receipt && !admin && <>
       <Button variant="outline" size="sm" disabled={saving} onClick={() => void saveReceipt()}><FileDown className="size-4" />{saving ? "Salvando..." : "Salvar comprovante"}</Button>
       <div className="w-full min-w-0 space-y-2">
-        <p className="text-sm font-medium">Toque em "Enviar no grupo" para salvar o comprovante e abrir direto o grupo oficial Marvex Invest. Lá, é só anexar o PDF salvo.</p>
+        <p className="text-sm font-medium">Toque em "Enviar no grupo" para salvar o comprovante; depois toque em "Abrir grupo" e anexe o PDF no grupo oficial Marvex Invest.</p>
         <p className="text-xs text-muted-foreground">Antes de compartilhar, confira se deseja divulgar os dados pessoais presentes no comprovante.</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup(LINK_GRUPO_WHATSAPP)}><MessageCircle className="size-4" />Enviar no grupo do WhatsApp</Button>
-          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup(LINK_GRUPO_TELEGRAM)}><Send className="size-4" />Enviar no grupo do Telegram</Button>
+          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup("whatsapp")}><MessageCircle className="size-4" />Enviar no grupo do WhatsApp</Button>
+          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup("telegram")}><Send className="size-4" />Enviar no grupo do Telegram</Button>
         </div>
+        {grupoPronto && <div role="status" className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-3">
+          <p className="text-sm">Comprovante salvo no aparelho. Abra o grupo e anexe o PDF pelo clipe.</p>
+          <Button asChild size="sm"><a href={grupoPronto === "whatsapp" ? LINK_GRUPO_WHATSAPP : LINK_GRUPO_TELEGRAM} target="_blank" rel="noopener noreferrer">{grupoPronto === "whatsapp" ? <MessageCircle className="size-4" /> : <Send className="size-4" />}{grupoPronto === "whatsapp" ? "Abrir grupo do WhatsApp" : "Abrir grupo do Telegram"}</a></Button>
+        </div>}
       </div>
     </>}
     {admin && !receipt && <><input ref={input} aria-label="Arquivo do comprovante" type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file); }} /><Button variant="outline" size="sm" disabled={busy || isLoading || Boolean(error)} onClick={() => input.current?.click()}><Upload className="size-4" />{busy ? "Enviando..." : "Anexar comprovante"}</Button></>}
