@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowDownToLine, ArrowLeft, CheckCircle2, Clock3, KeyRound, WalletCards } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
@@ -58,6 +58,7 @@ function Saques() {
   const [tipoChave, setTipoChave] = useState<TipoChavePix>("cpf");
   const [chavePix, setChavePix] = useState("");
   const [confirmando, setConfirmando] = useState(false);
+  const enviandoRef = useRef(false);
   const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
@@ -68,8 +69,15 @@ function Saques() {
   const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
   const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
 
+  const confirmarSaque = () => {
+    if (enviandoRef.current || mut.isPending) return;
+    enviandoRef.current = true;
+    mut.mutate();
+  };
+
   const mut = useMutation({
     mutationFn: () => solicitar({ data: { amount: numero, pixKey: normalizarChavePix(tipoChave, chavePix) } }),
+    onSettled: () => { enviandoRef.current = false; },
     onSuccess: (saque) => {
       toast.success(`Saque solicitado. Você receberá ${formatBRL(Number(saque.net_amount))} após a confirmação.`);
       setChavePix("");
@@ -142,7 +150,7 @@ function Saques() {
                 <p className="text-xs text-muted-foreground">O Pix será enviado para a chave acima. Se estiver errada, volte e corrija antes de confirmar.</p>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Button type="button" variant="outline" onClick={() => setConfirmando(false)} className="flex-1 rounded-full">Voltar e corrigir</Button>
-                  <Button type="button" disabled={mut.isPending} onClick={() => mut.mutate()} className="flex-1 rounded-full">
+                  <Button type="button" disabled={mut.isPending} onClick={confirmarSaque} className="flex-1 rounded-full">
                     <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Confirmar saque"}
                   </Button>
                 </div>
