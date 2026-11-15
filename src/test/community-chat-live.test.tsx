@@ -13,6 +13,8 @@ vi.mock('@/lib/community.functions',()=>({communityQueryOptions:()=>({queryKey:[
 vi.mock('@/lib/investments.functions',()=>({isAdmin:async()=>mocks.admin}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{auth:{getSession:async()=>({data:{session:mocks.session}})},realtime:{setAuth:async()=>{}},channel:mocks.channel,removeChannel:mocks.remove}}));
 import { Route } from '@/routes/_authenticated/chat';
+vi.mock('@/components/CommunityReceiptComposer',()=>({CommunityReceiptComposer:()=>null}));
+vi.mock('@/components/CommunityCounts',()=>({CommunityCounts:()=>null}));
 
 const message={id:'fictional-message',sender_code:'FIC001',body:'Olá do cliente fictício',sent_at:'2026-11-15T02:00:00Z',mine:false};
 function mount(){
@@ -30,7 +32,7 @@ beforeEach(()=>{
 afterEach(()=>cleanup());
 it('updates mounted chat immediately after a private empty event, without navigation',async()=>{
   mount();await screen.findByText(message.body);
-  expect(mocks.channel).toHaveBeenCalledWith('community-chat:fictional-customer',{config:{private:true}});
+  await waitFor(()=>expect(mocks.channel).toHaveBeenCalledWith('community-chat:fictional-customer',{config:{private:true}}));
   mocks.list.mockResolvedValue([message,{...message,id:'second',body:'Resposta fictícia em tempo real',sender_code:'FIC002'}]);
   act(()=>mocks.broadcast?.());
   await screen.findByText('Resposta fictícia em tempo real');

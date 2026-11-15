@@ -1,0 +1,23 @@
+import { act,cleanup,fireEvent,render,screen,waitFor } from '@testing-library/react';
+import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
+import { afterEach,beforeEach,it,expect,vi } from 'vitest';
+const m=vi.hoisted(()=>({list:vi.fn(),read:vi.fn(),toast:vi.fn(),event:undefined as (()=>void)|undefined}));
+vi.mock('@tanstack/react-start',()=>({useServerFn:(fn:unknown)=>fn}));
+vi.mock('@tanstack/react-router',()=>({Link:({children}: {children:React.ReactNode})=><a href="/chat">{children}</a>}));
+vi.mock('sonner',()=>({toast:Object.assign(m.toast,{error:vi.fn()})}));
+vi.mock('@/lib/community-notifications.functions',()=>({listCommunityNotifications:m.list,readCommunityNotifications:m.read}));
+vi.mock('@/integrations/supabase/client',()=>({supabase:{auth:{onAuthStateChange:(cb:(e:string,s:unknown)=>void)=>{cb('INITIAL_SESSION',{user:{id:'fictional'}});return {data:{subscription:{unsubscribe:vi.fn()}}};}},channel:()=>({on:(_t:unknown,_f:unknown,cb:()=>void)=>{m.event=cb;},subscribe:vi.fn()}),removeChannel:vi.fn(),realtime:{setAuth:async()=>{}}}}));
+import { CommunityNotifications } from '@/components/CommunityNotifications';
+beforeEach(()=>{vi.clearAllMocks();m.list.mockResolvedValue([]);m.read.mockResolvedValue({ok:true});});
+afterEach(cleanup);
+it('shows a new private notice outside chat then marks it read',async()=>{
+ const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ render(<QueryClientProvider client={client}><CommunityNotifications /></QueryClientProvider>);
+ await waitFor(()=>expect(m.list).toHaveBeenCalled());
+ m.list.mockResolvedValue([{id:'fictional-notice',sender_code:'FIC001',sent_at:'2026-11-15T02:00:00Z'}]);
+ act(()=>m.event?.());await screen.findByText('Comunidade · 1 mensagem não lida');
+ expect(m.toast).toHaveBeenCalledWith('Nova mensagem na comunidade',{description:'Cliente FIC001'});
+ m.read.mockImplementation(async()=>{m.list.mockResolvedValue([]);return {ok:true};});
+ fireEvent.click(screen.getByRole('button',{name:'Marcar avisos do chat como lidos'}));
+ await waitFor(()=>expect(screen.queryByText('Comunidade · 1 mensagem não lida')).toBeNull());
+});

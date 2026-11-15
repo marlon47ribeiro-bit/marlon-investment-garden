@@ -260,6 +260,27 @@
       "when": 1794710580694,
       "tag": "0036_authenticated_community_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794710958265,
+      "tag": "0037_community_receipt_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794711035600,
+      "tag": "0038_private_platform_online_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794711237510,
+      "tag": "0039_durable_chat_notifications",
+      "breakpoints": true
     }
   ]
 }

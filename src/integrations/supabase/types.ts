@@ -148,6 +148,7 @@ export type Database = {
           created_at: string
           hidden_at: string | null
           id: string
+          receipt_path: string | null
           user_id: string
         }
         Insert: {
@@ -155,6 +156,7 @@ export type Database = {
           created_at?: string
           hidden_at?: string | null
           id?: string
+          receipt_path?: string | null
           user_id: string
         }
         Update: {
@@ -162,11 +164,51 @@ export type Database = {
           created_at?: string
           hidden_at?: string | null
           id?: string
+          receipt_path?: string | null
           user_id?: string
         }
         Relationships: [
           {
             foreignKeyName: "community_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      community_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_notifications_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "community_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_notifications_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -373,6 +415,29 @@ export type Database = {
             foreignKeyName: "plan_expiry_reads_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      platform_presence: {
+        Row: {
+          seen_at: string
+          user_id: string
+        }
+        Insert: {
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_presence_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
@@ -594,6 +659,7 @@ export type Database = {
         Returns: undefined
       }
       award_referral_spin: { Args: { _referred: string }; Returns: undefined }
+      can_read_community_receipt: { Args: { _path: string }; Returns: boolean }
       cancel_customer_plan: {
         Args: { _investment_id: string; _reason: string }
         Returns: undefined
@@ -605,6 +671,13 @@ export type Database = {
           category: string
           customers_floor: number
           week_start: string
+        }[]
+      }
+      community_member_counts: {
+        Args: never
+        Returns: {
+          members: number
+          online: number
         }[]
       }
       confirmed_investment_banner: {
@@ -722,6 +795,25 @@ export type Database = {
           sent_at: string
         }[]
       }
+      list_community_messages_with_receipts: {
+        Args: never
+        Returns: {
+          body: string
+          id: string
+          mine: boolean
+          receipt_path: string
+          sender_code: string
+          sent_at: string
+        }[]
+      }
+      list_community_notifications: {
+        Args: never
+        Returns: {
+          id: string
+          sender_code: string
+          sent_at: string
+        }[]
+      }
       mark_plan_expiry_read: {
         Args: { _investment_id: string }
         Returns: undefined
@@ -760,6 +852,7 @@ export type Database = {
           paid_at: string
         }[]
       }
+      read_community_notifications: { Args: never; Returns: undefined }
       record_account_ban: {
         Args: {
           _actor: string
@@ -834,6 +927,7 @@ export type Database = {
         }
       }
       send_community_message: { Args: { _body: string }; Returns: string }
+      send_community_receipt: { Args: { _path: string }; Returns: string }
       set_referrer: { Args: { _code: string }; Returns: boolean }
       special_withdrawal_eligible: { Args: { _at: string }; Returns: boolean }
       spin_referral_roulette: {
@@ -854,6 +948,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      touch_platform_presence: { Args: never; Returns: undefined }
       withdrawal_window_open: { Args: { _at: string }; Returns: boolean }
     }
     Enums: {

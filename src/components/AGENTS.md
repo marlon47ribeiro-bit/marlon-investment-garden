@@ -1,0 +1,3 @@
+- Share chat receipts only as rasterized, manually redacted copies with explicit review; never upload the original or embed attachments because those could retain CPF and Pix values.
+- Track platform presence once in the shared layout with owner-bound heartbeats; expose only aggregate counts and expire online activity after two minutes to avoid identity disclosure and per-page duplicate writes.
+- Create durable owner-scoped chat notifications on message insertion and refresh them through a separate data-free private topic in the shared layout; this notifies accounts outside the chat without duplicate room subscriptions or contact disclosure.

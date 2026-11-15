@@ -1,0 +1,8 @@
+CREATE TABLE public.platform_presence(user_id uuid PRIMARY KEY REFERENCES public.profiles(user_id),seen_at timestamptz NOT NULL DEFAULT clock_timestamp());
+GRANT ALL ON public.platform_presence TO service_role;
+REVOKE ALL ON public.platform_presence FROM PUBLIC,anon,authenticated;
+ALTER TABLE public.platform_presence ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.touch_platform_presence() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN PERFORM public.assert_account_access(); INSERT INTO public.platform_presence(user_id,seen_at) VALUES(auth.uid(),clock_timestamp()) ON CONFLICT(user_id) DO UPDATE SET seen_at=EXCLUDED.seen_at; END $$;
+CREATE FUNCTION public.community_member_counts() RETURNS TABLE(members bigint,online bigint) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$ BEGIN PERFORM public.assert_account_access(); RETURN QUERY SELECT count(*),count(*) FILTER(WHERE s.seen_at>clock_timestamp()-interval '120 seconds') FROM public.profiles p LEFT JOIN public.platform_presence s ON s.user_id=p.user_id WHERE NOT EXISTS(SELECT 1 FROM public.account_bans b WHERE b.user_id=p.user_id); END $$;
+REVOKE ALL ON FUNCTION public.touch_platform_presence(),public.community_member_counts() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.touch_platform_presence(),public.community_member_counts() TO authenticated,service_role;

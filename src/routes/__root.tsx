@@ -22,6 +22,8 @@ import { InvestimentosBanner } from "@/components/InvestimentosBanner";
 import { PlatformAge } from "@/components/PlatformAge";
 import { PlanExpiryNotifications } from "@/components/PlanExpiryNotifications";
 import { CollectiveActivityBanner } from "@/components/CollectiveActivityBanner";
+import { PlatformPresence } from "@/components/PlatformPresence";
+import { CommunityNotifications } from "@/components/CommunityNotifications";
 
 function NotFoundComponent() {
   return (
@@ -143,6 +145,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <PlatformPresence />
       <SiteHeader />
       <PlatformAge />
       <AnuncioWhatsapp />
@@ -150,6 +153,7 @@ function RootComponent() {
       <SaquesBanner />
       <InvestimentosBanner />
       <PlanExpiryNotifications />
+      <CommunityNotifications />
       <main>
         <Outlet />
       </main>
