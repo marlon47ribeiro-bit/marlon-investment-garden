@@ -60,6 +60,7 @@ function Saques() {
   const [confirmando, setConfirmando] = useState(false);
   const enviandoRef = useRef(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
+  const [pedidoRegistrado, setPedidoRegistrado] = useState<{ amount: number | string; net_amount: number | string } | null>(null);
   const agora = useWithdrawalClock();
 
   const numero = Number(valor.replace(",", "."));
@@ -85,6 +86,7 @@ function Saques() {
       setChavePix("");
       setConfirmando(false);
       setErroEnvio(null);
+      setPedidoRegistrado({ amount: saque.amount, net_amount: saque.net_amount });
       qc.invalidateQueries({ queryKey: ["meus-saques"] });
       qc.invalidateQueries({ queryKey: ["saldo-saque"] });
     },
@@ -136,6 +138,13 @@ function Saques() {
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (!erro && !confirmando) setConfirmando(true); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
+            {pedidoRegistrado && (
+              <div role="status" className="mt-4 rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success">
+                <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-4" /> Pedido de saque registrado com sucesso!</p>
+                <p className="mt-1">Seu saque de {formatBRL(Number(pedidoRegistrado.amount))} foi registrado. Você receberá {formatBRL(Number(pedidoRegistrado.net_amount))} via Pix após a confirmação da Marvex Invest.</p>
+                <p className="mt-1">Acompanhe o andamento no histórico de saques ao lado.</p>
+              </div>
+            )}
             {carregandoInvestimentos && <p role="status" className="mt-4 text-sm text-muted-foreground">Conferindo os planos e pagamentos da sua conta...</p>}
             {erroInvestimentos && <p role="alert" className="mt-4 text-sm text-destructive">Não foi possível conferir seus planos e pagamentos. Tente novamente; não podemos determinar o motivo do bloqueio sem essa consulta.</p>}
             {!carregandoInvestimentos && !erroInvestimentos && bloqueios.length > 0 && <div role="alert" className="mt-4 space-y-3 border-l-4 border-destructive bg-destructive/10 p-4 text-sm text-destructive"><p className="font-semibold">Por que sua conta não pode sacar</p>{bloqueios.map(motivo => <div key={motivo}><p className="font-semibold">{motivo === "horario_fechado" ? "Horário fechado" : motivo === "sem_compra_confirmada_14_11" ? motivoEspecial?.titulo : "Sem plano pago confirmado"}</p><p className="mt-1">{motivo === "horario_fechado" ? horarioSaqueTexto(agora) : motivo === "sem_compra_confirmada_14_11" ? motivoEspecial?.descricao : "Para solicitar um saque, é necessário ter um plano pago e confirmado. O plano grátis não libera saques."}</p></div>)}<p className="text-xs">Esta verificação considera somente os planos e pagamentos registrados na sua conta.</p></div>}
