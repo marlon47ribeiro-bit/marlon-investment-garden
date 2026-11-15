@@ -169,6 +169,13 @@
       "when": 1794704307101,
       "tag": "0023_admin_account_bans_and_plan_cancellation",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794704668570,
+      "tag": "0024_one_day_withdrawal_window_november_15",
+      "breakpoints": true
     }
   ]
 }

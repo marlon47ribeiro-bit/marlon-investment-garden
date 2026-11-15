@@ -13,7 +13,7 @@ import { listarMeusSaques, resgatarInvestimento } from "@/lib/saques.functions";
 import { Button } from "@/components/ui/button";
 import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
-import { saqueDentroDoHorario } from "@/lib/saques";
+import { saqueDentroDoHorario, horarioSaqueTexto } from "@/lib/saques";
 import { investmentTerms } from "@/lib/investment-contract";
 
 export const Route = createFileRoute("/_authenticated/carteira")({
@@ -54,7 +54,7 @@ function Carteira() {
   const { data: saques = [] } = useQuery({ queryKey: ["meusSaques"], queryFn: () => listarSaques() });
   const resgateMut = useMutation({
     mutationFn: (investmentId: string) => {
-      if (!saqueDentroDoHorario(new Date())) throw new Error("Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).");
+      if (!saqueDentroDoHorario(new Date())) throw new Error(horarioSaqueTexto(new Date()));
       const chave = window.prompt("Informe sua chave Pix para receber o resgate:")?.trim();
       if (!chave) throw new Error("Resgate cancelado: informe a chave Pix.");
       return resgatar({ data: { investmentId, pixKey: chave } });
@@ -158,7 +158,7 @@ function Carteira() {
                         const libera = dataLiberacao(i.plan_id, i.confirmed_at);
                         const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
                         return liberado
-                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">Seg–sex, 10h–17h (Brasília) · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
+                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">{horarioSaqueTexto(agora)} · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
                       <span className={`block text-xs ${i.cancelled_at || i.status === "recusado" ? "text-destructive" : i.status === "ativo" ? "text-success" : "text-muted-foreground"}`}>{i.cancelled_at ? `Cancelado · ${i.cancellation_reason}` : statusLabel[i.status]}</span>

@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION public.withdrawal_window_open(_at timestamptz) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$
+ SELECT CASE WHEN (_at AT TIME ZONE 'America/Sao_Paulo')::date = date '2026-11-15'
+ THEN (_at AT TIME ZONE 'America/Sao_Paulo')::time >= time '08:30' AND (_at AT TIME ZONE 'America/Sao_Paulo')::time < time '09:30'
+ ELSE extract(isodow FROM _at AT TIME ZONE 'America/Sao_Paulo') BETWEEN 1 AND 5 AND (_at AT TIME ZONE 'America/Sao_Paulo')::time >= time '10:00' AND (_at AT TIME ZONE 'America/Sao_Paulo')::time < time '17:00' END;
+$$;
+CREATE OR REPLACE FUNCTION public.enforce_withdrawal_window() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+ IF NOT public.withdrawal_window_open(clock_timestamp()) THEN RAISE EXCEPTION 'Saques: em 15/11/2026, das 08:30 até antes das 09:30; nos demais dias, segunda a sexta das 10:00 até antes das 17:00 (Brasília).'; END IF; RETURN NEW; END $$;
+DO $$ DECLARE _fn record; _definition text; BEGIN FOR _fn IN SELECT oid FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('request_withdrawal','request_investment_redemption') LOOP _definition:=pg_get_functiondef(_fn.oid); _definition:=replace(_definition,'Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).','Saques: em 15/11/2026, das 08:30 até antes das 09:30; nos demais dias, segunda a sexta das 10:00 até antes das 17:00 (Brasília).'); EXECUTE _definition; END LOOP; END $$;

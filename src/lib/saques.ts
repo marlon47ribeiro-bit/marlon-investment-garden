@@ -21,23 +21,34 @@ function horarioEmSaoPaulo(agora: Date) {
   const partes = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Sao_Paulo",
     weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(agora);
   const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
   const dias: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return { dia: dias[valor("weekday")] ?? 0, minutos: Number(valor("hour")) * 60 + Number(valor("minute")) };
+  return { data: `${valor("year")}-${valor("month")}-${valor("day")}`, dia: dias[valor("weekday")] ?? 0, minutos: Number(valor("hour")) * 60 + Number(valor("minute")) };
+}
+
+export function horarioSaqueTexto(agora: Date) {
+  const { data } = horarioEmSaoPaulo(agora);
+  return data <= "2026-11-15"
+    ? "Excepcionalmente em 15/11/2026, das 08:30 até antes das 09:30 (Brasília). Depois, segunda a sexta, das 10:00 até antes das 17:00."
+    : "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).";
 }
 
 export function saqueDentroDoHorario(agora: Date) {
-  const { dia, minutos } = horarioEmSaoPaulo(agora);
+  const { data, dia, minutos } = horarioEmSaoPaulo(agora);
+  if (data === "2026-11-15") return minutos >= 8 * 60 + 30 && minutos < 9 * 60 + 30;
   return dia >= 1 && dia <= 5 && minutos >= 10 * 60 && minutos < 17 * 60;
 }
 
 export function validarSaque({ valor, saldo, chavePix, agora, planoPago = true }: { valor: number; saldo: number; chavePix: string; agora: Date; planoPago?: boolean }) {
   if (!planoPago) return "Para sacar, você precisa ter um plano pago e confirmado. O plano grátis não libera saques.";
-  if (!saqueDentroDoHorario(agora)) return "Saques disponíveis de segunda a sexta, das 10:00 às 17:00 (horário de Brasília).";
+  if (!saqueDentroDoHorario(agora)) return horarioSaqueTexto(agora);
   if (!Number.isFinite(valor) || valor < SAQUE_MINIMO) return "O valor mínimo para saque é R$ 10,00.";
   if (Math.round(valor * 100) !== valor * 100) return "Use no máximo duas casas decimais.";
   if (valor > saldo) return "Saldo disponível insuficiente para este saque.";

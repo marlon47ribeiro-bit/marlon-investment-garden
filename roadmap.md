@@ -1,6 +1,9 @@
 # Tarefas
 
-- [ ] Adicionar banimento reversível e cancelamento confirmado no administrador, com motivo, auditoria, bloqueios autorizados e preservação de valores e histórico; verificar permissões e telas.
+- [x] Liberar saques somente em 15/11/2026 das 08h30 até antes das 09h30 de Brasília, com retorno automático à regra de segunda a sexta 10h–17h; oito limites reais no banco e aviso no celular conferidos, 106 testes aprovados.
+
+- [x] Adicionar banimento reversível e cancelamento confirmado no administrador, com motivo, auditoria, bloqueios autorizados e preservação de valores e histórico; confirmações autenticadas no celular e negação real para clientes verificadas.
+- [ ] Conferir aplicação efetiva e leitura posterior de um banimento e cancelamento: aguarda conta/plano de teste autorizado; nenhum cliente real foi banido e nenhum plano real foi cancelado para teste.
 
 - [x] Exibir 57 saldos no administrador com eventos privados e atualização periódica; total de clientes, igualdade com saldo oficial, atualização manual e bloqueio real para cliente conferidos. Sem alterar valores para simular evento financeiro.
 - [x] Reduzir recarregamentos repetidos na navegação/foco e carregar geração PDF apenas no envio; banco sem saturação, navegação autenticada no celular conferida sem erros e cinco testes aprovados. Travada intermitente exata não reproduzida.

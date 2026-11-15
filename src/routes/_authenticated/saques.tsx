@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
-import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque } from "@/lib/saques";
+import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto } from "@/lib/saques";
 import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
@@ -118,7 +118,7 @@ function Saques() {
       <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-10">
         <div>
           <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
-            <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">Segunda a sexta, das 10:00 às 17:00, no horário de Brasília.</p></div></div>
+            <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">{horarioSaqueTexto(agora)}</p></div></div>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (!erro) mut.mutate(); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>

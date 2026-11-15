@@ -6,6 +6,19 @@ import { readFileSync } from "node:fs";
 const segundaAs14 = new Date("2026-11-09T17:00:00Z");
 
 describe("carteira de saques", () => {
+  it("opens only November 15 from 08:30 until before 09:30 Brasília", () => {
+    expect(saqueDentroDoHorario(new Date("2026-11-15T08:29:59-03:00"))).toBe(false);
+    expect(saqueDentroDoHorario(new Date("2026-11-15T08:30:00-03:00"))).toBe(true);
+    expect(saqueDentroDoHorario(new Date("2026-11-15T09:29:59-03:00"))).toBe(true);
+    expect(saqueDentroDoHorario(new Date("2026-11-15T09:30:00-03:00"))).toBe(false);
+    expect(saqueDentroDoHorario(new Date("2026-11-15T10:00:00-03:00"))).toBe(false);
+  });
+  it("automatically returns to weekdays 10–17 after November 15", () => {
+    expect(saqueDentroDoHorario(new Date("2026-11-16T08:30:00-03:00"))).toBe(false);
+    expect(saqueDentroDoHorario(new Date("2026-11-16T10:00:00-03:00"))).toBe(true);
+    expect(saqueDentroDoHorario(new Date("2026-11-16T17:00:00-03:00"))).toBe(false);
+    expect(saqueDentroDoHorario(new Date("2026-11-22T08:30:00-03:00"))).toBe(false);
+  });
   for (const id of ["pos-fixado", "prazo-fixo", "imobiliario", "multimercado", "renda-imobiliaria", "acoes"]) {
     it(`${id} lasts 20 days`, () => expect(getPlano(id)?.liquidezDias).toBe(20));
   }
