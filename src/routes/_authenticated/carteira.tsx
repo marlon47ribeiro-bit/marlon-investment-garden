@@ -15,6 +15,7 @@ import { ativarPlanoGratis, listarMeusRendimentos } from "@/lib/rendimentos.func
 import { fimPlanoGratis, taxaResgatePlano } from "@/lib/rendimentos";
 import { saqueDentroDoHorario, horarioSaqueTexto, elegivelSaqueEspecial, RESTRICAO_SAQUE_ESPECIAL } from "@/lib/saques";
 import { investmentTerms } from "@/lib/investment-contract";
+import { planoExpirado } from "@/lib/admin-investments";
 import { SpecialWithdrawalNotice } from "@/components/SpecialWithdrawalNotice";
 import { useWithdrawalClock } from "@/hooks/use-withdrawal-clock";
 
@@ -78,7 +79,7 @@ function Carteira() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const ativos = lista.filter((i) => i.status === "ativo" && !i.cancelled_at);
+  const ativos = lista.filter((i) => i.status === "ativo" && !i.cancelled_at && !planoExpirado(i, agora));
   const total = ativos.reduce((s, i) => s + Number(i.amount), 0);
   if (!plano) return null;
 
@@ -144,16 +145,17 @@ function Carteira() {
             <ul className="mt-4 divide-y">
               {lista.map((i) => {
                 const p = investmentTerms(i);
+                const vencido = planoExpirado(i, agora);
                 return (
-                  <li key={i.id} className="flex items-center justify-between gap-3 py-4">
-                    <div>
+                  <li key={i.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-4">
+                    <div className="min-w-0 break-words">
                       <p className="font-medium">{p?.nome ?? i.plan_id}</p>
                       {p && <p className="text-xs text-muted-foreground">Prazo contratado: {p.liquidezDias} dias · {formatPct(p.taxaAnual)}{i.confirmed_at ? ` · término em ${new Date(new Date(i.confirmed_at).getTime() + p.liquidezDias * 86_400_000).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}</p>}
                       <p className="text-xs text-primary">Rendimentos lançados: {formatBRL(rendimentos.filter((r) => r.investment_id === i.id).reduce((s, r) => s + Number(r.amount), 0))}</p>
-                      {p?.gratis && i.confirmed_at && <p className="text-xs text-muted-foreground">{Date.now() >= fimPlanoGratis(i.confirmed_at).getTime() ? "Encerrado em" : "Grátis até"} {fimPlanoGratis(i.confirmed_at).toLocaleDateString("pt-BR")}</p>}
+                      {p?.gratis && i.confirmed_at && <p className="text-xs text-muted-foreground">{vencido ? "Encerrado em" : "Grátis até"} {fimPlanoGratis(i.confirmed_at).toLocaleDateString("pt-BR")}</p>}
                       <p className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("pt-BR")}{p && i.status === "ativo" ? ` · simulado +${formatBRL(simularRendimento(Number(i.amount), p.taxaAnual, p.liquidezDias))}` : ""}</p>
                     </div>
-                    <div className="text-right">
+                    <div className="max-w-40 min-w-0 break-words text-right">
                       <p className="font-medium">{formatBRL(Number(i.amount))}</p>
                       {i.status === "ativo" && !i.cancelled_at && i.confirmed_at && !p?.gratis && (() => {
                         const resgate = saques.find((w) => w.investment_id === i.id && (w.status === "pendente" || w.status === "pago"));
@@ -165,7 +167,8 @@ function Carteira() {
                           ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">{horarioSaqueTexto(agora)} · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
-                      <span className={`block text-xs ${i.cancelled_at || i.status === "recusado" ? "text-destructive" : i.status === "ativo" ? "text-success" : "text-muted-foreground"}`}>{i.cancelled_at ? `Cancelado · ${i.cancellation_reason}` : statusLabel[i.status]}</span>
+                      <span className={`block text-xs ${i.cancelled_at || i.status === "recusado" ? "text-destructive" : vencido ? "text-muted-foreground" : i.status === "ativo" ? "text-success" : "text-muted-foreground"}`}>{i.cancelled_at ? `Cancelado · ${i.cancellation_reason}` : vencido ? "Plano inativo" : statusLabel[i.status]}</span>
+                      {vencido && !i.cancelled_at && <p className="mt-1 text-xs text-muted-foreground">Seu plano já venceu</p>}
                     </div>
                   </li>
                 );
