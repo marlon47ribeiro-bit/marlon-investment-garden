@@ -25,10 +25,20 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
       const response = await fetch(current.url);
       if (!response.ok) throw new Error("Não foi possível salvar o comprovante. Tente novamente.");
       const blob = await response.blob();
+      const nome = `comprovante-marvex-${withdrawal.id}.pdf`;
+      const arquivo = new File([blob], nome, { type: "application/pdf" });
+      if (typeof navigator !== "undefined" && "canShare" in navigator && navigator.canShare({ files: [arquivo] })) {
+        try {
+          await navigator.share({ files: [arquivo], title: "Comprovante de saque Marvex Invest" });
+          return;
+        } catch (shareError) {
+          if (shareError instanceof DOMException && shareError.name === "AbortError") return;
+        }
+      }
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `comprovante-marvex-${withdrawal.id}.pdf`;
+      link.download = nome;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -55,7 +65,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
     {receipt && !admin && <>
       <Button variant="outline" size="sm" disabled={saving} onClick={() => void saveReceipt()}><FileDown className="size-4" />{saving ? "Salvando..." : "Salvar comprovante"}</Button>
       <div className="w-full min-w-0 space-y-2">
-        <p className="text-sm font-medium">Compartilhe seu comprovante de saque nos grupos da plataforma Marvex Invest.</p>
+        <p className="text-sm font-medium">Toque em "Salvar comprovante" para guardar o PDF no seu aparelho e enviar no grupo oficial da plataforma Marvex Invest.</p>
         <p className="text-xs text-muted-foreground">Antes de compartilhar, confira se deseja divulgar os dados pessoais presentes no comprovante.</p>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><a href={LINK_GRUPO_WHATSAPP} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" />WhatsApp</a></Button>
