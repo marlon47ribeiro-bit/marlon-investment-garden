@@ -37,8 +37,11 @@ function CommunityChat() {
   const removal = useMutation({ mutationFn: (id: string) => hide({ data: { id } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["community-messages"] }), onError: (e: Error) => toast.error(e.message) });
   const targetFound = !mensagem || data.some(message => message.id === mensagem);
   useEffect(() => {
-    if (mensagem && targetFound) document.getElementById(`mensagem-${mensagem}`)?.scrollIntoView({ block: "center" });
-    else if (!mensagem) end.current?.scrollIntoView({ block: "nearest" });
+    if (!mensagem) { end.current?.scrollIntoView({ block: "nearest" }); return; }
+    if (!targetFound) return;
+    // Wait for navigation scroll restoration so the opened notice stays in view.
+    const timer = window.setTimeout(() => document.getElementById(`mensagem-${mensagem}`)?.scrollIntoView({ block: "center" }), 150);
+    return () => window.clearTimeout(timer);
   }, [data.length, mensagem, targetFound]);
   useEffect(() => {
     let disposed = false;

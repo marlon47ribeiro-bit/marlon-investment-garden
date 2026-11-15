@@ -1,5 +1,7 @@
 # Tarefas
 
+- [ ] Aprovar planos automaticamente após confirmação do depósito Pix: aguarda escolha do provedor de pagamento e credenciais.
+
 - [x] Trocar automaticamente para “Prazo encerrado” às 11:30 com a tela de saque aberta; conferido no celular sem recarregar, regras financeiras inalteradas.
 
 - [x] Revalidar saques de clientes com compra e confirmação em 14/11: 57 testes isolados aprovados, incluindo pedido e releitura às 09:37, 10:30 e 11:29:59; cinco clientes elegíveis encontrados por leitura, sem saques reais.
