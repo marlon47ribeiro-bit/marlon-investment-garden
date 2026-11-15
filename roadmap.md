@@ -1,5 +1,7 @@
 # Tarefas
 
+- [x] Separar rendimentos, planos e contas/banimentos em abas próprias no administrador; navegação autenticada no celular e computador, confirmação sem executar banimento e 28 testes conferidos, sem alterar valores.
+
 - [x] Mostrar data e horário de vencimento em Brasília na carteira, inclusive grátis; prazos históricos preservados e celular conferido.
 - [x] Avisar clientes sobre cada plano vencido dentro da plataforma, com confirmação de leitura privada; aviso real e leitura persistente após recarregar conferidos, 30 testes aprovados, sem mudanças financeiras.
 

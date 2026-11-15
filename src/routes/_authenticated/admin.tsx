@@ -47,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-type Aba = "pagamentos" | "saques" | "rendimentos" | "expirados";
+type Aba = "pagamentos" | "saques" | "rendimentos" | "expirados" | "planos" | "contas" | "codigo";
 type FiltroStatus = "pendente" | "ativo" | "recusado" | "todos";
 type FiltroSaque = "pendente" | "pago" | "recusado" | "todos";
 
@@ -203,21 +203,17 @@ function Admin() {
           </div>
         )}
 
-        <CodigoDiaAdmin />
-
-        <div className="mb-8">
-          <h2 className="mb-3 text-2xl font-semibold">Planos dos clientes</h2>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{PLANOS.map(p => <Button key={p.id} asChild variant="outline" className="h-auto min-h-12 justify-start whitespace-normal py-3 text-left"><Link to="/admin-planos/$planId" params={{ planId: p.id }}><WalletCards className="shrink-0" />{p.nome}</Link></Button>)}</div>
-        </div>
-
         <div className="flex flex-col gap-4 border-b sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 max-w-full flex-wrap gap-1" role="tablist" aria-label="Seções do painel">
             <TabButton active={aba === "rendimentos"} onClick={() => { setAba("rendimentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Rendimentos" count={ativos.length} />
+            <TabButton active={aba === "planos"} onClick={() => { setAba("planos"); setBusca(""); }} icon={<WalletCards className="size-4" />} label="Planos" />
+            <TabButton active={aba === "contas"} onClick={() => { setAba("contas"); setBusca(""); }} icon={<UsersRound className="size-4" />} label="Contas e banimentos" />
             <TabButton active={aba === "pagamentos"} onClick={() => { setAba("pagamentos"); setBusca(""); }} icon={<CircleDollarSign className="size-4" />} label="Pagamentos" count={pendentes.length} />
             <TabButton active={aba === "saques"} onClick={() => { setAba("saques"); setBusca(""); }} icon={<ArrowDownToLine className="size-4" />} label="Saques" count={saquesPendentes.length} />
             <TabButton active={aba === "expirados"} onClick={() => { setAba("expirados"); setBusca(""); }} icon={<Clock3 className="size-4" />} label="Expirados" count={expirados.length} />
+            <TabButton active={aba === "codigo"} onClick={() => { setAba("codigo"); setBusca(""); }} icon={<CheckCircle2 className="size-4" />} label="Código do dia" />
           </div>
-          {aba !== "rendimentos" && <label className="relative mb-3 block shrink-0 sm:w-72">
+          {(aba === "pagamentos" || aba === "saques" || aba === "expirados") && <label className="relative mb-3 block shrink-0 sm:w-72">
             <span className="sr-only">Buscar por cliente ou plano</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -229,7 +225,12 @@ function Admin() {
           </label>}
         </div>
 
-        {carregando ? (
+        {aba === "contas" ? <UsuariosAdmin /> : aba === "codigo" ? <div className="pt-6"><CodigoDiaAdmin /></div> : aba === "planos" ? (
+          <div className="py-6">
+            <h2 className="mb-4 text-2xl font-semibold">Planos dos clientes</h2>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{PLANOS.map(p => <Button key={p.id} asChild variant="outline" className="h-auto min-h-12 justify-start whitespace-normal py-3 text-left"><Link to="/admin-planos/$planId" params={{ planId: p.id }}><WalletCards className="shrink-0" />{p.nome}</Link></Button>)}</div>
+          </div>
+        ) : carregando ? (
           <p className="py-16 text-center text-muted-foreground">Carregando os dados do painel...</p>
         ) : aba === "rendimentos" ? <RendimentosAdmin /> : aba === "pagamentos" || aba === "expirados" ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -355,7 +356,6 @@ function Admin() {
             </ul>
           </div>
         )}
-        {ok && <UsuariosAdmin />}
       </section>
     </>
   );
@@ -392,10 +392,10 @@ function UsuariosAdmin() {
   const { data: giros = [], error: erroGiros } = useQuery({ queryKey: ["giros-admin"], queryFn: () => listarGiros(), refetchInterval: 30_000 });
   const porId = new Map(usuarios.map((u) => [u.user_id, u]));
   return (
-    <div className="mt-10 rounded-2xl border bg-card">
+    <div className="mt-6">
       <div className="flex items-center gap-2 border-b px-5 py-4">
         <UsersRound className="size-5 text-primary" />
-        <h2 className="text-2xl font-semibold">Usuários ({usuarios.length})</h2>
+        <h2 className="text-2xl font-semibold">Contas e banimentos ({usuarios.length})</h2>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
         <p className="text-xs text-muted-foreground">{dataUpdatedAt ? `Saldos atualizados às ${new Date(dataUpdatedAt).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })} · Brasília` : "Carregando saldos..."}</p>
@@ -453,7 +453,7 @@ function Stat({ icon, label, value, detail, destaque = false }: { icon: React.Re
   );
 }
 
-function TabButton({ active, onClick, icon, label, count }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count: number }) {
+function TabButton({ active, onClick, icon, label, count }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number }) {
   return (
     <Button
       variant="ghost"
@@ -463,7 +463,7 @@ function TabButton({ active, onClick, icon, label, count }: { active: boolean; o
       className={`h-auto shrink-0 gap-2 rounded-none border-b-2 px-3 py-3 text-sm font-medium transition sm:px-4 ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
     >
       {icon} {label}
-      <span className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span>
+      {count !== undefined && <span className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span>}
     </Button>
   );
 }

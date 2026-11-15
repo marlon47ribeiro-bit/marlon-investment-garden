@@ -22,6 +22,7 @@
 - Confirmed paid investment banners expose only profile codes, principal and purchase timestamps through a session-required RPC; format timestamps in America/Sao_Paulo, and use private data-free doorbells on confirmation/cancellation with periodic fallback, keeping investment and profile RLS private.
 - Administrator lifecycle grouping uses confirmed_at plus the catalog duration for presentation only; expired plans remain accessible for historical earnings without changing database status or withdrawal eligibility.
 - Per-plan administrator pages share the existing authorized investment functions and earnings form with a plan filter, keeping permissions and financial operations unchanged.
+- Keep administrator earnings, plan catalog and account/ban management in separate tab views, reusing existing authorized actions so organization changes do not change permissions or accounting.
 - Enforce the withdrawal time window with a database BEFORE INSERT trigger using clock_timestamp for all withdrawal paths; UI guards are supplementary and times display in America/Sao_Paulo.
 - Keep flexible-amount catalog variants on separate plan identifiers from fixed-price plans, with matching database purchase and earnings limits, to preserve existing investment history and authorization.
 - Snapshot contract duration, displayed annual-rate basis and plan name at database insertion; reject later principal/term changes and use snapshots for earnings eligibility, wallet history and lifecycle grouping so catalog edits are not retroactive.
