@@ -1,6 +1,6 @@
 # Tarefas
 
-- [ ] Aprovar planos automaticamente após confirmação do depósito Pix: aguarda escolha do provedor de pagamento e credenciais.
+- [ ] Aprovar planos automaticamente com Pix do PagBank: aguarda o token de integração da conta PagBank (formulário recusado).
 
 - [x] Trocar automaticamente para “Prazo encerrado” às 11:30 com a tela de saque aberta; conferido no celular sem recarregar, regras financeiras inalteradas.
 
