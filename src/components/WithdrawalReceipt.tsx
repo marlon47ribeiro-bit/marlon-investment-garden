@@ -13,6 +13,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [grupoPronto, setGrupoPronto] = useState<"whatsapp" | "telegram" | null>(null);
+  const [erroSalvar, setErroSalvar] = useState<{ grupo: "whatsapp" | "telegram" | "salvar"; mensagem: string } | null>(null);
   const get = useServerFn(getReceipt);
   const attach = useServerFn(attachReceipt);
   const qc = useQueryClient();
@@ -38,13 +39,15 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
   function sendToGroup(group: "whatsapp" | "telegram") {
     setSaving(true);
     setGrupoPronto(null);
+    setErroSalvar(null);
     downloadReceipt()
       .then(() => { setGrupoPronto(group); toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe."); })
-      .catch(e => toast.error(e instanceof Error ? e.message : "Não foi possível salvar o comprovante."))
+      .catch(e => setErroSalvar({ grupo: group, mensagem: e instanceof Error ? e.message : "Não foi possível salvar o comprovante." }))
       .finally(() => setSaving(false));
   }
   async function saveReceipt() {
     setSaving(true);
+    setErroSalvar(null);
     try {
       const current = await get({ data: { withdrawalId: withdrawal.id } });
       if (!current) throw new Error("Comprovante ainda não disponível.");
@@ -69,7 +72,7 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar o comprovante."); }
+    } catch (e) { setErroSalvar({ grupo: "salvar", mensagem: e instanceof Error ? e.message : "Não foi possível salvar o comprovante." }); }
     finally { setSaving(false); }
   }
   async function upload(file: File) {
@@ -97,6 +100,11 @@ export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: {
           <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup("whatsapp")}><MessageCircle className="size-4" />Enviar no grupo do WhatsApp</Button>
           <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup("telegram")}><Send className="size-4" />Enviar no grupo do Telegram</Button>
         </div>
+        {erroSalvar && <div role="alert" className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 p-3">
+          <p className="text-sm font-medium text-destructive">Não foi possível salvar o comprovante</p>
+          <p className="text-xs text-destructive">{erroSalvar.mensagem} Você continua nesta tela e nada foi enviado ao grupo.</p>
+          <Button variant="outline" size="sm" disabled={saving} onClick={() => { if (erroSalvar.grupo === "salvar") void saveReceipt(); else sendToGroup(erroSalvar.grupo); }}>{saving ? "Salvando..." : "Tentar novamente"}</Button>
+        </div>}
         {grupoPronto && <div role="status" className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-3">
           <p className="text-sm">Comprovante salvo no aparelho. Abra o grupo e anexe o PDF pelo clipe.</p>
           <Button asChild size="sm"><a href={grupoPronto === "whatsapp" ? LINK_GRUPO_WHATSAPP : LINK_GRUPO_TELEGRAM} target="_blank" rel="noopener noreferrer">{grupoPronto === "whatsapp" ? <MessageCircle className="size-4" /> : <Send className="size-4" />}{grupoPronto === "whatsapp" ? "Abrir grupo do WhatsApp" : "Abrir grupo do Telegram"}</a></Button>
