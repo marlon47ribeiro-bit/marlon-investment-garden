@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { resetRedirectUrl } from "@/lib/password-reset";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { modo?: "cadastro" | "entrar" | undefined; ref?: string | undefined } => ({
@@ -54,6 +55,21 @@ function AuthPage() {
     setCarregando(false);
   }
 
+  async function recuperarSenha() {
+    if (!email) {
+      toast.error("Digite seu e-mail primeiro para receber o link.");
+      return;
+    }
+    setCarregando(true);
+    setAviso(null);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: resetRedirectUrl(window.location.origin),
+    });
+    if (error) toast.error(error.message);
+    else setAviso("Enviamos um link de recuperação para o seu e-mail. Abra o link e crie uma nova senha.");
+    setCarregando(false);
+  }
+
   async function google() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
     if (r.error) toast.error("Não foi possível entrar com o Google.");
@@ -69,6 +85,9 @@ function AuthPage() {
       <form onSubmit={enviar} className="space-y-4">
         <input className={input} type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className={input} type="password" required minLength={6} placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <button type="button" onClick={recuperarSenha} disabled={carregando} className="text-sm text-primary underline disabled:opacity-60">
+          Esqueci minha senha — receber link de recuperação
+        </button>
         <button disabled={carregando} className="w-full rounded-full bg-primary px-4 py-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
           {carregando ? "Aguarde..." : cadastro ? "Criar conta" : "Entrar"}
         </button>
