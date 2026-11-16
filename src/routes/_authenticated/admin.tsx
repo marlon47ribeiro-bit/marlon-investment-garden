@@ -28,6 +28,7 @@ import { RendimentosAdmin } from "@/components/RendimentosAdmin";
 import { CodigoDiaAdmin } from "@/components/CodigoDiaAdmin";
 import { Button } from "@/components/ui/button";
 import { planoExpirado, terminoPlano } from "@/lib/admin-investments";
+import { depositosConfirmados as filtrarDepositosConfirmados, saquesPagos as filtrarSaquesPagos, totalDepositos as somarDepositos, totalSaquesPagos as somarSaquesPagos } from "@/lib/admin-totais";
 import { WithdrawalReceipt } from "@/components/WithdrawalReceipt";
 import { AdminAction } from "@/components/AdminAction";
 import { listAccountActions } from "@/lib/admin-actions.functions";
@@ -111,10 +112,10 @@ function Admin() {
   const valorPendente = pendentes.reduce((s, i) => s + Number(i.amount), 0);
   const totalAtivo = ativos.reduce((s, i) => s + Number(i.amount), 0);
   const totalSaquesPendente = saquesPendentes.reduce((s, item) => s + Number(item.net_amount), 0);
-  const depositosConfirmados = lista.filter((i) => i.confirmed_at && Number(i.amount) > 0);
-  const totalDepositos = depositosConfirmados.reduce((s, i) => s + Number(i.amount), 0);
-  const saquesPagos = saques.filter((s) => s.status === "pago");
-  const totalSaquesPagos = saquesPagos.reduce((s, item) => s + Number(item.net_amount), 0);
+  const depositosConfirmados = filtrarDepositosConfirmados(lista);
+  const totalDepositos = somarDepositos(lista);
+  const saquesPagos = filtrarSaquesPagos(saques);
+  const totalSaquesPagos = somarSaquesPagos(saques);
   const clientes = new Set([...lista.map((i) => i.user_id), ...saques.map((s) => s.user_id)]).size;
 
   const aplicacoesFiltradas = useMemo(() => {
