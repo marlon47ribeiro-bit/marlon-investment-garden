@@ -1,5 +1,5 @@
 export const SAQUE_MINIMO = 10;
-export const TAXA_SAQUE = 0.1;
+export const TAXA_SAQUE = 0.14;
 
 export type CheckinParaSaldo = { amount: number | string; paid: boolean };
 export type SaqueParaSaldo = { amount: number | string; status: string; investment_id?: string | null };

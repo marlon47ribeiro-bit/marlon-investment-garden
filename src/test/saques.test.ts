@@ -50,9 +50,9 @@ describe("carteira de saques", () => {
     expect(sql).toContain("AT TIME ZONE 'America/Sao_Paulo'");
     expect(sql).toContain("< time '17:00'");
   });
-  it("cobra exatamente 10% do valor solicitado", () => {
-    expect(calcularTaxaSaque(10)).toBe(1);
-    expect(calcularTaxaSaque(25.55)).toBe(2.56);
+  it("cobra exatamente 14% do valor solicitado", () => {
+    expect(calcularTaxaSaque(10)).toBe(1.4);
+    expect(calcularTaxaSaque(25.55)).toBe(3.58);
   });
 
   it("credita somente bônus ainda não pagos manualmente e desconta saques pendentes e pagos", () => {

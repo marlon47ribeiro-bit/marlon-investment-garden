@@ -155,7 +155,7 @@ function Saques() {
             {carregandoInvestimentos && <p role="status" className="mt-4 text-sm text-muted-foreground">Conferindo os planos e pagamentos da sua conta...</p>}
             {erroInvestimentos && <p role="alert" className="mt-4 text-sm text-destructive">Não foi possível conferir seus planos e pagamentos. Tente novamente; não podemos determinar o motivo do bloqueio sem essa consulta.</p>}
             {!carregandoInvestimentos && !erroInvestimentos && bloqueios.length > 0 && <div role="alert" className="mt-4 space-y-3 border-l-4 border-destructive bg-destructive/10 p-4 text-sm text-destructive"><p className="font-semibold">Por que sua conta não pode sacar</p>{bloqueios.map(motivo => <div key={motivo}><p className="font-semibold">{motivo === "horario_fechado" ? "Horário fechado" : motivo === "sem_compra_confirmada_14_11" ? motivoEspecial?.titulo : "Sem plano pago confirmado"}</p><p className="mt-1">{motivo === "horario_fechado" ? horarioSaqueTexto(agora) : motivo === "sem_compra_confirmada_14_11" ? motivoEspecial?.descricao : "Para solicitar um saque, é necessário ter um plano pago e confirmado. O plano grátis não libera saques."}</p></div>)}<p className="text-xs">Esta verificação considera somente os planos e pagamentos registrados na sua conta.</p></div>}
-            <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma check-in, códigos, prêmios da roleta e rendimentos liberados. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 10% sobre o valor solicitado.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Seu saldo soma check-in, códigos, prêmios da roleta e rendimentos liberados. Mínimo de {formatBRL(SAQUE_MINIMO)} e taxa de 14% sobre o valor solicitado.</p>
             {confirmando ? (
               <div className="mt-6 space-y-4" aria-live="polite">
                 <div className="space-y-2 rounded-xl border border-gold/40 bg-accent p-4 text-sm text-accent-foreground">
@@ -163,7 +163,7 @@ function Saques() {
                   <div className="flex justify-between gap-4"><span className="opacity-75">Tipo da chave Pix</span><span className="font-medium">{TIPOS_CHAVE_PIX.find((t) => t.valor === tipoChave)?.rotulo}</span></div>
                   <div className="flex justify-between gap-4"><span className="opacity-75">Chave Pix</span><span className="break-all text-right font-medium">{normalizarChavePix(tipoChave, chavePix)}</span></div>
                   <div className="flex justify-between gap-4 border-t border-gold/30 pt-2"><span className="opacity-75">Valor solicitado</span><span>{formatBRL(Number.isFinite(numero) ? numero : 0)}</span></div>
-                  <div className="flex justify-between gap-4"><span className="opacity-75">Taxa (10%)</span><span>− {formatBRL(taxa)}</span></div>
+                  <div className="flex justify-between gap-4"><span className="opacity-75">Taxa (14%)</span><span>− {formatBRL(taxa)}</span></div>
                   <div className="flex justify-between gap-4 font-medium"><span>Você recebe</span><span>{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
                 </div>
                 <p className="text-xs text-muted-foreground">O Pix será enviado para a chave acima. Se estiver errada, volte e corrija antes de confirmar.</p>
@@ -199,7 +199,7 @@ function Saques() {
             </label>
             <div className="mt-5 space-y-2 rounded-xl bg-muted p-4 text-sm">
               <div className="flex justify-between gap-4"><span className="text-muted-foreground">Valor solicitado</span><span>{formatBRL(Number.isFinite(numero) ? numero : 0)}</span></div>
-              <div className="flex justify-between gap-4"><span className="text-muted-foreground">Taxa (10%)</span><span>− {formatBRL(taxa)}</span></div>
+              <div className="flex justify-between gap-4"><span className="text-muted-foreground">Taxa (14%)</span><span>− {formatBRL(taxa)}</span></div>
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
             {erro && !carregandoInvestimentos && !erroInvestimentos && !carregandoSaldo && !erroSaldo && bloqueios.length === 0 && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}

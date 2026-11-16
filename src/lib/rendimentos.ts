@@ -21,7 +21,7 @@ export function rendimentoDisponivel(r: RendimentoSaldo, investimentos: Investim
 
 export function taxaResgatePlano(planoId: string, valor: number) {
   void planoId;
-  return Math.round(valor * 10) / 100;
+  return Math.round(valor * 14) / 100;
 }
 
 export function validarRendimento(valor: number) {

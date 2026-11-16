@@ -309,6 +309,13 @@
       "when": 1794747300634,
       "tag": "0043_open_individual_chat_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794817942134,
+      "tag": "0044_withdrawal_fee_14",
+      "breakpoints": true
     }
   ]
 }

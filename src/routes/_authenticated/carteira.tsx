@@ -168,7 +168,7 @@ function Carteira() {
                         if (!elegivelSaqueEspecial(lista, agora)) return <p className="text-xs text-destructive">{RESTRICAO_SAQUE_ESPECIAL}</p>;
                         const liberado = cicloDias(i.plan_id) === 0 || Date.now() >= libera.getTime();
                         return liberado
-                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">{horarioSaqueTexto(agora)} · Taxa 10% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
+                          ? <div><Button variant="outline" size="sm" onClick={() => resgateMut.mutate(i.id)} disabled={resgateMut.isPending || !saqueDentroDoHorario(agora)}>Resgatar</Button>{<p className="mt-1 text-xs text-muted-foreground">{horarioSaqueTexto(agora)} · Taxa 14% · recebe {formatBRL(Number(i.amount) - taxaResgatePlano(i.plan_id, Number(i.amount)))}</p>}</div>
                           : <p className="text-xs text-muted-foreground">Resgate liberado em {libera.toLocaleDateString("pt-BR")}</p>;
                       })()}
                       <span className={`block text-xs ${i.cancelled_at || i.status === "recusado" ? "text-destructive" : vencido ? "text-muted-foreground" : i.status === "ativo" ? "text-success" : "text-muted-foreground"}`}>{i.cancelled_at ? `Cancelado · ${i.cancellation_reason}` : vencido ? "Plano inativo" : statusLabel[i.status]}</span>
