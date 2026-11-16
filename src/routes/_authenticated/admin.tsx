@@ -77,14 +77,14 @@ function Admin() {
     isFetching: atualizandoAplicacoes,
     error: erroAplicacoes,
     refetch: recarregarAplicacoes,
-  } = useQuery({ queryKey: ["todas"], queryFn: () => listar(), enabled: !!ok });
+  } = useQuery({ queryKey: ["todas"], queryFn: () => listar(), enabled: !!ok, refetchInterval: 30_000 });
   const {
     data: saques = [],
     isLoading: carregandoSaques,
     isFetching: atualizandoSaques,
     error: erroSaques,
     refetch: recarregarSaques,
-  } = useQuery({ queryKey: ["saques-admin"], queryFn: () => listarSaques(), enabled: !!ok });
+  } = useQuery({ queryKey: ["saques-admin"], queryFn: () => listarSaques(), enabled: !!ok, refetchInterval: 30_000 });
 
   const mut = useMutation({
     mutationFn: (v: { id: string; status: "ativo" | "recusado" }) => atualizar({ data: v }),
@@ -111,6 +111,10 @@ function Admin() {
   const valorPendente = pendentes.reduce((s, i) => s + Number(i.amount), 0);
   const totalAtivo = ativos.reduce((s, i) => s + Number(i.amount), 0);
   const totalSaquesPendente = saquesPendentes.reduce((s, item) => s + Number(item.net_amount), 0);
+  const depositosConfirmados = lista.filter((i) => i.confirmed_at && Number(i.amount) > 0);
+  const totalDepositos = depositosConfirmados.reduce((s, i) => s + Number(i.amount), 0);
+  const saquesPagos = saques.filter((s) => s.status === "pago");
+  const totalSaquesPagos = saquesPagos.reduce((s, item) => s + Number(item.net_amount), 0);
   const clientes = new Set([...lista.map((i) => i.user_id), ...saques.map((s) => s.user_id)]).size;
 
   const aplicacoesFiltradas = useMemo(() => {
@@ -188,6 +192,8 @@ function Admin() {
           </div>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat icon={<CircleDollarSign className="size-5" />} label="Total de depósitos recebidos" value={formatBRL(totalDepositos)} detail={`${depositosConfirmados.length} depósito(s) confirmado(s)`} destaque />
+            <Stat icon={<ArrowDownToLine className="size-5" />} label="Total pago em saques" value={formatBRL(totalSaquesPagos)} detail={`${saquesPagos.length} saque(s) pago(s) · valor líquido`} />
             <Stat icon={<Clock3 className="size-5" />} label="Pix aguardando" value={formatBRL(valorPendente)} detail={`${pendentes.length} pagamento(s)`} destaque />
             <Stat icon={<WalletCards className="size-5" />} label="Total em planos ativos" value={formatBRL(totalAtivo)} detail={`${ativos.length} aplicação(ões)`} />
             <Stat icon={<ArrowDownToLine className="size-5" />} label="Saques aguardando" value={formatBRL(totalSaquesPendente)} detail={`${saquesPendentes.length} saque(s) · valor líquido`} />
