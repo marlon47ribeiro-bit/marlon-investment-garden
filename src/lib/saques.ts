@@ -1,6 +1,16 @@
 export const SAQUE_MINIMO = 10;
 export const TAXA_SAQUE = 0.14;
 
+export const AVISO_SAQUES_PAUSADOS = "Os saques estão temporariamente suspensos e serão liberados no lançamento da plataforma.";
+export const AVISO_SAQUE_EM_ANDAMENTO = "No momento, cada cliente pode ter apenas um saque em andamento. Aguarde a conclusão do seu pedido atual para solicitar outro.";
+
+/** Bloqueios de limite de saque: suspensão geral da plataforma ou um pedido já em andamento. */
+export function bloqueioLimiteSaque({ pausado, temPendente }: { pausado: boolean; temPendente: boolean }): "pausado" | "em_andamento" | null {
+  if (pausado) return "pausado";
+  if (temPendente) return "em_andamento";
+  return null;
+}
+
 export type CheckinParaSaldo = { amount: number | string; paid: boolean };
 export type SaqueParaSaldo = { amount: number | string; status: string; investment_id?: string | null };
 

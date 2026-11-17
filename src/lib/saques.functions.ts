@@ -38,6 +38,24 @@ export const resgatarInvestimento = createServerFn({ method: "POST" })
     return saque;
   });
 
+export const saquesPausados = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("withdrawals_paused");
+    if (error) throw new Error(error.message);
+    return Boolean(data);
+  });
+
+export const definirSaquesPausados = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { pausado: boolean }) => input)
+  .handler(async ({ data, context }) => {
+    await exigirAdmin(context);
+    const { data: pausado, error } = await context.supabase.rpc("set_withdrawals_paused", { _paused: data.pausado });
+    if (error) throw new Error(error.message);
+    return Boolean(pausado);
+  });
+
 export const listarMeusSaques = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

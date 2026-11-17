@@ -443,6 +443,24 @@ export type Database = {
           },
         ]
       }
+      platform_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           code: string
@@ -942,6 +960,7 @@ export type Database = {
       send_community_message: { Args: { _body: string }; Returns: string }
       send_community_receipt: { Args: { _path: string }; Returns: string }
       set_referrer: { Args: { _code: string }; Returns: boolean }
+      set_withdrawals_paused: { Args: { _paused: boolean }; Returns: boolean }
       special_withdrawal_eligible: { Args: { _at: string }; Returns: boolean }
       spin_referral_roulette: {
         Args: { _spin_id: string }
@@ -963,6 +982,7 @@ export type Database = {
       }
       touch_platform_presence: { Args: never; Returns: undefined }
       withdrawal_window_open: { Args: { _at: string }; Returns: boolean }
+      withdrawals_paused: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

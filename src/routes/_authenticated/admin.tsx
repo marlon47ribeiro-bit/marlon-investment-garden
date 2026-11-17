@@ -20,7 +20,8 @@ import {
 import { toast } from "sonner";
 import { PLANOS, formatBRL, getPlano } from "@/lib/planos";
 import { isAdmin, listAllInvestments, setInvestmentStatus } from "@/lib/investments.functions";
-import { atualizarSaque, listarTodosSaques } from "@/lib/saques.functions";
+import { atualizarSaque, listarTodosSaques, saquesPausados, definirSaquesPausados } from "@/lib/saques.functions";
+import { AVISO_SAQUES_PAUSADOS } from "@/lib/saques";
 import { listarUsuarios, listarIndicacoesAdmin, listarSaldosAdmin } from "@/lib/perfis.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { linkIndicacao } from "@/components/IndicacaoCard";
@@ -86,6 +87,24 @@ function Admin() {
     error: erroSaques,
     refetch: recarregarSaques,
   } = useQuery({ queryKey: ["saques-admin"], queryFn: () => listarSaques(), enabled: !!ok, refetchInterval: 30_000 });
+  const pausadosFn = useServerFn(saquesPausados);
+  const definirPausa = useServerFn(definirSaquesPausados);
+  const { data: saquesPausadosFlag = false } = useQuery({ queryKey: ["saques-pausados"], queryFn: () => pausadosFn(), enabled: !!ok, refetchInterval: 30_000 });
+  const mutPausa = useMutation({
+    mutationFn: (pausado: boolean) => definirPausa({ data: { pausado } }),
+    onSuccess: (pausado) => {
+      qc.invalidateQueries({ queryKey: ["saques-pausados"] });
+      toast.success(pausado ? "Saques suspensos para todos os clientes." : "Saques liberados novamente.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const alternarPausaSaques = () => {
+    const alvo = !saquesPausadosFlag;
+    const mensagem = alvo
+      ? "Suspender TODOS os saques? Nenhum cliente conseguirá solicitar saque até você liberar. O aviso exibido será: " + AVISO_SAQUES_PAUSADOS
+      : "Liberar os saques novamente para todos os clientes?";
+    if (window.confirm(mensagem)) mutPausa.mutate(alvo);
+  };
 
   const mut = useMutation({
     mutationFn: (v: { id: string; status: "ativo" | "recusado" }) => atualizar({ data: v }),
@@ -309,11 +328,17 @@ function Admin() {
           </div>
         ) : (
           <div className="mt-6 overflow-hidden rounded-2xl border bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
+            <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5 ${saquesPausadosFlag ? "bg-destructive/10" : ""}`}>
               <div>
                 <h2 className="text-2xl font-semibold">Saques</h2>
                 <p className="mt-1 text-xs text-muted-foreground">Envie o valor líquido por Pix e depois marque como pago.</p>
+                {saquesPausadosFlag && <p role="status" className="mt-2 text-sm font-medium text-destructive">Saques suspensos: {AVISO_SAQUES_PAUSADOS}</p>}
               </div>
+              <Button type="button" variant={saquesPausadosFlag ? "default" : "destructive"} disabled={mutPausa.isPending} onClick={alternarPausaSaques} className="rounded-full">
+                <LockKeyhole className="size-4" /> {mutPausa.isPending ? "Aplicando..." : saquesPausadosFlag ? "Liberar saques" : "Suspender saques"}
+              </Button>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-3 border-b p-4 sm:p-5">
               <select value={filtroSaque} onChange={(e) => setFiltroSaque(e.target.value as FiltroSaque)} className="rounded-full border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filtrar saques">
                 <option value="pendente">Aguardando</option>
                 <option value="pago">Pagos</option>

@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { listarMeusCheckins } from "@/lib/checkin.functions";
 import { formatBRL } from "@/lib/planos";
-import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial, bloqueiosSaque, motivoBloqueioEspecial, TIPOS_CHAVE_PIX, normalizarChavePix, validarChavePix, type TipoChavePix } from "@/lib/saques";
-import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque } from "@/lib/saques.functions";
+import { calcularTaxaSaque, SAQUE_MINIMO, validarSaque, horarioSaqueTexto, elegivelSaqueEspecial, bloqueiosSaque, motivoBloqueioEspecial, TIPOS_CHAVE_PIX, normalizarChavePix, validarChavePix, AVISO_SAQUES_PAUSADOS, AVISO_SAQUE_EM_ANDAMENTO, bloqueioLimiteSaque, type TipoChavePix } from "@/lib/saques";
+import { listarMeusSaques, marcarNotificacoesSaqueVistas, solicitarSaque, meuSaldoSaque, saquesPausados } from "@/lib/saques.functions";
 import { listarMeusRendimentos } from "@/lib/rendimentos.functions";
 import { listMyInvestments } from "@/lib/investments.functions";
 import { temPlanoPago, rendimentoDisponivel } from "@/lib/rendimentos";
@@ -46,6 +46,8 @@ function Saques() {
   const { data: investimentos = [], isLoading: carregandoInvestimentos, error: erroInvestimentos } = useQuery({ queryKey: ["minhas"], queryFn: () => investimentosFn() });
   const { isLoading: carregandoCheckins } = useQuery({ queryKey: ["checkins"], queryFn: () => listarCheckins() });
   const { data: saques = [], isLoading: carregandoSaques } = useQuery({ queryKey: ["meus-saques"], queryFn: () => listarSaques() });
+  const pausadosFn = useServerFn(saquesPausados);
+  const { data: pausado = false } = useQuery({ queryKey: ["saques-pausados"], queryFn: () => pausadosFn(), refetchInterval: 30_000 });
   const marcarVistas = useServerFn(marcarNotificacoesSaqueVistas);
   const [novidades, setNovidades] = useState<typeof saques>([]);
   useEffect(() => {
@@ -76,10 +78,11 @@ function Saques() {
   const bloqueios = bloqueiosSaque({ agora, planoPago: temPlanoPago(investimentos), elegivelEspecial: elegivelSaqueEspecial(investimentos, agora) });
   const motivoEspecial = motivoBloqueioEspecial(investimentos, agora);
   const pendente = saques.filter((s) => s.status === "pendente").reduce((total, s) => total + Number(s.amount), 0);
+  const limiteBloqueio = bloqueioLimiteSaque({ pausado, temPendente: saques.some((s) => s.status === "pendente") });
   const recebido = saques.filter((s) => s.status === "pago").reduce((total, s) => total + Number(s.net_amount), 0);
 
   const confirmarSaque = () => {
-    if (enviandoRef.current || mut.isPending) return;
+    if (enviandoRef.current || mut.isPending || limiteBloqueio) return;
     enviandoRef.current = true;
     setErroEnvio(null);
     mut.mutate();
@@ -143,7 +146,18 @@ function Saques() {
           <div className="rounded-2xl border border-gold/40 bg-accent p-5 text-accent-foreground">
             <div className="flex gap-3"><Clock3 className="mt-0.5 size-5 shrink-0" /><div><p className="font-medium">Horário para solicitar</p><p className="mt-1 text-sm opacity-80">{horarioSaqueTexto(agora)}</p></div></div>
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); if (!erro && !confirmando) setConfirmando(true); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+          {limiteBloqueio && (
+            <div role="alert" className="mt-4 rounded-2xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+              <p className="font-semibold">{limiteBloqueio === "pausado" ? "Saques temporariamente suspensos" : "Você já tem um saque em andamento"}</p>
+              <p className="mt-1">{limiteBloqueio === "pausado" ? AVISO_SAQUES_PAUSADOS : AVISO_SAQUE_EM_ANDAMENTO}</p>
+            </div>
+          )}
+          {!limiteBloqueio && (
+            <div className="mt-4 rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
+              <p><strong className="text-foreground">Atenção:</strong> {AVISO_SAQUE_EM_ANDAMENTO}</p>
+            </div>
+          )}
+          <form onSubmit={(e) => { e.preventDefault(); if (!erro && !confirmando && !limiteBloqueio) setConfirmando(true); }} className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
             <h2 className="text-2xl font-semibold">Solicitar saque</h2>
             {pedidoRegistrado && (
               <div role="status" className="mt-4 rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success">
@@ -203,7 +217,7 @@ function Saques() {
               <div className="flex justify-between gap-4 border-t pt-2 font-medium"><span>Você recebe</span><span className="text-primary">{formatBRL(Math.max(0, (Number.isFinite(numero) ? numero : 0) - taxa))}</span></div>
             </div>
             {erro && !carregandoInvestimentos && !erroInvestimentos && !carregandoSaldo && !erroSaldo && bloqueios.length === 0 && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
-            <Button disabled={!!erro || mut.isPending || carregandoSaldo || !!erroSaldo || !!erroInvestimentos || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
+            <Button disabled={!!erro || !!limiteBloqueio || mut.isPending || carregandoSaldo || !!erroSaldo || !!erroInvestimentos || carregandoCheckins || carregandoSaques || carregandoRendimentos || carregandoInvestimentos} className="mt-5 w-full rounded-full">
               <ArrowDownToLine className="size-4" /> {mut.isPending ? "Solicitando..." : "Revisar e solicitar"}
             </Button>
             </>
