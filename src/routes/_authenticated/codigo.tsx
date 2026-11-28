@@ -9,7 +9,7 @@ import { formatBRL } from "@/lib/planos";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/codigo")({
-  head: () => ({ meta: [{ title: "Código do dia — Marvex Invest" }] }),
+  head: () => ({ meta: [{ title: "Código do dia — Natal Feliz" }] }),
   component: Codigo,
 });
 
@@ -51,11 +51,11 @@ function Codigo() {
 
         {publicado?.code ? (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary/10 p-4">
-            <div><p className="text-xs font-medium text-muted-foreground">Código publicado hoje</p><p className="font-mono text-2xl font-bold tracking-widest">{publicado.code}</p></div>
-            <Button type="button" variant="outline" size="sm" onClick={() => { void navigator.clipboard.writeText(publicado.code); toast.success("Código copiado"); }}><Copy className="size-4" /> Copiar código</Button>
+            <div><p className="text-xs font-medium text-muted-foreground">Código de hoje</p><p className="font-mono text-2xl font-bold tracking-widest">{publicado.code}</p></div>
+            <Button type="button" variant="outline" size="sm" onClick={() => { void navigator.clipboard.writeText(publicado.code); toast.success("Código copiado"); }}><Copy className="size-4" /> Copiar</Button>
           </div>
         ) : (
-          <p className="mt-5 rounded-xl bg-muted p-3 text-sm text-muted-foreground">O administrador ainda não publicou o código de hoje.</p>
+          <p className="mt-5 rounded-xl bg-muted p-3 text-sm text-muted-foreground">O código de hoje será disponibilizado automaticamente.</p>
         )}
 
         {restantes === 0 && <p className="mt-5 text-sm font-medium text-destructive">Código esgotado. Volte amanhã.</p>}
@@ -65,7 +65,7 @@ function Codigo() {
           <Button type="submit" disabled={mutation.isPending || !codigo.trim() || restantes === 0 || !publicado?.code}>{mutation.isPending ? "Verificando..." : "Resgatar"}</Button>
         </form>
 
-        {ganho !== null && <div class="mt-5 rounded-2xl bg-primary/10 p-4 text-center"><p class="text-sm text-muted-foreground">Você ganhou</p><p class="font-display text-3xl font-semibold text-primary">{formatBRL(ganho)}</p></div>}
+        {ganho !== null && <div className="mt-5 rounded-2xl bg-primary/10 p-4 text-center"><p className="text-sm text-muted-foreground">Você ganhou</p><p className="font-display text-3xl font-semibold text-primary">{formatBRL(ganho)}</p></div>}
       </div>
 
       {premios.length > 0 && (

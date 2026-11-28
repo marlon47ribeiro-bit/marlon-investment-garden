@@ -38,9 +38,17 @@ export function DailyCodeNotifications() {
       void qc.invalidateQueries({ queryKey: ["codigo-publicado", userId] });
       if (notified.current) return;
       notified.current = true;
-      toast.success("O código do dia foi publicado!", {
-        description: "Veja o código e resgate seu bônus.",
-        action: { label: "Abrir", onClick: () => navigate({ to: "/codigo" }) },
+      void getCode().then((dailyCode) => {
+        if (disposed) return;
+        toast.success("O código do dia está disponível!", {
+          description: dailyCode?.code ? `Seu código de hoje: ${dailyCode.code}` : "Acesse a página do código para conferir e resgatar seu bônus.",
+          action: { label: "Abrir", onClick: () => navigate({ to: "/codigo" }) },
+        });
+      }).catch(() => {
+        if (!disposed) toast.success("O código do dia está disponível!", {
+          description: "Acesse a página do código para conferir e resgatar seu bônus.",
+          action: { label: "Abrir", onClick: () => navigate({ to: "/codigo" }) },
+        });
       });
     });
     void supabase.realtime.setAuth().then(() => {
@@ -50,7 +58,7 @@ export function DailyCodeNotifications() {
       disposed = true;
       void supabase.removeChannel(channel);
     };
-  }, [userId, qc, navigate]);
+  }, [userId, qc, navigate, getCode]);
 
   return null;
 }

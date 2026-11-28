@@ -14,7 +14,7 @@ export const Roleta = forwardRef<SVGSVGElement>(function Roleta(_, ref) {
         </g>;
       })}
       <circle cx="200" cy="200" r="44" fill="var(--ink)" stroke="var(--gold)" strokeWidth="4" />
-      <text x="200" y="205" textAnchor="middle" fill="var(--gold)" fontSize="16" fontWeight="700">MARVEX</text>
+      <text x="200" y="205" textAnchor="middle" fill="var(--gold)" fontSize="13" fontWeight="700">NATAL FELIZ</text>
     </svg>
   </div>;
 });

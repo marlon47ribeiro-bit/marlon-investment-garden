@@ -35,15 +35,6 @@ export const codigoDoDiaAdmin = createServerFn({ method: "GET" })
     return data as CodigoDoDia;
   });
 
-export const publicarCodigoDoDia = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.rpc("publish_daily_code");
-    if (error) throw new Error(error.message);
-    if (!data) throw new Error("Não foi possível publicar o código do dia.");
-    return data as CodigoDoDia;
-  });
-
 export const codigoPublicado = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
