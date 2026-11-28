@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title">
+  <title id="title">Presente de Natal dourado</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102c26"/><stop offset="1" stop-color="#28705b"/></linearGradient>
+    <linearGradient id="box" x2="1" y2="1"><stop stop-color="#ffdf75"/><stop offset=".5" stop-color="#d99124"/><stop offset="1" stop-color="#a65316"/></linearGradient>
+    <linearGradient id="ribbon" x2="1"><stop stop-color="#fff1b1"/><stop offset="1" stop-color="#d49b34"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff6c2" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c2" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-.4" y="-.4" width="1.8" height="1.9"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/><circle cx="510" cy="95" r="130" fill="url(#glow)"/>
+  <g fill="#f7df9d" opacity=".8"><circle cx="91" cy="69" r="3"/><circle cx="177" cy="123" r="2"/><circle cx="546" cy="252" r="3"/><circle cx="460" cy="55" r="2"/><circle cx="115" cy="277" r="2"/></g>
+  <path d="M0 300 Q160 256 320 301T640 292V360H0Z" fill="#d7eee0" opacity=".18"/>
+  <g filter="url(#shadow)"><path d="M198 153 320 112l122 41-122 43z" fill="#ffe7a0"/><path d="m198 153 122 43v111l-122-48z" fill="url(#box)"/><path d="m320 196 122-43v106l-122 48z" fill="#bd7020"/><path d="m302 126 36-12 121 41-36 13z" fill="url(#ribbon)"/><path d="m302 126 36-12v38l-18 7-18-20z" fill="#fff0b0"/><path d="M302 126v142l36 13V114z" fill="url(#ribbon)"/><path d="m320 196 18-6v151l-18 6z" fill="#edc35c"/><path d="M320 137c-45-37-72-9-54 9 14 14 37 2 54-9 17 11 40 23 54 9 18-18-9-46-54-9Z" fill="none" stroke="#ffe89a" stroke-width="12"/></g>
+</svg>

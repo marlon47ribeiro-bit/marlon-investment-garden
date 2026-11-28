@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title">
+  <title id="title">Árvore de Natal tridimensional</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#092b32"/><stop offset="1" stop-color="#176c62"/></linearGradient>
+    <linearGradient id="tree" x2="1"><stop stop-color="#b5e7a5"/><stop offset=".42" stop-color="#2e986b"/><stop offset="1" stop-color="#07533f"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff1a7"/><stop offset="1" stop-color="#d38c22"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs><rect width="640" height="360" rx="28" fill="url(#bg)"/><g fill="#e6f7ee" opacity=".8"><circle cx="96" cy="80" r="3"/><circle cx="158" cy="225" r="2"/><circle cx="507" cy="64" r="2"/><circle cx="551" cy="204" r="3"/><circle cx="457" cy="298" r="2"/><circle cx="242" cy="52" r="2"/></g>
+  <ellipse cx="321" cy="316" rx="134" ry="20" fill="#d1f6e5" opacity=".2"/>
+  <g filter="url(#shadow)"><path d="m320 38-20 34 15-2-29 43 20-3-47 57 42-7-68 77h55v47h64v-47h55l-68-77 42 7-47-57 20 3-29-43 15 2z" fill="url(#tree)"/><path d="M297 250h46v48h-46z" fill="#805130"/><path d="M320 40v258" stroke="#d8f6c6" stroke-opacity=".22" stroke-width="5"/><path d="M265 229h110M287 183h66M300 137h40M312 94h17" stroke="#f3d87c" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="m320 21 8 15 17 2-13 11 4 17-16-9-16 9 4-17-13-11 17-2z" fill="url(#gold)"/><g fill="url(#gold)" stroke="#fff0a0" stroke-width="2"><circle cx="287" cy="166" r="10"/><circle cx="354" cy="205" r="11"/><circle cx="319" cy="127" r="9"/><circle cx="278" cy="223" r="8"/><circle cx="365" cy="151" r="8"/></g></g>
+</svg>
