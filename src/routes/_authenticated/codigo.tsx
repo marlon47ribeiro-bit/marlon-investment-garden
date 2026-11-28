@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Gift } from "lucide-react";
-import { useState } from "react";
+import { Gift, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { listarMeusPremiosCodigo, resgatarCodigo, restantesCodigo } from "@/lib/codigo.functions";
+import { codigoPublicado, listarMeusPremiosCodigo, resgatarCodigo, restantesCodigo } from "@/lib/codigo.functions";
 import { formatBRL } from "@/lib/planos";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +27,9 @@ function Codigo() {
   const qc = useQueryClient();
   const listar = useServerFn(listarMeusPremiosCodigo);
   const resgatar = useServerFn(resgatarCodigo);
+  const getCode = useServerFn(codigoPublicado);
   const { data: premios = [] } = useQuery({ queryKey: ["premios-codigo"], queryFn: () => listar() });
+  const { data: codigoPublicadoHoje } = useQuery({ queryKey: ["codigo-publicado"], queryFn: () => getCode(), refetchInterval: 60_000 });
   const restFn = useServerFn(restantesCodigo);
   const { data: restantes } = useQuery({ queryKey: ["codigo-restantes"], queryFn: () => restFn(), refetchInterval: 30_000 });
   const [codigo, setCodigo] = useState("");
@@ -44,6 +46,10 @@ function Codigo() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  useEffect(() => {
+    if (codigoPublicadoHoje?.code) setCodigo(codigoPublicadoHoje.code);
+  }, [codigoPublicadoHoje?.code]);
+
   return (
     <main className="mx-auto max-w-xl px-5 py-10">
       <div className="rounded-3xl border bg-card p-6 shadow-sm">
@@ -54,6 +60,19 @@ function Codigo() {
             <p className="text-sm text-muted-foreground">Um código novo todo dia. Ganhe de R$ 0,50 a R$ 1,50.</p>
           </div>
         </div>
+        {codigoPublicadoHoje?.code ? (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary/10 p-4">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Código publicado hoje</p>
+              <p className="font-mono text-2xl font-bold tracking-widest" aria-label="Código publicado do dia">{codigoPublicadoHoje.code}</p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => { void navigator.clipboard.writeText(codigoPublicadoHoje.code); toast.success("Código copiado"); }}>
+              <Copy className="size-4" /> Copiar código
+            </Button>
+          </div>
+        ) : (
+          <p className="mt-5 rounded-xl bg-muted p-3 text-sm text-muted-foreground">O administrador ainda não publicou o código de hoje.</p>
+        )}
         {restantes === 0 && (
           <p className="mt-5 text-sm font-medium text-destructive">Código esgotado. Volte amanhã.</p>
         )}
