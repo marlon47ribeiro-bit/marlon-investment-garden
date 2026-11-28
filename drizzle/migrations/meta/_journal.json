@@ -4,8 +4,8 @@
   "entries": [
     { "idx": 0, "version": "7", "when": 1794220769560, "tag": "0000_baseline_existing_schema", "breakpoints": true },
     { "idx": 1, "version": "7", "when": 1794221068534, "tag": "0001_investment_redemption_lock", "breakpoints": true },
-    { "idx": 2, "version": "7", "when": 1794269295164, "tag": "0002_admin_por_email", "breakpoints": true },
-    { "idx": 3, "version": "7", "when": 1794269435980, "tag": "0003_perfis_indicacao", "breakpoints": true },
+    { "idx": 2, "version": 7, "when": 1794269295164, "tag": "0002_admin_por_email", "breakpoints": true },
+    { "idx": 3, "version": 7, "when": 1794269435980, "tag": "0003_perfis_indicacao", "breakpoints": true },
     { "idx": 4, "version": "7", "when": 1794364028272, "tag": "0004_daily_earnings_free_plan_withdrawal_rules", "breakpoints": true },
     { "idx": 5, "version": "7", "when": 1794396274392, "tag": "0005_cycle_redemption_fee_10", "breakpoints": true },
     { "idx": 6, "version": "7", "when": 1794396786709, "tag": "0006_daily_code_rewards", "breakpoints": true },
@@ -21,7 +21,7 @@
     { "idx": 16, "version": "7", "when": 1794647490346, "tag": "0016_enforce_withdrawal_hours_brasilia", "breakpoints": true },
     { "idx": 17, "version": "7", "when": 1794647580840, "tag": "0017_check_redemption_hours_before_processing", "breakpoints": true },
     { "idx": 18, "version": "7", "when": 1794647633683, "tag": "0018_fixed_daily_plan_prices_and_duration", "breakpoints": true },
-    { "idx": 19, "version": "7", "when": 1794648087463, "tag": "0019_restore_flexible_daily_plan_variants", "breakpoints": true },
+    { "idx": 19, "version": "7", "when": 1794648087466, "tag": "0019_restore_flexible_daily_plan_variants", "breakpoints": true },
     { "idx": 20, "version": "7", "when": 1794648392373, "tag": "0020_freeze_investment_contract_terms", "breakpoints": true },
     { "idx": 21, "version": "7", "when": 1794649121352, "tag": "0021_private_withdrawal_receipts", "breakpoints": true },
     { "idx": 22, "version": "7", "when": 1794651040679, "tag": "0022_admin_customer_balances_realtime", "breakpoints": true },
@@ -43,11 +43,12 @@
     { "idx": 38, "version": "7", "when": 1794711035600, "tag": "0038_private_platform_online_counts", "breakpoints": true },
     { "idx": 39, "version": "7", "when": 1794711237510, "tag": "0039_durable_chat_notifications", "breakpoints": true },
     { "idx": 40, "version": "7", "when": 1794745835890, "tag": "0040_shared_withdrawal_rpc_window", "breakpoints": true },
-    { "idx": 41, "version": "7", "when": 1794745928152, "tag": "0041_extend_november15_withdrawals_1030", "breakpoints": true },
+    { "idx": 41, "version": "7", "when": 1794745928151, "tag": "0041_extend_november15_withdrawals_1030", "breakpoints": true },
     { "idx": 42, "version": "7", "when": 1794746132409, "tag": "0042_extend_november15_withdrawals_1130", "breakpoints": true },
     { "idx": 43, "version": "7", "when": 1794747300634, "tag": "0043_open_individual_chat_notifications", "breakpoints": true },
     { "idx": 44, "version": "7", "when": 1794817942134, "tag": "0044_withdrawal_fee_14", "breakpoints": true },
     { "idx": 45, "version": "7", "when": 1794879622620, "tag": "0045_one_withdrawal_per_user_and_pause", "breakpoints": true },
-    { "idx": 46, "version": "7", "when": 1795888800000, "tag": "0046_publish_daily_code_with_notifications", "breakpoints": true }
+    { "idx": 46, "version": "7", "when": 1795888800000, "tag": "0046_publish_daily_code_with_notifications", "breakpoints": true },
+    { "idx": 47, "version": "7", "when": 1795890000000, "tag": "0047_repair_daily_code_publish_rpc", "breakpoints": true }
   ]
 }
