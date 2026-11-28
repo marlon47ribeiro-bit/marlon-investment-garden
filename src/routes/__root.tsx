@@ -25,6 +25,7 @@ import { CollectiveActivityBanner } from "@/components/CollectiveActivityBanner"
 import { PlatformPresence } from "@/components/PlatformPresence";
 import { CommunityNotifications } from "@/components/CommunityNotifications";
 import { DailyGreeting } from "@/components/DailyGreeting";
+import { HolidayMessageAdmin, HolidayMessageBanner } from "@/components/HolidayMessages";
 
 function NotFoundComponent() {
   return (
@@ -156,7 +157,9 @@ function RootComponent() {
       <InvestimentosBanner />
       <PlanExpiryNotifications />
       <CommunityNotifications />
+      <HolidayMessageBanner />
       <main>
+        <HolidayMessageAdmin />
         <Outlet />
       </main>
       <SiteFooter />
