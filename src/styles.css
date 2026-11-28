@@ -39,7 +39,6 @@
 }
 
 :root {
-  color-scheme: light;
   --radius: 1rem;
   --background: oklch(0.97 0.018 95);
   --foreground: oklch(0.2 0.045 155);
@@ -61,13 +60,10 @@
   --input: oklch(0.86 0.035 125);
   --ring: oklch(0.72 0.13 82);
   --gold: oklch(0.78 0.145 82);
-  --gold-foreground: oklch(0.23 0.055 55);
+  --gold-foreground: oklch(0.23 0.055 50);
   --success: oklch(0.53 0.14 150);
   --ink: oklch(0.16 0.055 153);
   --ink-foreground: oklch(0.97 0.02 90);
-  --holiday-red: oklch(0.43 0.16 25);
-  --holiday-red-light: oklch(0.62 0.17 28);
-  --holiday-pine: oklch(0.27 0.09 151);
 }
 
 @layer base {
@@ -87,11 +83,10 @@
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 }
 
-/* Seasonal glass-and-velvet treatment with subtle dimensional depth. */
 .christmas-hero {
   isolation: isolate;
   min-height: min(760px, 82vh);
-  background: linear-gradient(125deg, var(--holiday-pine), var(--ink) 58%, oklch(0.25 0.09 30));
+  background: linear-gradient(125deg, oklch(0.27 0.09 151), oklch(0.16 0.055 153) 58%, oklch(0.25 0.09 30));
   box-shadow: inset 0 -1px 0 oklch(0.78 0.145 82 / 0.35), 0 24px 70px oklch(0.16 0.055 153 / 0.22);
 }
 .christmas-hero::after {
@@ -189,7 +184,6 @@
 .christmas-button:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .christmas-button:active { box-shadow: 0 2px 0 oklch(0.48 0.1 58), inset 0 2px 5px oklch(0.2 0.04 50 / .18); transform: translateY(3px); }
 .holiday-section-heading { text-wrap: balance; }
-
 .roulette-shell { position: relative; width: min(100%, 420px); aspect-ratio: 1; margin-inline: auto; filter: drop-shadow(0 22px 24px oklch(0.14 0.045 150 / .25)); }
 .roulette-wheel { width: 100%; height: 100%; transition: transform 4.2s cubic-bezier(.12,.65,.12,1); }
 .roulette-pointer { position: absolute; z-index: 1; top: 0; left: calc(50% - 13px); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 28px solid var(--foreground); filter: drop-shadow(0 3px 2px oklch(0 0 0 / .3)); }
