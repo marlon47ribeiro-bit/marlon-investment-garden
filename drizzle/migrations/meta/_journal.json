@@ -7,7 +7,7 @@
     { "idx": 2, "version": 7, "when": 1794269295164, "tag": "0002_admin_por_email", "breakpoints": true },
     { "idx": 3, "version": 7, "when": 1794269435980, "tag": "0003_perfis_indicacao", "breakpoints": true },
     { "idx": 4, "version": "7", "when": 1794364028272, "tag": "0004_daily_earnings_free_plan_withdrawal_rules", "breakpoints": true },
-    { "idx": 5, "version": "7", "when": 1794396274392, "tag": "0005_cycle_redemption_fee_10", "breakpoints": true },
+    { "idx": 5, "version": "7", "when": 1794396274391, "tag": "0005_cycle_redemption_fee_10", "breakpoints": true },
     { "idx": 6, "version": "7", "when": 1794396786709, "tag": "0006_daily_code_rewards", "breakpoints": true },
     { "idx": 7, "version": "7", "when": 1794396964412, "tag": "0007_daily_code_limit_50", "breakpoints": true },
     { "idx": 8, "version": "7", "when": 1794442951443, "tag": "0008_referral_stats", "breakpoints": true },
@@ -50,6 +50,7 @@
     { "idx": 45, "version": "7", "when": 1794879622620, "tag": "0045_one_withdrawal_per_user_and_pause", "breakpoints": true },
     { "idx": 46, "version": "7", "when": 1795888800000, "tag": "0046_publish_daily_code_with_notifications", "breakpoints": true },
     { "idx": 47, "version": "7", "when": 1795890000000, "tag": "0047_repair_daily_code_publish_rpc", "breakpoints": true },
-    { "idx": 48, "version": "7", "when": 1795891200000, "tag": "0048_automatically_publish_daily_code", "breakpoints": true }
+    { "idx": 48, "version": "7", "when": 1795891200000, "tag": "0048_automatically_publish_daily_code", "breakpoints": true },
+    { "idx": 49, "version": "7", "when": 1795892400000, "tag": "0049_holiday_site_messages", "breakpoints": true }
   ]
 }
