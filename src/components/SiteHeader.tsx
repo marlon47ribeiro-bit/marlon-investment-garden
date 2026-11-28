@@ -43,7 +43,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <Link to="/" className="font-display text-lg font-semibold text-primary sm:text-xl">
-          Marvex <span className="text-gold">Invest</span>
+          Natal Feliz
         </Link>
         <nav className="flex flex-wrap items-center gap-3 sm:gap-6">
           <Link to="/planos" className={link} activeProps={{ className: "text-foreground" }}>Planos</Link>
@@ -76,9 +76,9 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t bg-ink text-ink-foreground">
       <div className="mx-auto max-w-6xl px-5 py-10 text-sm opacity-80">
-        <p className="font-display text-lg text-gold">Marvex Invest</p>
+        <p className="font-display text-lg text-gold">Natal Feliz</p>
         <p className="mt-2 max-w-2xl">
-          A Marvex Invest não é banco, corretora ou instituição autorizada pelo Banco Central ou pela CVM. Percentuais são
+          A Natal Feliz não é banco, corretora ou instituição autorizada pelo Banco Central ou pela CVM. Percentuais são
           ilustrativos e não garantidos. Investir envolve risco de perda.
         </p>
       </div>
