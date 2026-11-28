@@ -11,13 +11,14 @@ export function DailyCodeNotifications() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const getCode = useServerFn(codigoPublicado);
-  const prompted = useRef(false);
+  const notified = useRef(false);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setUserId(session?.user.id ?? null);
-      prompted.current = false;
+      notified.current = false;
     });
+    void supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -25,7 +26,8 @@ export function DailyCodeNotifications() {
     queryKey: ["codigo-publicado", userId],
     queryFn: () => getCode(),
     enabled: Boolean(userId),
-    staleTime: 60_000,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   });
 
   useEffect(() => {
@@ -34,15 +36,15 @@ export function DailyCodeNotifications() {
     const channel = supabase.channel(`daily-code:${userId}`, { config: { private: true } });
     channel.on("broadcast", { event: "daily-code-published" }, () => {
       void qc.invalidateQueries({ queryKey: ["codigo-publicado", userId] });
-      if (prompted.current) return;
-      prompted.current = true;
+      if (notified.current) return;
+      notified.current = true;
       toast.success("O código do dia foi publicado!", {
-        description: "Acesse para conferir e resgatar seu bônus.",
-        action: { label: "Ver código", onClick: () => navigate({ to: "/codigo" }) },
+        description: "Veja o código e resgate seu bônus.",
+        action: { label: "Abrir", onClick: () => navigate({ to: "/codigo" }) },
       });
     });
     void supabase.realtime.setAuth().then(() => {
-      if (!disposed) channel.subscribe();
+      if (!disposed) void channel.subscribe();
     }).catch(() => {});
     return () => {
       disposed = true;

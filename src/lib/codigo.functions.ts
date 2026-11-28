@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type DailyCodeRow = { code: string; code_date: string; created_at: string; published_at: string | null };
-type RpcResponse<T> = { data: T | null; error: { message: string } | null };
-
-function dailyCodeRpc(name: string) {
-  return (null as unknown as { rpc: (fn: string) => Promise<RpcResponse<DailyCodeRow>> }).rpc(name);
-}
+export type CodigoDoDia = {
+  code: string;
+  code_date: string;
+  created_at: string;
+  published_at: string | null;
+};
 
 export const resgatarCodigo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -32,26 +32,24 @@ export const codigoDoDiaAdmin = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("admin_daily_code");
     if (error) throw new Error(error.message);
-    return data as unknown as DailyCodeRow;
+    return data as CodigoDoDia;
   });
 
 export const publicarCodigoDoDia = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const rpc = context.supabase.rpc as unknown as (fn: string) => Promise<RpcResponse<DailyCodeRow>>;
-    const { data, error } = await rpc("publish_daily_code");
+    const { data, error } = await context.supabase.rpc("publish_daily_code");
     if (error) throw new Error(error.message);
     if (!data) throw new Error("Não foi possível publicar o código do dia.");
-    return data;
+    return data as CodigoDoDia;
   });
 
 export const codigoPublicado = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const rpc = context.supabase.rpc as unknown as (fn: string) => Promise<RpcResponse<DailyCodeRow>>;
-    const { data, error } = await rpc("published_daily_code");
+    const { data, error } = await context.supabase.rpc("published_daily_code");
     if (error) throw new Error(error.message);
-    return data;
+    return data as CodigoDoDia | null;
   });
 
 export const restantesCodigo = createServerFn({ method: "GET" })
