@@ -61,14 +61,12 @@ export const setInvestmentStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: ok } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!ok) throw new Error("Acesso negado");
-    const { error } = await context.supabase
-      .from("investments")
-      .update({ status: data.status, confirmed_at: new Date().toISOString() })
-      .eq("id", data.id)
-      .eq("status", "pendente")
-      .is("cancelled_at", null)
-      .select("id")
-      .single();
+
+    const { data: investment, error } = await context.supabase.rpc("admin_set_investment_status", {
+      _investment_id: data.id,
+      _status: data.status,
+    });
     if (error) throw new Error(error.message);
-    return { ok: true };
+
+    return investment;
   });
