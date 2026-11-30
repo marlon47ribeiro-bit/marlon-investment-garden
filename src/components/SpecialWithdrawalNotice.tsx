@@ -22,7 +22,7 @@ export function SpecialWithdrawalNotice({ now, showClosed = false }: { now: Date
       <p className="mt-4 text-sm font-semibold">Condições para solicitar</p>
       <ul className="mt-2 list-disc space-y-2 pl-4 text-sm">
         <li>Ter um plano pago ativo e não cancelado, comprado e com pagamento confirmado ontem, 14/11, no horário de Brasília. As duas datas devem ser do mesmo plano. Planos de ciclo também participam e permitem solicitar o saldo já liberado.</li>
-        <li>Ter saldo disponível suficiente para o valor solicitado. O saque mínimo é R$ 10,00, com taxa de 14% descontada do valor solicitado.</li>
+        <li>Ter saldo disponível suficiente para o valor solicitado. O saque mínimo é R$ 10,00, com taxa de 20% descontada do valor solicitado.</li>
         <li>Informar uma chave Pix válida para receber.</li>
         <li>O plano grátis não libera saques.</li>
       </ul>

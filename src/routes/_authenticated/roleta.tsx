@@ -66,7 +66,7 @@ function PaginaRoleta() {
         <div aria-live="polite" className="mt-6 min-h-24">
           {ganho !== null && <><p className="flex items-center gap-2 text-primary"><Gift className="size-5" /> Você ganhou</p><p className="mt-2 font-display text-4xl font-semibold text-primary">{formatBRL(ganho)}</p></>}
         </div>
-        <p className="text-sm text-muted-foreground">Prêmios entram no saldo de saque. Para sacar, é necessário um plano pago confirmado; mínimo de R$ 10,00 e taxa de 14%.</p>
+        <p className="text-sm text-muted-foreground">Prêmios entram no saldo de saque. Para sacar, é necessário um plano pago confirmado; mínimo de R$ 10,00 e taxa de 20%.</p>
         <div className="mt-5 flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/carteira" search={{ plano: undefined }}>Meu link de indicação</Link></Button><Button asChild variant="outline"><Link to="/saques">Saldo de saque</Link></Button></div>
       </div>
     </div>
