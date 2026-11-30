@@ -1,5 +1,5 @@
 export const SAQUE_MINIMO = 10;
-export const TAXA_SAQUE = 0.14;
+export const TAXA_SAQUE = 0.20;
 
 export const AVISO_SAQUES_PAUSADOS = "Os saques estão temporariamente suspensos e serão liberados no lançamento da plataforma.";
 export const AVISO_SAQUE_EM_ANDAMENTO = "No momento, cada cliente pode ter apenas um saque em andamento. Aguarde a conclusão do seu pedido atual para solicitar outro.";
@@ -29,14 +29,8 @@ export function calcularSaldoDisponivel(checkins: CheckinParaSaldo[], saques: Sa
 
 function horarioEmSaoPaulo(agora: Date) {
   const partes = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Sao_Paulo",
-    weekday: "short",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
+    timeZone: "America/Sao_Paulo", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(agora);
   const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
   const dias: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -65,7 +59,7 @@ type CompraEspecial = { created_at: string; confirmed_at: string | null; status:
 
 export function elegivelSaqueEspecial(investimentos: CompraEspecial[], agora: Date) {
   if (horarioEmSaoPaulo(agora).data !== "2026-11-15") return true;
-  return investimentos.some(i => i.status === "ativo" && !i.cancelled_at && i.plan_id !== "gratis-3" && Number(i.amount) > 0 && i.confirmed_at && horarioEmSaoPaulo(new Date(i.created_at)).data === "2026-11-14" && horarioEmSaoPaulo(new Date(i.confirmed_at)).data === "2026-11-14");
+  return investimentos.some((i) => i.status === "ativo" && !i.cancelled_at && i.plan_id !== "gratis-3" && Number(i.amount) > 0 && i.confirmed_at !== null && horarioEmSaoPaulo(new Date(i.created_at)).data === "2026-11-14" && horarioEmSaoPaulo(new Date(i.confirmed_at)).data === "2026-11-14");
 }
 
 export const RESTRICAO_SAQUE_ESPECIAL = "Os saques de 15/11 são exclusivos para clientes com plano pago comprado e confirmado em 14/11, no horário de Brasília.";
@@ -74,21 +68,20 @@ export const RESTRICAO_SAQUE_ESPECIAL = "Os saques de 15/11 são exclusivos para
 // never inferred from a pending application or from the spendable balance.
 export function motivoBloqueioEspecial(investimentos: CompraEspecial[], agora: Date) {
   if (horarioEmSaoPaulo(agora).data !== "2026-11-15" || elegivelSaqueEspecial(investimentos, agora)) return null;
-  const pagos = investimentos.filter(i => i.plan_id !== "gratis-3" && Number(i.amount) > 0);
-  const ontem = pagos.filter(i => horarioEmSaoPaulo(new Date(i.created_at)).data === "2026-11-14");
+  const pagos = investimentos.filter((i) => i.plan_id !== "gratis-3" && Number(i.amount) > 0);
+  const ontem = pagos.filter((i) => horarioEmSaoPaulo(new Date(i.created_at)).data === "2026-11-14");
   if (ontem.length === 0) return {
-    codigo: "sem_compra_ontem",
-    titulo: "Sem plano pago comprado ontem",
-    descricao: pagos.some(i => i.status === "ativo" && i.confirmed_at)
+    codigo: "sem_compra_ontem", titulo: "Sem plano pago comprado ontem",
+    descricao: pagos.some((i) => i.status === "ativo" && i.confirmed_at)
       ? "Sua conta tem pagamento de plano confirmado, mas não há um plano pago comprado em 14/11. Um depósito ou plano de outra data não libera o saque especial de hoje."
       : "Não há plano pago comprado em 14/11 nem depósito confirmado em um plano pago na sua conta. O plano grátis não atende à condição do saque especial.",
   };
-  if (ontem.every(i => i.cancelled_at || i.status === "recusado")) return {
+  if (ontem.every((i) => i.cancelled_at || i.status === "recusado")) return {
     codigo: "plano_indisponivel", titulo: "Plano de ontem cancelado ou recusado",
     descricao: "Os planos pagos comprados em 14/11 na sua conta estão cancelados ou recusados. É necessário um plano ativo e não cancelado.",
   };
-  const disponiveis = ontem.filter(i => !i.cancelled_at && i.status !== "recusado");
-  if (!disponiveis.some(i => i.status === "ativo" && i.confirmed_at)) return {
+  const disponiveis = ontem.filter((i) => !i.cancelled_at && i.status !== "recusado");
+  if (!disponiveis.some((i) => i.status === "ativo" && i.confirmed_at)) return {
     codigo: "deposito_nao_confirmado", titulo: "Depósito do plano de ontem não confirmado",
     descricao: "Existe um pedido de plano pago em 14/11, mas não há pagamento confirmado com plano ativo. Se você já enviou o Pix, a confirmação ainda não está registrada; um pedido pendente não comprova o depósito.",
   };

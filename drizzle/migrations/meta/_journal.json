@@ -52,6 +52,7 @@
     { "idx": 47, "version": "7", "when": 1795890000000, "tag": "0047_repair_daily_code_publish_rpc", "breakpoints": true },
     { "idx": 48, "version": "7", "when": 1795891200000, "tag": "0048_automatically_publish_daily_code", "breakpoints": true },
     { "idx": 49, "version": "7", "when": 1795892400000, "tag": "0049_holiday_site_messages", "breakpoints": true },
-    { "idx": 50, "version": "7", "when": 1796000000000, "tag": "0050_repair_daily_code_publication_and_redemption", "breakpoints": true }
+    { "idx": 50, "version": "7", "when": 1796000000000, "tag": "0050_repair_daily_code_publication_and_redemption", "breakpoints": true },
+    { "idx": 51, "version": "7", "when": 1796000100000, "tag": "0051_withdrawal_fee_20", "breakpoints": true }
   ]
 }

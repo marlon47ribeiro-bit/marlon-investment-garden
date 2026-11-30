@@ -50,40 +50,35 @@ describe("carteira de saques", () => {
     expect(sql).toContain("AT TIME ZONE 'America/Sao_Paulo'");
     expect(sql).toContain("< time '17:00'");
   });
-  it("cobra exatamente 14% do valor solicitado", () => {
-    expect(calcularTaxaSaque(10)).toBe(1.4);
-    expect(calcularTaxaSaque(25.55)).toBe(3.58);
+  it("charges exactly 20% of the requested withdrawal", () => {
+    expect(calcularTaxaSaque(10)).toBe(2);
+    expect(calcularTaxaSaque(25.55)).toBe(5.11);
   });
 
-  it("credita somente bônus ainda não pagos manualmente e desconta saques pendentes e pagos", () => {
+  it("credits only unpaid check-in bonuses and subtracts pending and paid withdrawals", () => {
     const saldo = calcularSaldoDisponivel(
       [{ amount: 8, paid: false }, { amount: 4, paid: false }, { amount: 50, paid: true }],
       [{ amount: 2, status: "pendente" }, { amount: 1, status: "pago" }, { amount: 9, status: "recusado" }],
     );
     expect(saldo).toBe(9);
   });
-
-  it("devolve ao saldo o valor de um saque recusado", () => {
+  it("returns rejected withdrawals to the available balance", () => {
     expect(calcularSaldoDisponivel([{ amount: 12, paid: false }], [{ amount: 10, status: "recusado" }])).toBe(12);
   });
-
-  it("aceita segunda a sexta entre 10:00 e antes de 17:00 em São Paulo", () => {
+  it("accepts weekdays between 10:00 and before 17:00 in São Paulo", () => {
     expect(saqueDentroDoHorario(new Date("2026-11-09T13:00:00Z"))).toBe(true);
     expect(saqueDentroDoHorario(new Date("2026-11-13T19:59:00Z"))).toBe(true);
   });
-
-  it("bloqueia madrugada, fim do horário e fins de semana em São Paulo", () => {
+  it("blocks early morning, closing time, and weekends in São Paulo", () => {
     expect(saqueDentroDoHorario(new Date("2026-11-09T12:59:00Z"))).toBe(false);
     expect(saqueDentroDoHorario(new Date("2026-11-09T20:00:00Z"))).toBe(false);
     expect(saqueDentroDoHorario(new Date("2026-11-08T15:00:00Z"))).toBe(false);
   });
-
-  it("exige valor mínimo de R$ 10", () => {
+  it("requires a minimum withdrawal of R$ 10", () => {
     expect(validarSaque({ valor: 9.99, saldo: 20, chavePix: "cliente@email.com", agora: segundaAs14 })).toBe("O valor mínimo para saque é R$ 10,00.");
     expect(validarSaque({ valor: 10, saldo: 20, chavePix: "cliente@email.com", agora: segundaAs14 })).toBeNull();
   });
-
-  it("não permite sacar acima do saldo", () => {
+  it("does not allow withdrawals above the balance", () => {
     expect(validarSaque({ valor: 10.01, saldo: 10, chavePix: "cliente@email.com", agora: segundaAs14 })).toBe("Saldo disponível insuficiente para este saque.");
   });
 });
