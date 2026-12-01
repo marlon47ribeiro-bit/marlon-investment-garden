@@ -1,142 +1,71 @@
-import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { Upload, FileDown, MessageCircle, Send } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-import { getReceipt, attachReceipt } from "@/lib/receipts.functions";
-import { LINK_GRUPO_WHATSAPP, LINK_GRUPO_TELEGRAM } from "@/components/AnuncioWhatsapp";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
-export function WithdrawalReceipt({ withdrawal, admin = false }: { withdrawal: { id: string; status: string; net_amount: number; processed_at: string | null }; admin?: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [contaId, setContaId] = useState<string | null>(null);
-  useEffect(() => {
-    let ativo = true;
-    void supabase.auth.getUser().then(({ data }) => { if (ativo) setContaId(data.user?.id ?? null); });
-    return () => { ativo = false; };
-  }, []);
-  // Keyed by account + withdrawal so one customer's choice never leaks into another
-  // account on the same device, nor into another withdrawal of the same customer.
-  const chaveGrupo = contaId ? `comprovante-grupo-${contaId}-${withdrawal.id}` : null;
-  const [grupoPronto, setGrupoPronto] = useState<"whatsapp" | "telegram" | null>(null);
-  const [grupoRestaurado, setGrupoRestaurado] = useState(false);
-  // Phones often reload this page when the customer returns from WhatsApp/Telegram;
-  // remember the saved receipt so "Abrir grupo" stays available without a new download.
-  useEffect(() => {
-    if (!chaveGrupo) return;
-    try {
-      const salvo = window.sessionStorage.getItem(chaveGrupo);
-      if (salvo === "whatsapp" || salvo === "telegram") { setGrupoPronto(salvo); setGrupoRestaurado(true); }
-    } catch { /* armazenamento indisponível */ }
-  }, [chaveGrupo]);
-  const [erroSalvar, setErroSalvar] = useState<{ grupo: "whatsapp" | "telegram" | "salvar"; mensagem: string } | null>(null);
-  const get = useServerFn(getReceipt);
-  const attach = useServerFn(attachReceipt);
-  const qc = useQueryClient();
-  const { data: receipt, isLoading, error } = useQuery({ queryKey: ["withdrawal-receipt", withdrawal.id], queryFn: () => get({ data: { withdrawalId: withdrawal.id } }), enabled: withdrawal.status === "pago", staleTime: 120_000, refetchInterval: 120_000 });
-  if (withdrawal.status !== "pago") return null;
-  async function downloadReceipt() {
-    const current = await get({ data: { withdrawalId: withdrawal.id } });
-    if (!current) throw new Error("Comprovante ainda não disponível.");
-    const response = await fetch(current.url);
-    if (!response.ok) throw new Error("Não foi possível salvar o comprovante. Tente novamente.");
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `comprovante-marvex-${withdrawal.id}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+export const RECEIPT_OUTPUT_MAX_BYTES = 20 * 1024 * 1024;
+const PREVIEW_MAX_SIDE = 1800;
+
+/** Builds a lighter JPEG copy only for the visible page; the untouched original stays attached. */
+async function previewImage(file: Pick<File, "type" | "arrayBuffer">, bytes: Uint8Array) {
+  if (typeof createImageBitmap !== "function" || typeof document === "undefined") return null;
+  try {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: file.type }));
+    const scale = Math.min(1, PREVIEW_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, "image/jpeg", 0.85));
+    canvas.width = canvas.height = 0;
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  } catch { return null; }
+}
+const RECEIPT_BRAND_BLUE = rgb(0.05, 0.28, 0.68);
+export function validateReceipt(file: { size: number; type: string }) {
+  if (file.size <= 0 || file.size > RECEIPT_MAX_BYTES) return "Envie um arquivo de até 10 MB.";
+  if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) return "Envie PDF, JPG ou PNG.";
+  return null;
+}
+
+export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBuffer">, _withdrawal: { id: string; net_amount: number; processed_at: string | null }) {
+  const error = validateReceipt(file);
+  if (error) throw new Error(error);
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  await pdf.attach(bytes, `comprovante-bancario-original.${extension}`, { mimeType: file.type, description: "Documento bancário original, sem alterações" });
+  function addHeader(page: ReturnType<typeof pdf.addPage>) {
+    const { width, height } = page.getSize();
+    page.drawText("Natal Feliz", { x: (width - bold.widthOfTextAtSize("Natal Feliz", 28)) / 2, y: height - 32, size: 28, font: bold, color: RECEIPT_BRAND_BLUE });
+    page.drawText("Comprovante de saque", { x: 20, y: height - 50, size: 10, font });
+    page.drawLine({ start: { x: 20, y: height - 60 }, end: { x: width - 20, y: height - 60 }, thickness: 1, color: RECEIPT_BRAND_BLUE });
   }
-  // Save first, then show a real link: opening the group app before the download finishes
-  // pauses this page on phones (iOS/Android), so the PDF would never be saved.
-  function sendToGroup(group: "whatsapp" | "telegram") {
-    setSaving(true);
-    setGrupoPronto(null);
-    setErroSalvar(null);
-    downloadReceipt()
-      .then(() => {
-        setGrupoPronto(group);
-        setGrupoRestaurado(false);
-        try { if (chaveGrupo) window.sessionStorage.setItem(chaveGrupo, group); } catch { /* armazenamento indisponível */ }
-        toast.success("Comprovante salvo. Agora toque em \"Abrir grupo\" e anexe o PDF pelo clipe.");
-      })
-      .catch(e => setErroSalvar({ grupo: group, mensagem: e instanceof Error ? e.message : "Não foi possível salvar o comprovante." }))
-      .finally(() => setSaving(false));
+  if (file.type === "application/pdf") {
+    const original = await PDFDocument.load(bytes);
+    for (const originalPage of original.getPages()) {
+      const bankPage = await pdf.embedPage(originalPage);
+      const width = Math.max(300, bankPage.width);
+      const page = pdf.addPage([width, bankPage.height + 72]);
+      addHeader(page);
+      page.drawPage(bankPage, { x: (width - bankPage.width) / 2, y: 0, width: bankPage.width, height: bankPage.height });
+    }
+  } else {
+    const light = await previewImage(file, bytes);
+    const image = light ? await pdf.embedJpg(light) : file.type === "image/png" ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+    const page = pdf.addPage([595, 842]);
+    addHeader(page);
+    const scale = Math.min(515 / image.width, 690 / image.height);
+    page.drawImage(image, { x: (595 - image.width * scale) / 2, y: 40 + (690 - image.height * scale) / 2, width: image.width * scale, height: image.height * scale });
   }
-  async function saveReceipt() {
-    setSaving(true);
-    setErroSalvar(null);
-    try {
-      const current = await get({ data: { withdrawalId: withdrawal.id } });
-      if (!current) throw new Error("Comprovante ainda não disponível.");
-      const response = await fetch(current.url);
-      if (!response.ok) throw new Error("Não foi possível salvar o comprovante. Tente novamente.");
-      const blob = await response.blob();
-      const nome = `comprovante-marvex-${withdrawal.id}.pdf`;
-      const arquivo = new File([blob], nome, { type: "application/pdf" });
-      if (typeof navigator !== "undefined" && "canShare" in navigator && navigator.canShare({ files: [arquivo] })) {
-        try {
-          await navigator.share({ files: [arquivo], title: "Comprovante de saque Marvex Invest" });
-          return;
-        } catch (shareError) {
-          if (shareError instanceof DOMException && shareError.name === "AbortError") return;
-        }
-      }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = nome;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (e) { setErroSalvar({ grupo: "salvar", mensagem: e instanceof Error ? e.message : "Não foi possível salvar o comprovante." }); }
-    finally { setSaving(false); }
-  }
-  async function upload(file: File) {
-    setBusy(true);
-    try {
-      const { brandedReceipt } = await import("@/lib/receipt-pdf");
-      const pdf = await brandedReceipt(file, withdrawal);
-      const path = `${withdrawal.id}/${crypto.randomUUID()}.pdf`;
-      const { error } = await supabase.storage.from("withdrawal-receipts").upload(path, pdf, { contentType: "application/pdf", upsert: false });
-      if (error) throw new Error("Não foi possível enviar o comprovante.");
-      await attach({ data: { withdrawalId: withdrawal.id, path } });
-      await qc.invalidateQueries({ queryKey: ["withdrawal-receipt", withdrawal.id] });
-      toast.success("Comprovante Marvex Invest disponível para o cliente.");
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível enviar o comprovante."); }
-    finally { setBusy(false); if (input.current) input.current.value = ""; }
-  }
-  return <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2">
-    {receipt && <Button asChild variant="outline" size="sm"><a href={receipt.url} target="_blank" rel="noopener noreferrer"><FileDown className="size-4" />Abrir comprovante</a></Button>}
-    {receipt && !admin && <>
-      <Button variant="outline" size="sm" disabled={saving} onClick={() => void saveReceipt()}><FileDown className="size-4" />{saving ? "Salvando..." : "Salvar comprovante"}</Button>
-      <div className="w-full min-w-0 space-y-2">
-        <p className="text-sm font-medium">Toque em "Enviar no grupo" para salvar o comprovante; depois toque em "Abrir grupo" e anexe o PDF no grupo oficial Marvex Invest.</p>
-        <p className="text-xs text-muted-foreground">Antes de compartilhar, confira se deseja divulgar os dados pessoais presentes no comprovante.</p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup("whatsapp")}><MessageCircle className="size-4" />Enviar no grupo do WhatsApp</Button>
-          <Button variant="outline" size="sm" disabled={saving} onClick={() => sendToGroup("telegram")}><Send className="size-4" />Enviar no grupo do Telegram</Button>
-        </div>
-        {erroSalvar && <div role="alert" className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 p-3">
-          <p className="text-sm font-medium text-destructive">Não foi possível salvar o comprovante</p>
-          <p className="text-xs text-destructive">{erroSalvar.mensagem} Você continua nesta tela e nada foi enviado ao grupo.</p>
-          <Button variant="outline" size="sm" disabled={saving} onClick={() => { if (erroSalvar.grupo === "salvar") void saveReceipt(); else sendToGroup(erroSalvar.grupo); }}>{saving ? "Salvando..." : "Tentar novamente"}</Button>
-        </div>}
-        {grupoPronto && <div role="status" className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-3">
-          <p className="text-sm">{grupoRestaurado ? "Comprovante já salvo neste aparelho — não é preciso baixar de novo." : "Comprovante salvo no aparelho."} Abra o grupo e anexe o PDF pelo clipe.</p>
-          <Button asChild size="sm"><a href={grupoPronto === "whatsapp" ? LINK_GRUPO_WHATSAPP : LINK_GRUPO_TELEGRAM} target="_blank" rel="noopener noreferrer">{grupoPronto === "whatsapp" ? <MessageCircle className="size-4" /> : <Send className="size-4" />}{grupoPronto === "whatsapp" ? "Abrir grupo do WhatsApp" : "Abrir grupo do Telegram"}</a></Button>
-        </div>}
-      </div>
-    </>}
-    {admin && !receipt && <><input ref={input} aria-label="Arquivo do comprovante" type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file); }} /><Button variant="outline" size="sm" disabled={busy || isLoading || Boolean(error)} onClick={() => input.current?.click()}><Upload className="size-4" />{busy ? "Enviando..." : "Anexar comprovante"}</Button></>}
-    {error && <p role="alert" className="text-xs text-destructive">Não foi possível carregar o comprovante.</p>}
-    {!admin && !receipt && !isLoading && !error && <p className="text-xs text-muted-foreground">Comprovante ainda não anexado.</p>}
-  </div>;
+  pdf.setTitle("Comprovante de saque — Natal Feliz");
+  pdf.setAuthor("Natal Feliz");
+  const output = await pdf.save();
+  if (output.length > RECEIPT_OUTPUT_MAX_BYTES) throw new Error("O comprovante final ultrapassa 20 MB. Envie um arquivo menor.");
+  return new Blob([new Uint8Array(output)], { type: "application/pdf" });
 }
