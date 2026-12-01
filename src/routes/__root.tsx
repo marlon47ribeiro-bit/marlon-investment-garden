@@ -26,6 +26,7 @@ import { PlatformPresence } from "@/components/PlatformPresence";
 import { CommunityNotifications } from "@/components/CommunityNotifications";
 import { DailyGreeting } from "@/components/DailyGreeting";
 import { HolidayMessageAdmin, HolidayMessageBanner } from "@/components/HolidayMessages";
+import { AvisoTaxaSaque } from "@/components/AvisoTaxaSaque";
 
 function NotFoundComponent() {
   return (
@@ -158,6 +159,7 @@ function RootComponent() {
       <PlanExpiryNotifications />
       <CommunityNotifications />
       <HolidayMessageBanner />
+      <AvisoTaxaSaque />
       <main>
         <HolidayMessageAdmin />
         <Outlet />
