@@ -84,25 +84,18 @@ export const listarTodosSaques = createServerFn({ method: "GET" })
 
 export const atualizarSaque = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string; status: "pago" | "recusado"; motivo?: string }) => {
+  .inputValidator((input: { id: string; status: "processando" | "pago" | "recusado"; motivo?: string }) => {
     const motivo = input.motivo?.trim() ?? "";
     if (motivo.length > 300) throw new Error("O motivo deve ter no máximo 300 caracteres.");
     return { id: input.id, status: input.status, motivo };
   })
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-    const { data: saque, error } = await context.supabase
-      .from("withdrawals")
-      .update({
-        status: data.status,
-        processed_at: new Date().toISOString(),
-        rejection_reason: data.status === "recusado" && data.motivo ? data.motivo : null,
-        user_seen_at: null,
-      })
-      .eq("id", data.id)
-      .eq("status", "pendente")
-      .select()
-      .single();
+    const { data: saque, error } = await context.supabase.rpc("admin_set_withdrawal_status", {
+      _withdrawal_id: data.id,
+      _status: data.status,
+      _reason: data.status === "recusado" ? data.motivo || null : null,
+    });
     if (error) throw new Error(error.message);
     return saque;
   });
