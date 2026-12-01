@@ -42,7 +42,7 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
   await pdf.attach(bytes, `comprovante-bancario-original.${extension}`, { mimeType: file.type, description: "Documento bancário original, sem alterações" });
   function addHeader(page: ReturnType<typeof pdf.addPage>) {
     const { width, height } = page.getSize();
-    page.drawText("Marvex Invest", { x: (width - bold.widthOfTextAtSize("Marvex Invest", 28)) / 2, y: height - 32, size: 28, font: bold, color: RECEIPT_BRAND_BLUE });
+    page.drawText("Natal Feliz", { x: (width - bold.widthOfTextAtSize("Natal Feliz", 28)) / 2, y: height - 32, size: 28, font: bold, color: RECEIPT_BRAND_BLUE });
     page.drawText("Comprovante de saque", { x: 20, y: height - 50, size: 10, font });
     page.drawLine({ start: { x: 20, y: height - 60 }, end: { x: width - 20, y: height - 60 }, thickness: 1, color: RECEIPT_BRAND_BLUE });
   }
@@ -63,8 +63,8 @@ export async function brandedReceipt(file: Pick<File, "size" | "type" | "arrayBu
     const scale = Math.min(515 / image.width, 690 / image.height);
     page.drawImage(image, { x: (595 - image.width * scale) / 2, y: 40 + (690 - image.height * scale) / 2, width: image.width * scale, height: image.height * scale });
   }
-  pdf.setTitle("Comprovante de saque — Marvex Invest");
-  pdf.setAuthor("Marvex Invest");
+  pdf.setTitle("Comprovante de saque — Natal Feliz");
+  pdf.setAuthor("Natal Feliz");
   const output = await pdf.save();
   if (output.length > RECEIPT_OUTPUT_MAX_BYTES) throw new Error("O comprovante final ultrapassa 20 MB. Envie um arquivo menor.");
   return new Blob([new Uint8Array(output)], { type: "application/pdf" });
