@@ -21,7 +21,15 @@ export const Route = createFileRoute("/planos")({
 function Planos() {
   const [filtro, setFiltro] = useState<Categoria | "Todos">("Todos");
   const [compra, setCompra] = useState<Plano | null>(null);
+  const [promocaoAtiva, setPromocaoAtiva] = useState(false);
   useEffect(() => {
+    const hojeBrasilia = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    setPromocaoAtiva(hojeBrasilia <= "2026-12-15");
     const id = sessionStorage.getItem("plano_compra");
     if (id) { setCompra(getPlano(id) ?? null); sessionStorage.removeItem("plano_compra"); }
   }, []);
@@ -31,8 +39,12 @@ function Planos() {
       <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">Planos</p>
       <h1 className="mt-2 text-5xl font-semibold">Nossos planos de investimento</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-         Planos diários de 20 dias com valor à sua escolha ou preços fixos de <strong className="text-foreground">R$ 100</strong> a <strong className="text-foreground">R$ 1.000</strong> via Pix, além dos ciclos e do grátis de 3 dias.
+         Planos diários de 20 dias com valor à sua escolha ou preços fixos de <strong className="text-foreground">R$ 100</strong> a <strong className="text-foreground">R$ 1.000</strong> via Pix.
       </p>
+      {promocaoAtiva && <div role="status" className="mt-5 max-w-3xl rounded-2xl border border-gold/50 bg-gold/10 p-5">
+        <p className="text-lg font-semibold text-foreground">Promoção especial: compre 1 plano e ganhe outro igual!</p>
+        <p className="mt-1 text-sm text-muted-foreground">Até 15/12/2026, ao comprar um plano e ter o pagamento Pix confirmado pelo administrador, você recebe automaticamente outro plano do mesmo tipo e valor, sem custo adicional.</p>
+      </div>}
       <p className="mt-3 max-w-2xl rounded-xl border-l-4 border-gold bg-accent/50 p-4 text-sm">
         Os percentuais são mostrados <strong>ao mês</strong>. Todo plano pode render menos, não render nada ou ter perdas. Nenhum plano tem FGC, seguro ou outra proteção.{" "}
         <Link to="/riscos" className="text-primary underline">Leia os riscos</Link>.
